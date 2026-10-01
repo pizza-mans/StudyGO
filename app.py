@@ -17,7 +17,7 @@ def loginPage():
 @app.route('/course')
 def coursePage():
     return "Course Information"
-# I added this comment on gitHub
+# I added this comment on gitHub, But this part I added on my laptop
 
 if __name__ == '__main__':
     # Run the local development server
