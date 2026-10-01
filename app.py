@@ -1,5 +1,7 @@
 from flask import Flask
 
+# Rustam comment
+
 # Initialize the Flask application object
 app = Flask(__name__)
 
@@ -11,6 +13,10 @@ def home():
 @app.route('/login')
 def loginPage():
     return "this is the login page"
+
+@app.route('/course')
+def coursePage():
+    return "Course Information"
 # I added this comment on gitHub
 
 if __name__ == '__main__':
