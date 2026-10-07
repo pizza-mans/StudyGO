@@ -398,9 +398,9 @@ def main():
         elif optionMenuAdd == 7:
             dbAddLesson()
         elif optionMenuAdd == 8:
-            dbAddAssignment
+            dbAddAssignment()
         elif optionMenuAdd == 10:
-            dbAddSubmission
+            dbAddSubmission()
 
 # Start
 main()
