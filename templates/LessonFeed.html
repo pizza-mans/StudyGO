@@ -1,26 +1,5 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
-<head>
-<title>{% block title %}Lesson Feed{% endblock %}</title>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-</head>
-<body>
-	<header> 
-		<h1>{% block header %}Lessons{% endblock %}</h1>
-	</header>
-	<nav>
-		<ul>
-			<li><a href="">Lessons</a></li>
-			<li><a href="">Assignments</a></li>
-			<li><a href="">Gradebook</a></li>
-		</ul>
-	</nav>
-	<main>
-		
-	</main>
-	<footer>
-		
-	</footer>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}Lesson Feed{% endblock %}
+
+{% block headerh1 %}Lessons{% endblock %}

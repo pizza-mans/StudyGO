@@ -1,25 +1,12 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
-<head>
-<title>POC - Home</title>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-</head>
-<body>
-	<header> 
-		<h1>Welcome to StudyGO</h1>
-	</header>
-	<nav>
-		<ul>
-			<li>View as <a href="{{ url_for('lessonFeed') }}">Student</a></li>
-			<li>View as <a href="{{ url_for('lessonFeedT') }}">Teacher</a></li>
-		</ul>
-	</nav>
-	<main>
-		
-	</main>
-	<footer>
-		
-	</footer>
-</body>
-</html>
+{% extends "base.html" %}
+
+{% block title %}POC - Home{% endblock %}
+
+{% block headerh1 %}Welcome to StudyGO - Proof of Concept{% endblock %}
+
+{% block nav %}
+	<ul>
+		<li>View as <a href="{{ url_for('lessonFeed') }}">Student</a></li>
+		<li>View as <a href="{{ url_for('lessonFeedT') }}">Teacher</a></li>
+	</ul>
+{% endblock %}

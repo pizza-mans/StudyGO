@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
+<head>
+<title>{% block title %}PageTitle{% endblock %}</title>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+</head>
+<body>
+	<header> 
+		<h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
+	</header>
+	<nav>
+	{% block nav %}
+		<ul>
+			<li><a href="">Lessons</a></li>
+			<li><a href="">Assignments</a></li>
+			<li><a href="">Gradebook</a></li>
+		</ul>
+	{% endblock %}
+	</nav>
+	<main>
+		{% block main %}{% endblock %}
+	</main>
+	<footer>
+		{% block footer %}{% endblock %}
+	</footer>
+</body>
+</html>
