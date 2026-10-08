@@ -11,13 +11,13 @@ app = Flask(__name__)
 def home():
     return render_template('POC_homePlaceholder.html')
 
-@app.route('/LessonFeedS')
-def lessonFeedS():
+@app.route('/LessonFeed')
+def lessonFeed():
     return render_template('LessonFeed.html')
 
 @app.route('/LessonFeedT')
 def lessonFeedT():
-    return render_template('LessonFeed.html')
+    return render_template('LessonFeedT.html')
 
 
 
