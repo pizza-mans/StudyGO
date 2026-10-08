@@ -4,6 +4,8 @@
 <title>{% block title %}PageTitle{% endblock %}</title>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<link rel="stylesheet" type="text/css" href="{{ urlfor('static', filename='base.css') }}" />
+{% block head %}{% endblock %}
 </head>
 <body>
 	<header> 
@@ -12,17 +14,17 @@
 	<nav>
 	{% block nav %}
 		<ul>
-			<li><a href="">Lessons</a></li>
-			<li><a href="">Assignments</a></li>
-			<li><a href="">Gradebook</a></li>
+			<li>{% block navli1 %}<a href="">Lessons</a>{% endblock %}</li>
+			<li>{% block navli2 %}<a href="">Assignments</a>{% endblock %}</li>
+			<li>{% block navli3 %}<a href="">Gradebook</a>{% endblock %}</li>
 		</ul>
 	{% endblock %}
 	</nav>
 	<main>
-		{% block main %}{% endblock %}
+	{% block main %}{% endblock %}
 	</main>
 	<footer>
-		{% block footer %}{% endblock %}
+	{% block footer %}{% endblock %}
 	</footer>
 </body>
 </html>
