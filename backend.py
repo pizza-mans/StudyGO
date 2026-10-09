@@ -1,6 +1,7 @@
-from flask import Flask, render_template
+# Module used to get data from .db file
+import database_retrieve as Database
 
-# Change
+from flask import Flask, render_template
 
 app = Flask(__name__)
 
@@ -10,11 +11,16 @@ def home():
 
 @app.route("/lessonsStudent")
 def lessonStudent():
-    return render_template("studentView.html")
+    # Retrieve data about lessons
+    allLessons = Database.dbListLessonIDtitleTextContent()
+    return render_template("studentView.html", allLessons=allLessons)
 
 @app.route("/lessonsTeacher")
 def lessonTeacher():
-    return render_template("teacherView.html")
+    # Retrieve data about lessons
+    allLessons = Database.dbListLessonIDtitleTextContent()
+    
+    return render_template("teacherView.html", allLessons=allLessons)
 
 if __name__ == "__main__":
     app.run()
