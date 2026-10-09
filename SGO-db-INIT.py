@@ -15,7 +15,7 @@ class Base(DeclarativeBase):
 ##### Database Table Definitions #####
 
 # Differentiation between '1 or many' and '0 or many' (enforcing 'at least 1')
-# is expected to have been handled with validation checks during SIS data imports, thus,
+# is expected to have been handled with validation checks at application-level, thus,
 # the use of 'many' in relationship comments can refer to either.
 
 # <1's relation attrib> naming convention is the camelcase plural of many's class
