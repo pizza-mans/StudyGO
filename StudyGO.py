@@ -1,4 +1,5 @@
-from flask import Flask, render_template, url_for
+import database_retrieve as Database
+from flask import Flask, render_template, url_for, request
 
 app = Flask(__name__)
 
@@ -13,13 +14,24 @@ def home():
 
 @app.route('/LessonFeed')
 def lessonFeed():
-    return render_template('LessonFeed.html')
+    # Get data about lessons from StudyGO.db
+    allLessons = Database.dbListLessonIDtitleTextContent()
+    return render_template('LessonFeed.html', allLessons=allLessons)
 
 @app.route('/LessonFeedT')
 def lessonFeedT():
-    return render_template('LessonFeedT.html')
+    # Get data about lessons from StudyGO.db
+    allLessons = Database.dbListLessonIDtitleTextContent()
+    return render_template('LessonFeedT.html', allLessons=allLessons)
 
-
+@app.route (("/LessonForm"), methods=["GET", "POST"])
+def lessonForm():
+    if request.method == "POST":
+        fillTile = request.form["title"]
+        fillTextContent = request.form["textContent"]
+        
+        # Now it should be needed to create new lesson in database
+    return render_template("LessonForm.html")
 
 
 

@@ -10,8 +10,8 @@ def printList(listv):
 
 
 # Connect to StudyGO.db
-connect = sqlite3.connect("StudyGO.db", check_same_thread=False)
-cursor = connect.cursor()
+connection = sqlite3.connect("StudyGO.db", check_same_thread=False)
+cursor = connection.cursor()
 
 # Returns list of all course section IDs that student with given ID is enrolled in
 def dbListCourseSectionIDsStudentID(studentIDv):
@@ -88,3 +88,5 @@ def dbListLessonIDtitleTextContent():
 
         allRecords.append(setL)
     return allRecords
+
+connection.close()
