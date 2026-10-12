@@ -6,7 +6,7 @@
 
 {% block nav %}
 	<ul>
-		<li>View as <a href="{{ url_for('lessonFeed') }}">Student</a></li>
-		<li>View as <a href="{{ url_for('lessonFeedT') }}">Teacher</a></li>
+		<li>View as <a href="{{ url_for('lessonFeed', sectionID=sectionID, studentID=studentID) }}">Student</a></li>
+		<li>View as <a href="{{ url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID) }}">Teacher</a></li>
 	</ul>
 {% endblock %}

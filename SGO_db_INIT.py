@@ -1,10 +1,11 @@
 # imports
 from datetime import datetime
-from sqlalchemy import create_engine, String, ForeignKey, Text, DateTime
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
+from sqlalchemy import create_engine, String, ForeignKey, Text, DateTime, select, UniqueConstraint
+from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
 # connect to db
 engine = create_engine("sqlite:///SGO.db", echo=True)
+SessionSGO = sessionmaker(bind=engine)
 
 
 # define Base class to inherit from
@@ -73,6 +74,9 @@ class CourseSection(Base):
     courseID: Mapped[int] = mapped_column(ForeignKey("Courses.courseID"))
     sectionNumber: Mapped[str] = mapped_column(String(5))
     
+    # sectionNumber and courseID together must be unique
+    __table_args__ = (UniqueConstraint("courseID", "sectionNumber", name="uq_courseSect_courseID_sectionNum"),)
+    
     # many CourseSections have 1 course
     course: Mapped["Course"] = relationship(back_populates="courseSections")
     
@@ -97,6 +101,9 @@ class Enrollment(Base):
     enrollmentID: Mapped[int] = mapped_column(primary_key=True)
     studentID: Mapped[int] = mapped_column(ForeignKey("Students.studentID"))
     sectionID: Mapped[int] = mapped_column(ForeignKey("CourseSections.sectionID"))
+    
+    # studentID and sectionID together must be unique
+    __table_args__ = (UniqueConstraint("studentID", "sectionID", name="uq_enroll_studentID_ sectionID"),)
     
     # many Enrollments have 1 student
     student: Mapped["Student"] = relationship(back_populates="enrollments")
@@ -123,8 +130,11 @@ class Lesson(Base):
     __tablename__ = "Lessons"
     lessonID: Mapped[int] = mapped_column(primary_key=True)
     sectionID: Mapped[int] = mapped_column(ForeignKey("CourseSections.sectionID"))
-    title: Mapped[str] = mapped_column(String(50), unique=True)
+    title: Mapped[str] = mapped_column(String(50))
     textContent: Mapped[str | None] = mapped_column(Text, nullable=True)
+    
+    # title and sectionID together must be unique
+    __table_args__ = (UniqueConstraint("sectionID", "title", name="uq_lesson_sectionID_title"),)
     
     # many Lessons have 1 courseSection
     courseSection: Mapped["CourseSection"] = relationship(back_populates="lessons")
@@ -151,6 +161,9 @@ class Assignment(Base):
     textContent: Mapped[str | None] = mapped_column(Text, nullable=True)
     pointValue: Mapped[int] = mapped_column()
     dueDate: Mapped[datetime] = mapped_column(DateTime)
+    
+    # title and sectionID together must be unique
+    __table_args__ = (UniqueConstraint("sectionID", "title", name="uq_assign_sectionID_title"),)
     
     # many Assignments have 1 courseSection
     courseSection: Mapped["CourseSection"] = relationship(back_populates="assignments")
@@ -207,3 +220,91 @@ class SubmissionFile(Base):
 # create database
 if __name__ == '__main__':
     Base.metadata.create_all(engine)
+    
+    # initial testing data (for PoC)
+    with SessionSGO() as session:
+        
+        # Add or update 'BoB Student' as studentID 1
+        student = session.get(Student, 1)
+
+        if student is None:
+            student = Student(studentID=1, firstName="Bob", lastName="Student", email="bstudent@phiby.com", username="bstudent", passwordHash="12345")
+            session.add(student)
+        else:
+            student.firstName="Bob"
+            student.lastName="Student"
+            student.email="bstudent@phiby.com"
+            student.username="bstudent"
+            student.passwordHash="12345"
+        
+        
+        # Add or update 'John Teacher' as teacherID 1
+        teacher = session.get(Teacher, 1)
+
+        if teacher is None:
+            teacher = Teacher(teacherID=1, firstName="John", lastName="Teacher", email="jteacher@phiby.com", username="jteacher", passwordHash="67890")
+            session.add(teacher)
+        else:
+            teacher.firstName="John"
+            teacher.lastName="Teacher"
+            teacher.email="jteacher@phiby.com"
+            teacher.username="jteacher"
+            teacher.passwordHash="67890"
+        
+        
+        # Add or update 'Test Course' as courseID 1
+        course = session.get(Course, 1)
+
+        if course is None:
+            course = Course(courseID=1, name="Test Course", description="this course is for testing")
+            session.add(course)
+        else:
+            course.name = "Test Course"
+            course.description = "this course is for testing"
+
+        session.flush()
+        
+        
+        # Add or update 'TS001' as sectionID 1
+        section = session.get(CourseSection, 1)
+
+        if section is None:
+            section = CourseSection(sectionID=1, courseID=course.courseID, sectionNumber="TS001")
+            session.add(section)
+        else:
+            section.courseID = course.courseID
+            section.sectionNumber = "TS001"
+
+        session.flush()
+        
+        # Add or update some lessons
+        testLessons = [ {"lessonID": 1, "title": "Introduction", "textContent": "Welcome to the course."},
+                        {"lessonID": 2, "title": "Lesson 1", "textContent": "We are starting with Lesson 1."} ]
+
+        for data in testLessons:
+            lesson = session.get(Lesson, data["lessonID"])
+
+            if lesson is None:
+                lesson = Lesson(lessonID=data["lessonID"], sectionID=section.sectionID, title=data["title"], textContent=data["textContent"])
+                session.add(lesson)
+            else:
+                lesson.sectionID = section.sectionID
+                lesson.title = data["title"]
+                lesson.textContent = data["textContent"]
+        
+        
+        # Add Bob's enrollment to test section if it isn't there already
+        enrollment = session.scalars(select(Enrollment).where(Enrollment.studentID == student.studentID, Enrollment.sectionID == section.sectionID)).first()
+
+        if enrollment is None:
+            enrollment = Enrollment(studentID=student.studentID, sectionID=section.sectionID)
+            session.add(enrollment)
+        
+        
+        # Add John as the teacher of test section if he isn't already
+        sectionTeacher = session.get(SectionTeacher, (teacher.teacherID, section.sectionID))
+
+        if sectionTeacher is None:
+            session.add(SectionTeacher(teacherID=teacher.teacherID, sectionID=section.sectionID))
+        
+        session.commit()

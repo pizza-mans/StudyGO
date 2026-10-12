@@ -1,5 +1,6 @@
 import database_retrieve as Database
 from flask import Flask, render_template, url_for, request
+from SGO_queries import *
 
 app = Flask(__name__)
 
@@ -10,19 +11,28 @@ app = Flask(__name__)
 # Current Home Page: PoC placeholder
 @app.route('/')
 def home():
-    return render_template('POC_homePlaceholder.html')
+    sectionID = studentID = teacherID = 1
+    return render_template('POC_homePlaceholder.html', sectionID=sectionID, studentID=studentID, teacherID=teacherID)
 
-@app.route('/LessonFeed')
-def lessonFeed():
-    # Get data about lessons from StudyGO.db
-    allLessons = Database.dbListLessonIDtitleTextContent()
-    return render_template('LessonFeed.html', allLessons=allLessons)
+@app.route('/LessonFeed/<int:sectionID>/<int:studentID>')
+def lessonFeed(sectionID, studentID):
+    # Get lessons, section, student and course from SGO.db
+    lessons = getLessonsBySectionID(sectionID)
+    section = getSectionByID(sectionID)
+    student = getStudentByID(studentID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
 
-@app.route('/LessonFeedT')
-def lessonFeedT():
-    # Get data about lessons from StudyGO.db
-    allLessons = Database.dbListLessonIDtitleTextContent()
-    return render_template('LessonFeedT.html', allLessons=allLessons)
+@app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
+def lessonFeedT(sectionID, teacherID):
+    # Get lessons, section, teacher and course from SGO.db
+    lessons = getLessonsBySectionID(sectionID)
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('LessonFeedT.html', course=course, section=section, teacher=teacher, lessons=lessons)
 
 @app.route (("/LessonForm"), methods=["GET", "POST"])
 def lessonForm():
