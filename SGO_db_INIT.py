@@ -140,7 +140,7 @@ class Lesson(Base):
     courseSection: Mapped["CourseSection"] = relationship(back_populates="lessons")
     
     # 1 Lesson has many lessonFiles
-    lessonFiles: Mapped[list["LessonFile"]] = relationship(back_populates="lesson")
+    lessonFiles: Mapped[list["LessonFile"]] = relationship(back_populates="lesson", cascade="all, delete-orphan")
 
 
 class LessonFile(Base):
@@ -148,6 +148,9 @@ class LessonFile(Base):
     lessonFileID: Mapped[int] = mapped_column(primary_key=True)
     lessonID: Mapped[int] = mapped_column(ForeignKey("Lessons.lessonID"))
     lessonFilePath: Mapped[str] = mapped_column(String(255))
+    
+    ogFileName: Mapped[str] = mapped_column(String(255), nullable=False)
+    storedName: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     
     # many LessonFiles have 1 lesson
     lesson: Mapped["Lesson"] = relationship(back_populates="lessonFiles")
@@ -169,7 +172,7 @@ class Assignment(Base):
     courseSection: Mapped["CourseSection"] = relationship(back_populates="assignments")
     
     # 1 Assignment has many assignmentFiles
-    assignmentFiles: Mapped[list["AssignmentFile"]] = relationship(back_populates="assignment")
+    assignmentFiles: Mapped[list["AssignmentFile"]] = relationship(back_populates="assignment", cascade="all, delete-orphan")
     
     # 1 Assignment has many submissions
     submissions: Mapped[list["Submission"]] = relationship(back_populates="assignment")
@@ -180,6 +183,9 @@ class AssignmentFile(Base):
     assignmentFileID: Mapped[int] = mapped_column(primary_key=True)
     assignmentID: Mapped[int] = mapped_column(ForeignKey("Assignments.assignmentID"))
     assignmentFilePath: Mapped[str] = mapped_column(String(255))
+    
+    ogFileName: Mapped[str] = mapped_column(String(255), nullable=False)
+    storedName: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     
     # many AssignmentFiles have 1 assignment
     assignment: Mapped["Assignment"] = relationship(back_populates="assignmentFiles")
@@ -200,7 +206,7 @@ class Submission(Base):
     assignment: Mapped["Assignment"] = relationship(back_populates="submissions")
     
     # 1 Submission has many submissionFiles
-    submissionFiles: Mapped[list["SubmissionFile"]] = relationship(back_populates="submission")
+    submissionFiles: Mapped[list["SubmissionFile"]] = relationship(back_populates="submission", cascade="all, delete-orphan")
     
 
 
@@ -209,6 +215,9 @@ class SubmissionFile(Base):
     submissionFileID: Mapped[int] = mapped_column(primary_key=True)
     submissionID: Mapped[int] = mapped_column(ForeignKey("Submissions.submissionID"))
     submissionFilePath: Mapped[str] = mapped_column(String(255))
+    
+    ogFileName: Mapped[str] = mapped_column(String(255), nullable=False)
+    storedName: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
     
     # many SubmissionFiles have 1 submission
     submission: Mapped["Submission"] = relationship(back_populates="submissionFiles")

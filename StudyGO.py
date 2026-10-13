@@ -4,6 +4,7 @@ from SGO_queries import *
 
 app = Flask(__name__)
 
+app.config['SECRET_KEY'] = 'ITSASECRETKEY'
 
 
 ## Page Routes ##
