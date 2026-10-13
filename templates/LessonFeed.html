@@ -8,10 +8,13 @@
 
 {% block main %}
 	<h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
-	<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
 	<ul>
 {% for lesson in lessons %}
 		<li><h3><a href="{{ url_for('lessonView', sectionID=section.sectionID, studentID=student.studentID, lessonID=lesson.lessonID) }}">{{ lesson.title }}</a></h3></li>
 {% endfor %}
 	</ul>
+{% endblock %}
+
+{% block footer %}
+	<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
 {% endblock %}
