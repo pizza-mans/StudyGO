@@ -2,6 +2,7 @@
 from flask import Flask, render_template, url_for, request, redirect, flash
 from werkzeug.utils import secure_filename
 from SGO_queries import *
+import os
 
 app = Flask(__name__)
 
@@ -66,8 +67,16 @@ def lessonViewT(sectionID, teacherID, lessonID):
     lesson = getLessonByID(lessonID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
-    
-    if request.method == 'POST':
+
+    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson)
+
+
+@app.route (("/LessonForm"), methods=["GET", "POST"])
+def lessonForm():
+    if request.method == "POST":
+        fillTile = request.form["title"]
+        fillTextContent = request.form["textContent"]
+
         # check if the post request has the file part
         if 'file' not in request.files:
             flash('No file part')
@@ -82,17 +91,6 @@ def lessonViewT(sectionID, teacherID, lessonID):
             filename = secure_filename(file.filename)
             file.save(os.path.join(app.config['UPLOAD_FOLDER'], filename))
             return redirect(url_for('download_file', name=filename))
-
-    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson)
-
-
-@app.route (("/LessonForm"), methods=["GET", "POST"])
-def lessonForm():
-    if request.method == "POST":
-        fillTile = request.form["title"]
-        fillTextContent = request.form["textContent"]
-        
-        # Now it should be needed to create new lesson in database
     return render_template("LessonForm.html")
 
 
