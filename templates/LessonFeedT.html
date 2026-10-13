@@ -12,7 +12,7 @@
 	<h4><a href="">NEW LESSON</a></h4>
 	<ul>
 {% for lesson in lessons %}
-		<li><h3><a href="">{{ lesson.title }}</a></h3> <h4><a href="">Edit</a> <a href="">Delete</a></h4></li>
+		<li><h3><a href="{{ url_for('lessonViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, lessonID=lesson.lessonID) }}">{{ lesson.title }}</a></h3> <h4><a href="">Edit</a> <a href="">Delete</a></h4></li>
 {% endfor %}
 	</ul>
 {% endblock %}

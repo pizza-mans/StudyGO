@@ -14,6 +14,7 @@ def home():
     sectionID = studentID = teacherID = 1
     return render_template('POC_homePlaceholder.html', sectionID=sectionID, studentID=studentID, teacherID=teacherID)
 
+# Lesson Feed Student View
 @app.route('/LessonFeed/<int:sectionID>/<int:studentID>')
 def lessonFeed(sectionID, studentID):
     # Get lessons, section, student and course from SGO.db
@@ -24,6 +25,7 @@ def lessonFeed(sectionID, studentID):
     
     return render_template('LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
 
+# Lesson Feed Teacher View
 @app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
 def lessonFeedT(sectionID, teacherID):
     # Get lessons, section, teacher and course from SGO.db
@@ -33,6 +35,27 @@ def lessonFeedT(sectionID, teacherID):
     course = getCourseBySectionID(sectionID)
     
     return render_template('LessonFeedT.html', course=course, section=section, teacher=teacher, lessons=lessons)
+
+# Lesson View Student View
+@app.route('/LessonView/<int:sectionID>/<int:studentID>/<int:lessonID>')
+def lessonView(sectionID, studentID, lessonID):
+    section = getSectionByID(sectionID)
+    lesson = getLessonByID(lessonID)
+    student = getStudentByID(studentID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('LessonView.html', course=course, section=section, student=student, lesson=lesson)
+
+# Lesson View Teacher View
+@app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
+def lessonViewT(sectionID, teacherID, lessonID):
+    section = getSectionByID(sectionID)
+    lesson = getLessonByID(lessonID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson)
+
 
 @app.route (("/LessonForm"), methods=["GET", "POST"])
 def lessonForm():

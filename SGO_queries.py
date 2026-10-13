@@ -1,12 +1,22 @@
 from sqlalchemy import select
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 
+# get X by sectionID
 def getLessonsBySectionID(sectionID):
     with SessionSGO() as session:
         lessons = session.scalars(select(Lesson).where(Lesson.sectionID == sectionID)).all()
     
     return lessons
 
+def getCourseBySectionID(sectionID):
+    with SessionSGO() as session:
+        section = session.get(CourseSection, sectionID)
+        course = section.course
+    
+    return course
+
+
+# get X by its own ID
 def getSectionByID(sectionID):
     with SessionSGO() as session:
         section = session.get(CourseSection, sectionID)
@@ -25,9 +35,9 @@ def getTeacherByID(teacherID):
     
     return teacher
     
-def getCourseBySectionID(sectionID):
+def getLessonByID(lessonID):
     with SessionSGO() as session:
-        section = session.get(CourseSection, sectionID)
-        course = section.course
+        lesson = session.get(Lesson, lessonID)
     
-    return course
+    return lesson
+

@@ -1,0 +1,16 @@
+{% extends "LessonView.html" %}
+
+{% block title %}Lesson View - Teacher{% endblock %}
+
+{% block headerh1 %}{{ lesson.title }}{% endblock %}
+
+{% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
+
+{% block main %}
+	<p>{{ lesson.textContent }}</p>
+{% endblock %}
+
+{% block footer %}
+	<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+	<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
+{% endblock %}
