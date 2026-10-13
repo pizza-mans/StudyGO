@@ -34,7 +34,7 @@ def lessonFeed(sectionID, studentID):
     return render_template('LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
 
 
-# Check is file format allowed
+# Check is file format okay
 def allowed_file(filename):
     return '.' in filename and \
            filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
