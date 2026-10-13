@@ -157,7 +157,7 @@ class Assignment(Base):
     __tablename__ = "Assignments"
     assignmentID: Mapped[int] = mapped_column(primary_key=True)
     sectionID: Mapped[int] = mapped_column(ForeignKey("CourseSections.sectionID"))
-    title: Mapped[str] = mapped_column(String(50), unique=True)
+    title: Mapped[str] = mapped_column(String(50))
     textContent: Mapped[str | None] = mapped_column(Text, nullable=True)
     pointValue: Mapped[int] = mapped_column()
     dueDate: Mapped[datetime] = mapped_column(DateTime)
