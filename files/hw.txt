@@ -1,0 +1,28 @@
+Question 2
+Rationale
+Perhaps everything is perhaps. It may be important to know will customers directly interact with automated order processing system. If yes, expert review may be good solution. I may assume that nobody will see or interact with automated order processing system directly (because it is automated). Or maybe it is intended for internal staff, not outside customers, so maybe there is internal software to manage this system. Expert review may be good choice because if this is done by true expert, it may provide good results in design evaluation. Expert may adhere to professional practices or use guidelines review, or do consistency inspection. Because usability testing may have limited time available per user for testing, expert may have more time to research most part of the system, or even it whole, including features that may be rarely used - in that way, expert may do good review. Choosing expert for evaluation may eliminate some distractions, costs, or biased results that may be caused by using usability testing practices. For example, there may be no need to organize people, or spend money on software or hardware, such as data-logging software (Adobe Prelude Live Logger, LogSquare), or eye-tracking. Expert may also have discussion with managers or designers. The outcome of expert review may be a formal report with problems identified or recommendations for changes. In case automated order processing system is something that customers can interact directly with, then usability testing may be better option than expert review if they are not placed in labs, because users may provide information about their own opinion, so designers may understand what problems they may need to fix or what they could change, and put emphasis on customer's satisfaction.
+
+
+
+Details about evaluation approach and how it will be applied
+During expert review, expert may use guidelines review and consistency inspection. Guidelines review means that the interface is checked according to organization or other guidelines document. Expert may utilize guidelines of navigating the interface. For example, he may review does automated order processing system have standardize task sequences if there is someone who needs to do some manual work. If automated order processing system has control panel, expert may check does it have descriptive headings. If automated order processing system can produce some reporting, expert may review does pages print properly, if any.
+
+Consistency inspection means that expert needs to verify consistency across a family of interfaces, checking the terminology, fonts, color schemes, layout and other things. If automated order processing system has some administrator panel or control, expert may verify that those components of UI are consistent - fonts, color schemes, and other things.
+
+If customers will be directly interacting with automated order processing system, then one user testing format that may be used from usability test evaluation process can be field tests. Field tests means that new interface is put to work in realistic environment or in a more naturalistic environment for a fixed trial period. Developers or designers may provide some pre-release version or beta version of user interface design for users so they may try to use it during real purchase, and leave feedback or complete survey. In that way, designers may use users' opinions as basis for further improvements or as verification to deploy new user interface design of automated order processing system if users are interacting with it directly.
+
+Question 3
+Identify one requirement in each of the following categories from the previous assignment for the Give Me a Break Café and include the selected requirement below
+
+Functional Requirement
+(copy/paste one from T4 Assignment Question 2)
+Perhaps something may be changed than from T4. System shall automatically keep track of inventory of available ingredients and products with little or no intervention of staff. System should have up-to-date and most recent information about availability and synchronization or interaction between database with products or ingredients and with order processing system each time inventory is changed. For example, if there are no more loafs of bread for sandwiches, system should alert manager or display small window or something else, and make all products that have loaf of bread as ingredient to be unavailable and impossible to purchase.
+
+
+Non-Functional Requirement
+(copy/paste one from T4 Assignment Question 3)
+System must have reliable Internet connection to be able to do order processing. System must be always active, and it should have reliable hardware to avoid or reduce number of hardware failures. System must have back-up feature - it should be able to create a copy of all current available ingredients, with time, date, description, name, and quantity specified.
+
+User Experience Requirement
+(copy/paste one from T4 Assignment Question 4)
+Perhaps everything is perhaps. Something may be changed or added. For first non-functional requirement where system must have up-to-date and most recent information for database, system should have indication when last change to database happened. People who are responsible for entering data into system should have comfortable design, drop-down menu with all products, and comfortable control to change quantity of products. If automated order processing system's only UI will be some administrator control panel, design may include clear labels and its good placement, consistent font, good font size, and good colors if needed.
