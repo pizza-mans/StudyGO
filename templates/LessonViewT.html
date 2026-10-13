@@ -7,8 +7,9 @@
 {% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
 
 {% block main %}
-	<h4><a href="">Edit</a> <a href="">Delete</a></h4>
+	<h4><a href="{{ url_for('lessonForm')}}">Edit</a> <a href="">Delete</a></h4>
 	<p>{{ lesson.textContent }}</p>
+
 {% endblock %}
 
 {% block footer %}
