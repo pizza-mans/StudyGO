@@ -1,12 +1,51 @@
 {% extends "base.html" %}
 
-{% block title %}POC - Home{% endblock %}
+{% block title %}Welcome to StudyGO{% endblock %}
 
-{% block headerh1 %}Welcome to StudyGO - Proof of Concept{% endblock %}
+{% block headerh1 %}
+<span class="studygo-logo">Study<span>GO</span> 🎓</span>
+{% endblock %}
 
 {% block nav %}
-	<ul>
-		<li>View as <a href="{{ url_for('lessonFeed', sectionID=sectionID, studentID=studentID) }}">Student</a></li>
-		<li>View as <a href="{{ url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID) }}">Teacher</a></li>
-	</ul>
+<div class="welcome-nav">
+    <a href="/">Home</a>
+    <a href="#about">About</a>
+</div>
 {% endblock %}
+
+{% block main %}
+<div class="welcome-container">
+
+    <section class="welcome-text">
+        <h1>Welcome to<br>Study<span>GO</span></h1>
+
+        <h2>Your Learning Journey, All in One Place</h2>
+
+        <p id="about">
+            Stay organized, track your progress,
+            and achieve your goals with StudyGO.
+        </p>
+
+        <div class="welcome-buttons">
+            
+            <a href="{{ url_for('lessonFeed', sectionID=sectionID, studentID=studentID) }}" class="btn btn-student">
+                View as Student 
+            </a>
+
+           
+            <a href="{{ url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID) }}" class="btn btn-teacher">
+                View as Teacher 
+            </a>
+        </div>
+    </section>
+
+    <section class="welcome-design">
+        <div class="design-card">
+            <h2>Good Grades.<br>Bright Future.</h2>
+            <p>Learn • Grow • Succeed</p>
+        </div>
+    </section>
+
+</div>
+{% endblock %}
+

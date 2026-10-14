@@ -27,6 +27,11 @@ os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 
 
 
+# Folder where all uploaded files will be stored
+UPLOAD_FOLDER = "files"
+ALLOWED_EXTENSIONS = {'txt', 'pdf', 'doc', 'png', 'jpg', 'jpeg', 'zip'}
+app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
+
 ## Page Routes ##
 
 # Current Home Page: PoC placeholder
@@ -45,6 +50,12 @@ def lessonFeed(sectionID, studentID):
     course = getCourseBySectionID(sectionID)
     
     return render_template('LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
+
+
+# Check is file format okay
+def allowed_file(filename):
+    return '.' in filename and \
+           filename.rsplit('.', 1)[1].lower() in ALLOWED_EXTENSIONS
 
 # Lesson Feed Teacher View
 @app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
@@ -69,7 +80,7 @@ def lessonView(sectionID, studentID, lessonID):
     return render_template('LessonView.html', course=course, section=section, student=student, lesson=lesson, lessonFiles=lessonFiles)
 
 # Lesson View Teacher View
-@app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
+@app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>', methods=['GET', 'POST'])
 def lessonViewT(sectionID, teacherID, lessonID):
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)

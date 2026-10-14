@@ -1,4 +1,327 @@
 * {
 	box-sizing: border-box;
 }
+body {background-color: #FAF9F4;
+    color: #173F32;
+    font-family: Arial, Helvetica, sans-serif;
+    margin: 0;
+    padding: 0;
+}
+/* WEBSITE COLORS */
+:root {
+    --dark-green: #173F32;
+    --medium-green: #2F674F;
+    --light-green: #E7EFE8;
+    --gold: #C9A24C;
+    --cream: #FAF9F4;
+    --white: #FFFFFF;
+    --text-gray: #52645A;
+}
+
+/* GENERAL PAGE STYLING */
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--cream);
+    color: var(--dark-green);
+    font-family: Arial, Helvetica, sans-serif;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+/* HEADER */
+header {
+    background-color: var(--white);
+    padding: 20px 7%;
+    border-bottom: 1px solid #E8E5DB;
+}
+
+header h1 {
+    margin: 0;
+    font-family: Georgia, serif;
+    font-size: 32px;
+    color: var(--dark-green);
+}
+
+/* STUDYGO LOGO */
+.studygo-logo {
+    font-family: Georgia, serif;
+    font-size: 36px;
+    font-weight: bold;
+    color: var(--dark-green);
+}
+
+.studygo-logo span {
+    color: var(--gold);
+}
+
+/* NAVIGATION BAR */
+nav {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    gap: 30px;
+    padding: 15px;
+    background-color: var(--white);
+}
+
+nav a {
+    color: var(--dark-green);
+    text-decoration: none;
+    font-size: 15px;
+    font-weight: bold;
+    transition: color 0.3s ease;
+}
+
+nav a:hover {
+    color: var(--gold);
+}
+
+.welcome-nav {
+    display: flex;
+    justify-content: center;
+    gap: 30px;
+    align-items: center;
+}
+
+/* MAIN WELCOME SECTION */
+.welcome-container {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 50px;
+    padding: 65px 7%;
+    min-height: 75vh;
+}
+
+/* LEFT SIDE TEXT */
+.welcome-text {
+    flex: 1;
+    max-width: 550px;
+}
+
+.welcome-text h1 {
+    font-family: Georgia, serif;
+    font-size: clamp(42px, 6vw, 76px);
+    font-weight: bold;
+    line-height: 1.1;
+    margin: 0 0 25px;
+    color: var(--dark-green);
+}
+
+.welcome-text h1 span {
+    color: var(--gold);
+}
+
+.welcome-text h2 {
+    font-size: 22px;
+    font-weight: 500;
+    color: var(--dark-green);
+    margin-bottom: 20px;
+}
+
+.welcome-text p {
+    font-size: 17px;
+    line-height: 1.8;
+    color: var(--text-gray);
+    margin-bottom: 20px;
+}
+
+/* STUDENT AND TEACHER BUTTONS */
+.welcome-buttons {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 15px;
+    margin-top: 35px;
+}
+
+.btn {
+    display: inline-block;
+    padding: 16px 28px;
+    border-radius: 10px;
+    font-size: 15px;
+    font-weight: bold;
+    text-align: center;
+    text-decoration: none;
+    cursor: pointer;
+    transition: all 0.3s ease;
+}
+
+/* STUDENT BUTTON */
+.btn-student {
+    background-color: var(--dark-green);
+    color: var(--white);
+    border: 2px solid var(--dark-green);
+}
+
+.btn-student:hover {
+    background-color: var(--medium-green);
+    border-color: var(--medium-green);
+    transform: translateY(-3px);
+    box-shadow: 0 6px 15px #173F3233;
+}
+
+/* TEACHER BUTTON */
+.btn-teacher {
+    background-color: var(--white);
+    color: var(--dark-green);
+    border: 2px solid var(--dark-green);
+}
+
+.btn-teacher:hover {
+    background-color: var(--light-green);
+    transform: translateY(-3px);
+}
+
+/* RIGHT SIDE DECORATIVE DESIGN */
+.welcome-design {
+    flex: 1;
+    min-height: 450px;
+    padding: 35px;
+    background: linear-gradient(
+        135deg,
+        #173F32,
+        #56836A
+    );
+    border: 3px solid var(--gold);
+    border-radius: 48% 12% 35% 12%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+}
+
+/* CARD INSIDE DESIGN */
+.design-card {
+    background-color: #FFFDF5;
+    padding: 45px 35px;
+    border-radius: 18px;
+    box-shadow: 0 15px 35px #00000030;
+    transform: rotate(-5deg);
+    max-width: 350px;
+}
+
+.design-card h2 {
+    font-family: Georgia, serif;
+    font-style: italic;
+    font-size: 34px;
+    line-height: 1.3;
+    color: var(--gold);
+    margin: 20px 0;
+}
+
+.design-card p {
+    font-size: 16px;
+    color: var(--dark-green);
+    font-weight: bold;
+}
+
+/* GOLD DECORATIONS */
+.gold-star {
+    color: var(--gold);
+    font-size: 32px;
+    letter-spacing: 8px;
+}
+
+/* OTHER STUDYGO PAGES */
+main {
+    width: 100%;
+}
+
+main h1,
+main h2,
+main h3 {
+    color: var(--dark-green);
+}
+
+main a {
+    transition: color 0.3s ease;
+}
+
+/* GENERAL FORM ELEMENTS */
+input,
+select,
+textarea {
+    padding: 12px;
+    border: 1px solid #CEDBD0;
+    border-radius: 8px;
+    font-family: Arial, sans-serif;
+}
+
+input:focus,
+select:focus,
+textarea:focus {
+    outline: 2px solid var(--gold);
+    outline-offset: 2px;
+}
+
+/* FOOTER */
+footer {
+    background-color: var(--dark-green);
+    color: var(--white);
+    text-align: center;
+    padding: 25px 15px;
+    font-size: 14px;
+}
+
+footer p {
+    margin: 0;
+}
+
+/* MOBILE RESPONSIVE DESIGN */
+@media (max-width: 800px) {
+
+    header {
+        text-align: center;
+    }
+
+    .welcome-container {
+        flex-direction: column;
+        padding: 45px 6%;
+        gap: 40px;
+    }
+
+    .welcome-text {
+        max-width: 100%;
+    }
+
+    .welcome-text h1 {
+        font-size: 48px;
+    }
+
+    .welcome-design {
+        width: 100%;
+        min-height: 330px;
+    }
+
+    .design-card {
+        padding: 30px 20px;
+    }
+
+    .design-card h2 {
+        font-size: 28px;
+    }
+
+    nav,
+    .welcome-nav {
+        flex-wrap: wrap;
+        gap: 18px;
+    }
+
+    .welcome-buttons {
+        flex-direction: column;
+    }
+
+    .btn {
+        width: 100%;
+    }
+}
+
+
 
