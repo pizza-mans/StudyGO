@@ -8,6 +8,13 @@
 
 {% block main %}
 	<p>{{ lesson.textContent }}</p>
+	
+	<h5>Lesson Materials</h5>
+	{% for file in lessonFiles %}
+		<p><a href="{{ url_for('downloadLessonFile', lessonFileID=file.lessonFileID) }}">{{ file.originalName }}</a></p>
+	{% else %}
+		<p>No materials have been uploaded.</p>
+	{% endfor %}
 {% endblock %}
 
 {% block footer %}

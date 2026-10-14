@@ -147,10 +147,10 @@ class LessonFile(Base):
     __tablename__ = "LessonFiles"
     lessonFileID: Mapped[int] = mapped_column(primary_key=True)
     lessonID: Mapped[int] = mapped_column(ForeignKey("Lessons.lessonID"))
-    lessonFilePath: Mapped[str] = mapped_column(String(255))
+    lessonFilePath: Mapped[str] = mapped_column(String(500))
     
-    ogFileName: Mapped[str] = mapped_column(String(255), nullable=False)
-    storedName: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+    originalName: Mapped[str] = mapped_column(String(100), nullable=False)
+    storedName: Mapped[str] = mapped_column(String(150), nullable=False, unique=True)
     
     # many LessonFiles have 1 lesson
     lesson: Mapped["Lesson"] = relationship(back_populates="lessonFiles")
@@ -182,10 +182,10 @@ class AssignmentFile(Base):
     __tablename__ = "AssignmentFiles"
     assignmentFileID: Mapped[int] = mapped_column(primary_key=True)
     assignmentID: Mapped[int] = mapped_column(ForeignKey("Assignments.assignmentID"))
-    assignmentFilePath: Mapped[str] = mapped_column(String(255))
+    assignmentFilePath: Mapped[str] = mapped_column(String(500))
     
-    ogFileName: Mapped[str] = mapped_column(String(255), nullable=False)
-    storedName: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+    originalName: Mapped[str] = mapped_column(String(100), nullable=False)
+    storedName: Mapped[str] = mapped_column(String(150), nullable=False, unique=True)
     
     # many AssignmentFiles have 1 assignment
     assignment: Mapped["Assignment"] = relationship(back_populates="assignmentFiles")
@@ -214,10 +214,10 @@ class SubmissionFile(Base):
     __tablename__ = "SubmissionFiles"
     submissionFileID: Mapped[int] = mapped_column(primary_key=True)
     submissionID: Mapped[int] = mapped_column(ForeignKey("Submissions.submissionID"))
-    submissionFilePath: Mapped[str] = mapped_column(String(255))
+    submissionFilePath: Mapped[str] = mapped_column(String(500))
     
-    ogFileName: Mapped[str] = mapped_column(String(255), nullable=False)
-    storedName: Mapped[str] = mapped_column(String(100), nullable=False, unique=True)
+    originalName: Mapped[str] = mapped_column(String(100), nullable=False)
+    storedName: Mapped[str] = mapped_column(String(150), nullable=False, unique=True)
     
     # many SubmissionFiles have 1 submission
     submission: Mapped["Submission"] = relationship(back_populates="submissionFiles")

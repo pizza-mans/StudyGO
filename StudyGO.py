@@ -1,10 +1,30 @@
-#import database_retrieve as Database
-from flask import Flask, render_template, url_for, request
+from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
+from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory
 from SGO_queries import *
+from SGO_forms import *
+import os
+import uuid
+from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'ITSASECRETKEY'
+app.config['UPLOAD_FOLDER'] = os.path.join(app.instance_path, 'StudyGO_files')
+app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024  # 25 MB (request limit)
+ALLOWED_EXTENSIONS = {'pdf', 'ppt', 'pptx', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'csv'}
+MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
+
+os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
+
+LESSON_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'lesson_files')
+os.makedirs(LESSON_FOLDER, exist_ok=True)
+
+ASSIGNMENT_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'assignment_files')
+os.makedirs(ASSIGNMENT_FOLDER, exist_ok=True)
+
+SUBMISSION_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'submission_files')
+os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
+
 
 
 ## Page Routes ##
@@ -42,32 +62,226 @@ def lessonFeedT(sectionID, teacherID):
 def lessonView(sectionID, studentID, lessonID):
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
+    lessonFiles = getLessonFilesByLessonID(lessonID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonView.html', course=course, section=section, student=student, lesson=lesson)
+    return render_template('LessonView.html', course=course, section=section, student=student, lesson=lesson, lessonFiles=lessonFiles)
 
 # Lesson View Teacher View
 @app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
 def lessonViewT(sectionID, teacherID, lessonID):
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
+    lessonFiles = getLessonFilesByLessonID(lessonID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson)
+    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson, lessonFiles=lessonFiles)
 
+# Create lesson 
+@app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
+def createLesson(sectionID, teacherID):
+    form = LessonForm()
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
 
-@app.route (("/LessonForm"), methods=["GET", "POST"])
-def lessonForm():
-    if request.method == "POST":
-        fillTile = request.form["title"]
-        fillTextContent = request.form["textContent"]
+    if form.validate_on_submit():
+        fileError = validateLessonFiles(form.lessonFiles.data or [])
+
+        if fileError:
+            form.lessonFiles.errors.append(fileError)
+
+            return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', section=section, teacher=teacher)
         
-        # Now it should be needed to create new lesson in database
-    return render_template("LessonForm.html")
+        with SessionSGO.begin() as session:
+            newLesson = Lesson(sectionID=sectionID, title=form.title.data, textContent=form.textContent.data)
+
+            session.add(newLesson)
+            session.flush()  # Generate the new lessonID
+
+            saveLessonFiles(form.lessonFiles.data or [], newLesson.lessonID, sectionID, session)
+
+        return redirect(url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID))
+
+    return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', section=section, teacher=teacher)
+
+# Edit lesson
+@app.route('/Lesson/Edit/<int:lessonID>/<int:teacherID>', methods=['GET', 'POST'])
+def editLesson(lessonID, teacherID):
+    section = getSectionByLessonID(lessonID)
+    teacher = getTeacherByID(teacherID)
+    
+    filesToDelete = []
+    
+    with SessionSGO.begin() as session:
+        lesson = session.get(Lesson, lessonID)
+
+        if lesson is None:
+            abort(404)
+
+        form = LessonForm()
+
+        if request.method == 'GET':
+            form.title.data = lesson.title
+            form.textContent.data = lesson.textContent
+
+        if form.validate_on_submit():
+            newFiles = [f for f in (form.lessonFiles.data or []) if f and f.filename]
+            
+            fileError = validateLessonFiles(newFiles)
+
+            if fileError:
+                form.lessonFiles.errors.append(fileError)
+
+                return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', lesson=lesson, section=section, teacher=teacher)
+            
+            lesson.title = form.title.data
+            lesson.textContent = form.textContent.data
+            
+            removeIDs = set()
+            for value in request.form.getlist('remove_file_ids'):
+                try:
+                    removeIDs.add(int(value))
+                except ValueError:
+                    continue
+            
+            for file in list(lesson.lessonFiles):
+                if file.lessonFileID in removeIDs:
+                    filesToDelete.append(file.lessonFilePath)
+                    session.delete(file)
+            
+            saveLessonFiles(newFiles, lesson.lessonID, section.sectionID, session)
+        else:
+            return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', lesson=lesson, section=section, teacher=teacher)
+        
+    for path in filesToDelete:
+        if path and os.path.isfile(path):
+            os.remove(path)
+    
+    return redirect(url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacherID))
+
+# Delete lesson
+@app.route('/Lesson/Delete/<int:lessonID>/<int:teacherID>', methods=['POST'])
+def deleteLesson(lessonID, teacherID):
+    filesToDelete = []
+
+    with SessionSGO.begin() as session:
+        lesson = session.get(Lesson, lessonID)
+        sectionID = lesson.sectionID
+
+        if lesson is None:
+            abort(404)
+
+        # Collect file paths
+        for file in list(lesson.lessonFiles):
+            filesToDelete.append(file.lessonFilePath)
+
+        # Delete the lesson record (cascade handles file records)
+        session.delete(lesson)
+
+    # Delete the files
+    for path in filesToDelete:
+        if path and os.path.isfile(path):
+            try:
+                os.remove(path)
+            except OSError:
+                app.logger.exception("Could not delete lesson attachment: %s", path)
+
+    return redirect(url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID))
+
+
+
+# File upload 'too big'
+@app.errorhandler(413)
+def requestEntityTooLarge(error):
+    return "Upload too large. The total limit is 25 MB.", 413
+
+# Download Lesson File
+@app.route('/LessonFile/<int:lessonFileID>/Download')
+def downloadLessonFile(lessonFileID):
+    with SessionSGO() as session:
+        lessonFile = session.get(LessonFile, lessonFileID)
+
+        if lessonFile is None:
+            abort(404)
+
+        lesson = session.get(Lesson, lessonFile.lessonID)
+
+        if lesson is None:
+            abort(404)
+        
+        sectionID = lesson.sectionID
+        
+        # maybe authentication here when implemented
+        
+        return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID)), lessonFile.storedName, as_attachment=True, download_name=lessonFile.originalName)
+
+
+
+## File System Functions ##
+
+# Save LessonFiles
+def saveLessonFiles(files, lessonID, sectionID, session):
+    savedPaths = []
+    
+    try:
+        for file in files:
+            if not file or not file.filename:
+                continue
+
+            originalName = secure_filename(file.filename)
+
+            if not originalName:
+                continue
+
+            storedName = f"{uuid.uuid4().hex}_{originalName}"
+
+            filePath = os.path.join(LESSON_FOLDER, str(sectionID), storedName)
+            os.makedirs(os.path.join(LESSON_FOLDER, str(sectionID)), exist_ok=True)
+
+            file.save(filePath)
+            savedPaths.append(filePath)
+
+            session.add(LessonFile(lessonID=lessonID, originalName=originalName, storedName=storedName, lessonFilePath=filePath))
+        
+        return savedPaths
+    
+    except Exception:
+        for filePath in savedPaths:
+            if os.path.exists(filePath):
+                os.remove(filePath)
+        
+        raise
+
+# Validate file extension
+def validateLessonFiles(files):
+    for file in files:
+        if not file or not file.filename:
+            continue
+
+        filename = secure_filename(file.filename)
+        if not filename or '.' not in filename:
+            return f"'{uploadedFile.filename}' has an invalid filename."
+        
+        
+        file.seek(0, 2)
+        fileSize = file.tell()
+        file.seek(0)
+
+        if fileSize > MAX_FILE_SIZE:
+            return f"'{filename}' exceeds the 10 MB per-file limit."
+        
+        
+        extension = filename.rsplit('.', 1)[1].lower()
+        if extension not in ALLOWED_EXTENSIONS:
+            return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
+
+    return None
+
 
 
 
 if __name__ == '__main__':
     app.run(debug=True)
+    

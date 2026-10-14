@@ -4,7 +4,7 @@ JINJA TEMPLATE/HTML DOCUMENT CONVENTIONS/NOTES
 **********************************************
 
 All pages are expected to (so far) inherit from one 'base' page, base.html. 
-	Teacher view pages inherit from student view pages, and strictly provide CRUD privileges and the ability to freely swap views
+	Teacher view pages inherit from student view pages, and strictly provide CRUD privileges
 	This base.html page also uses one 'base' css file, base.css.
 		The <head> tag of base.html contains a jinja block (called 'head') where additional style sheets can be linked to specific pages as needed.
 		All css files are stored in the 'static' folder, and should be referenced in <link> tags using the 'url_for()' function and jinja syntax. 

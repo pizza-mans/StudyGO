@@ -14,6 +14,22 @@ def getCourseBySectionID(sectionID):
         course = section.course
     
     return course
+    
+    
+# get X by lessonID
+def getSectionByLessonID(lessonID):
+    with SessionSGO() as session:
+        lesson = session.get(Lesson, lessonID)
+        section = getSectionByID(lesson.sectionID)
+    
+    return section
+    
+def getLessonFilesByLessonID(lessonID):
+    with SessionSGO() as session:
+        lesson = session.get(Lesson, lessonID)
+        lessonFiles = lesson.lessonFiles
+    
+    return lessonFiles
 
 
 # get X by its own ID
