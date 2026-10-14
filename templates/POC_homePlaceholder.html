@@ -2,13 +2,11 @@
 
 {% block title %}Welcome to StudyGO{% endblock %}
 
-<header class="wrapper">
-    <h1>
-        {% block headerh1 %}
-        <span class="studygo-logo">StudyGO</span>
-        {% endblock %}
-    </h1>
-</header>
+
+{% block headerh1 %}
+<span class="studygo-logo">StudyGO</span>
+{% endblock %}
+
 
 {% block nav %}
 <div class="welcome-nav">
@@ -17,39 +15,38 @@
 </div>
 {% endblock %}
 
-<main>
-    {% block main %}
-    <div class="welcome-container">
 
-        <section class="welcome-text">
-            <h1>Welcome to<br>StudyGO</h1>
+{% block main %}
+<div class="welcome-container">
 
-            <h2>Your Learning Journey, All in One Place</h2>
+	<section class="welcome-text">
+		<h1>Welcome to<br>StudyGO</h1>
 
-            <p id="about">
-                Stay organized, track your progress,
-                and achieve your goals with StudyGO.
-            </p>
+		<h2>Your Learning Journey, All in One Place</h2>
 
-            <div class="welcome-buttons">
+		<p id="about">
+			Stay organized, track your progress,
+			and achieve your goals with StudyGO.
+		</p>
 
-                <a href="{{ url_for('lessonFeed', sectionID=sectionID, studentID=studentID) }}" class="btn btn-student">
-                    View as Student
-                </a>
+		<div class="welcome-buttons">
+
+			<a href="{{ url_for('lessonFeed', sectionID=sectionID, studentID=studentID) }}" class="btn btn-student">
+				View as Student
+			</a>
 
 
-                <a href="{{ url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID) }}" class="btn btn-teacher">
-                    View as Teacher
-                </a>
-            </div>
-        </section>
+			<a href="{{ url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID) }}" class="btn btn-teacher">
+				View as Teacher
+			</a>
+		</div>
+	</section>
 
-        <section class="welcome-design">
-            <div class="design-card">
-                <h2>Good Grades.<br>Bright Future.</h2>
-                <p>Learn. Grow. Succeed.</p>
-            </div>
-        </section>
-    </div>
-    {% endblock %}
-</main>
+	<section class="welcome-design">
+		<div class="design-card">
+			<h2>Good Grades.<br>Bright Future.</h2>
+			<p>Learn. Grow. Succeed.</p>
+		</div>
+	</section>
+</div>
+{% endblock %}
