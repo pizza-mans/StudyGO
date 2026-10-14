@@ -1,30 +1,32 @@
 <!DOCTYPE html>
 <html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
 <head>
-<title>{% block title %}PageTitle{% endblock %}</title>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='base.css') }}" />
-{% block head %}{% endblock %}
+    <title>{% block title %}PageTitle{% endblock %}</title>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='base.css') }}" />
+    {% block head %}{% endblock %}
 </head>
 <body>
-	<header> 
-		<h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
-	</header>
-	<nav>
-	{% block nav %}
-		<ul>
-			<li>{% block navli1 %}<a href="">Lessons - not implemented</a>{% endblock %}</li>
-			<li>{% block navli2 %}<a href="">Assignments - not implemented</a>{% endblock %}</li>
-			<li>{% block navli3 %}<a href="">Gradebook - not implemented</a>{% endblock %}</li>
-		</ul>
-	{% endblock %}
-	</nav>
-	<main>
-	{% block main %}{% endblock %}
-	</main>
-	<footer>
-	{% block footer %}{% endblock %}
-	</footer>
+    <header class="wrapper">
+        <h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
+    </header>
+    <nav>
+        {% block nav %}
+        <aside class="left">
+            <ul class="left-links">
+                <li>{% block navli1 %}<a href="">Lessons - not implemented</a>{% endblock %}</li>
+                <li>{% block navli2 %}<a href="">Assignments - not implemented</a>{% endblock %}</li>
+                <li>{% block navli3 %}<a href="">Gradebook - not implemented</a>{% endblock %}</li>
+            </ul>
+            {% endblock %}
+        </aside>
+    </nav>
+    <main>
+        {% block main %}{% endblock %}
+    </main>
+    <footer>
+        {% block footer %}{% endblock %}
+    </footer>
 </body>
 </html>
