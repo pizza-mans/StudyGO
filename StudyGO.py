@@ -26,12 +26,6 @@ SUBMISSION_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'submission_files'
 os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 
 
-
-# Folder where all uploaded files will be stored
-UPLOAD_FOLDER = "files"
-ALLOWED_EXTENSIONS = {'txt', 'pdf', 'doc', 'png', 'jpg', 'jpeg', 'zip'}
-app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
-
 ## Page Routes ##
 
 # Current Home Page: PoC placeholder
