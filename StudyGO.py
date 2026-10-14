@@ -68,7 +68,7 @@ def lessonView(sectionID, studentID, lessonID):
     return render_template('LessonView.html', course=course, section=section, student=student, lesson=lesson, lessonFiles=lessonFiles)
 
 # Lesson View Teacher View
-@app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>', methods=['GET', 'POST'])
+@app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
 def lessonViewT(sectionID, teacherID, lessonID):
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
