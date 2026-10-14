@@ -255,7 +255,8 @@ header {
 
 /* OTHER STUDYGO PAGES */
 main {
-    width: 100%;
+	margin-left: 10%;
+    width: 90%;
 }
 
     main h1,
