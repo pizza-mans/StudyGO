@@ -1,0 +1,34 @@
+{% extends "AssignmentView.html" %}
+
+{% block title %}Assignment View - Teacher{% endblock %}
+
+{% block headerh1 %}{{ assignment.title }}{% endblock %}
+
+{% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
+{% block navli2 %}<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>{% endblock %}
+
+{% block main %}
+<h4>
+	<a href="{{ url_for('editAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}">Edit</a>
+	<form method="POST" action="{{ url_for('deleteAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}"
+		  onsubmit="	return confirm('Are you sure you want to delete this assignment and all its attachments?');">
+		<button type="submit">Delete Assignment</button>
+	</form>
+</h4>
+
+<p>{{ assignment.textContent }}</p>
+<p>{{ assignment.pointValue }}</p>
+<p>{{ assignment.dueDate }}</p>
+
+<h5>Assignment Materials</h5>
+	{% for file in lessonFiles %}
+<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+	{% else %}
+<p>No materials have been uploaded.</p>
+	{% endfor %}
+{% endblock %}
+
+{% block footer %}
+<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
+{% endblock %}
