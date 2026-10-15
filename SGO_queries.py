@@ -51,9 +51,9 @@ def getAssignmentFilesByAssignmentID(assignmentID):
     
     return assignmentFiles
 
-def getSubmissionFilesByAssignmentID(submissionID):
+def getSubmissionFilesByAssignmentID(assignmentID):
     with SessionSGO() as session:
-        submission = session.get(Submission, submissionID)
+        submission = session.get(Submission, assignmentID)
         submissionFiles = submission.submissionFiles
     
     return submissionFiles
