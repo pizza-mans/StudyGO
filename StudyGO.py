@@ -1,3 +1,5 @@
+import datetime
+
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory, flash
 from SGO_queries import *
@@ -348,6 +350,37 @@ def deleteAssignment(assignmentID, teacherID):
 
     return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
 
+
+# Create submission
+@app.route('/Submission/Create/<int:sectionID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
+def createSubmission(sectionID, assignmentID, studentID):
+    form = SubmissionForm()
+    section = getSectionByID(sectionID)
+    assignment = getAssignmentByID(assignmentID);
+    student = getStudentByID(studentID)
+
+    if form.validate_on_submit():
+        fileError = validateSubmissionFiles(form.submissionFiles.data or [])
+
+        if fileError:
+            form.submissionFiles.errors.append(fileError)
+
+            return render_template('SubmissionForm.html', form=form, pageTitle='Create Submission', section=section, assignment=assignment, student=student)
+        
+        with SessionSGO.begin() as session:
+            newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.date(2026, 10, 1), grade=0) # hard coded time of submission. May be needed to figure out how to record time when student submitted assignment
+
+            session.add(newSubmission)
+            session.flush()  # Generate the new submissionID
+
+            saveSubmissionFiles(form.submissionFiles.data or [], newSubmission.submissionID, sectionID, session)
+
+        return redirect(url_for('assignmentFeed', sectionID=sectionID, studentID=studentID))
+
+    return render_template('SubmissionForm.html', form=form, pageTitle='Create Submission', section=section, assignment=assignment, student=student)
+
+
+
 # File upload 'too big'
 @app.errorhandler(413)
 def requestEntityTooLarge(error):
@@ -463,6 +496,38 @@ def saveAssignmentFiles(files, assignmentID, sectionID, session):
         
         raise
 
+# Save SubmissionFiles
+def saveSubmissionFiles(files, submissionID, sectionID, session):
+    savedPaths = []
+    
+    try:
+        for file in files:
+            if not file or not file.filename:
+                continue
+
+            originalName = secure_filename(file.filename)
+
+            if not originalName:
+                continue
+
+            storedName = f"{uuid.uuid4().hex}_{originalName}"
+
+            filePath = os.path.join(SUBMISSION_FOLDER, str(sectionID), storedName)
+            os.makedirs(os.path.join(SUBMISSION_FOLDER, str(sectionID)), exist_ok=True)
+
+            file.save(filePath)
+            savedPaths.append(filePath)
+
+            session.add(SubmissionFile(submissionID=submissionID, originalName=originalName, storedName=storedName, submissionFilePath=filePath))
+        return savedPaths
+    
+    except Exception:
+        for filePath in savedPaths:
+            if os.path.exists(filePath):
+                os.remove(filePath)
+        
+        raise
+
 # Validate file extension
 def validateLessonFiles(files):
     for file in files:
@@ -490,6 +555,31 @@ def validateLessonFiles(files):
 
 # Validate assignment file extension
 def validateAssignmentFiles(files):
+    for file in files:
+        if not file or not file.filename:
+            continue
+
+        filename = secure_filename(file.filename)
+        if not filename or '.' not in filename:
+            return f"'{uploadedFile.filename}' has an invalid filename."
+        
+        
+        file.seek(0, 2)
+        fileSize = file.tell()
+        file.seek(0)
+
+        if fileSize > MAX_FILE_SIZE:
+            return f"'{filename}' exceeds the 10 MB per-file limit."
+        
+        
+        extension = filename.rsplit('.', 1)[1].lower()
+        if extension not in ALLOWED_EXTENSIONS:
+            return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
+
+    return None
+
+# Validate submission file extension
+def validateSubmissionFiles(files):
     for file in files:
         if not file or not file.filename:
             continue
