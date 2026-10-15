@@ -81,14 +81,46 @@ def lessonViewT(sectionID, teacherID, lessonID):
 # Assignment Feed Student View
 @app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
 def assignmentFeed(sectionID, studentID):
-    # Get lessons, section, student and course from SGO.db
-    lessons = getLessonsBySectionID(sectionID)
+    # Get assignments, section, student and course from SGO.db
+    assignments = getAssignmentsBySectionID(sectionID)
     section = getSectionByID(sectionID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
-    assignments = getAssignmentsBySectionID(sectionID)
     
     return render_template('AssignmentFeed.html', course=course, section=section, student=student, assignments=assignments)
+
+# Assignment Feed Teacher View
+@app.route('/AssignmentFeedT/<int:sectionID>/<int:teacherID>')
+def assignmentFeedT(sectionID, teacherID):
+    # Get assignments, section, teacher and course from SGO.db
+    assignments = getAssignmentsBySectionID(sectionID)
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('AssignmentFeedT.html', course=course, section=section, teacher=teacher, assignments=assignments)
+
+# Assignment View Student View
+@app.route('/AssignmentView/<int:sectionID>/<int:studentID>/<int:assignmentID>')
+def assignmentView(sectionID, studentID, assignmentID):
+    section = getSectionByID(sectionID)
+    assignment = getAssignmentByID(assignmentID)
+    assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
+    student = getStudentByID(studentID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles)
+
+# Assignment View Teacher View
+@app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
+def assignmentViewT(sectionID, teacherID, assignmentID):
+    section = getSectionByID(sectionID)
+    assignment = getAssignmentByID(assignmentID)
+    assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    
+    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
 
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
