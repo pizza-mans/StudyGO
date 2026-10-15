@@ -233,7 +233,120 @@ def deleteLesson(lessonID, teacherID):
 
     return redirect(url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID))
 
+# Create assignment
+@app.route('/Assignment/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
+def createAssignment(sectionID, teacherID):
+    form = AssignmentForm()
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
 
+    if form.validate_on_submit():
+        fileError = validateAssignmentFiles(form.assignmentFiles.data or [])
+
+        if fileError:
+            form.assignmentFiles.errors.append(fileError)
+
+            return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', section=section, teacher=teacher)
+        
+        with SessionSGO.begin() as session:
+            newAssignment = Assignment(sectionID=sectionID, title=form.title.data, textContent=form.textContent.data, pointValue=form.pointValue.data, dueDate=form.dueDate.data)
+
+            session.add(newAssignment)
+            session.flush()  # Generate the new assignmentID
+
+            saveAssignmentFiles(form.assignmentFiles.data or [], newAssignment.assignmentID, sectionID, session)
+
+        return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
+
+    return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', section=section, teacher=teacher)
+
+# Edit assignment
+@app.route('/Assignment/Edit/<int:assignmentID>/<int:teacherID>', methods=['GET', 'POST'])
+def editAssignment(assignmentID, teacherID):
+    section = getSectionByAssignmentID(assignmentID)
+    teacher = getTeacherByID(teacherID)
+    
+    filesToDelete = []
+    
+    with SessionSGO.begin() as session:
+        assignment = session.get(Assignment, assignmentID)
+
+        if assignment is None:
+            abort(404)
+
+        form = AssignmentForm()
+
+        if request.method == 'GET':
+            form.title.data = assignment.title
+            form.textContent.data = assignment.textContent
+            form.pointValue.data = assignment.pointValue
+            form.dueDate.data = assignment.dueDate
+
+        if form.validate_on_submit():
+            newFiles = [f for f in (form.assignmentFiles.data or []) if f and f.filename]
+            
+            fileError = validateAssignmentFiles(newFiles)
+
+            if fileError:
+                form.assignmentFiles.errors.append(fileError)
+
+                return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', assignment=assignment, section=section, teacher=teacher)
+            
+            assignment.title = form.title.data
+            assignment.textContent = form.textContent.data
+            assignment.pointValue = form.pointValue.data
+            assignment.dueDate = form.dueDate.data
+            
+            removeIDs = set()
+            for value in request.form.getlist('remove_file_ids'):
+                try:
+                    removeIDs.add(int(value))
+                except ValueError:
+                    continue
+            
+            for file in list(assignment.assignmentFiles):
+                if file.assignmentFileID in removeIDs:
+                    filesToDelete.append(file.assignmentFilePath)
+                    session.delete(file)
+            
+            saveAssignmentFiles(newFiles, assignment.assignmentID, section.sectionID, session)
+        else:
+            return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', assignment=assignment, section=section, teacher=teacher)
+        
+    for path in filesToDelete:
+        if path and os.path.isfile(path):
+            os.remove(path)
+    
+    return redirect(url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacherID))
+
+# Delete assignment
+@app.route('/Assignment/Delete/<int:assignmentID>/<int:teacherID>', methods=['POST'])
+def deleteAssignment(assignmentID, teacherID):
+    filesToDelete = []
+
+    with SessionSGO.begin() as session:
+        assignment = session.get(Assignment, assignmentID)
+        sectionID = assignment.sectionID
+
+        if assignment is None:
+            abort(404)
+
+        # Collect file paths
+        for file in list(assignment.assignmentFiles):
+            filesToDelete.append(file.assignmentFilePath)
+
+        # Delete the assignment record (cascade handles file records)
+        session.delete(assignment)
+
+    # Delete the files
+    for path in filesToDelete:
+        if path and os.path.isfile(path):
+            try:
+                os.remove(path)
+            except OSError:
+                app.logger.exception("Could not delete assignment attachment: %s", path)
+
+    return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
 
 # File upload 'too big'
 @app.errorhandler(413)
@@ -260,6 +373,26 @@ def downloadLessonFile(lessonFileID):
         # maybe authentication here when implemented
         
         return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID)), lessonFile.storedName, as_attachment=True, download_name=lessonFile.originalName)
+
+# Download Assignment File
+@app.route('/AssignmentFile/<int:assignmentFileID>/Download')
+def downloadAssignmentFile(assignmentFileID):
+    with SessionSGO() as session:
+        assignmentFile = session.get(AssignmentFile, assignmentFileID)
+
+        if assignmentFile is None:
+            abort(404)
+
+        assignment = session.get(Assignment, assignmentFile.assignmentID)
+
+        if assignment is None:
+            abort(404)
+        
+        sectionID = assignment.sectionID
+        
+        # maybe authentication here when implemented
+        
+        return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID)), assignmentFile.storedName, as_attachment=True, download_name=assignmentFile.originalName)
 
 
 
@@ -298,6 +431,38 @@ def saveLessonFiles(files, lessonID, sectionID, session):
         
         raise
 
+# Save AssignmentFiles
+def saveAssignmentFiles(files, assignmentID, sectionID, session):
+    savedPaths = []
+    
+    try:
+        for file in files:
+            if not file or not file.filename:
+                continue
+
+            originalName = secure_filename(file.filename)
+
+            if not originalName:
+                continue
+
+            storedName = f"{uuid.uuid4().hex}_{originalName}"
+
+            filePath = os.path.join(ASSIGNMENT_FOLDER, str(sectionID), storedName)
+            os.makedirs(os.path.join(ASSIGNMENT_FOLDER, str(sectionID)), exist_ok=True)
+
+            file.save(filePath)
+            savedPaths.append(filePath)
+
+            session.add(AssignmentFile(assignmentID=assignmentID, originalName=originalName, storedName=storedName, assignmentFilePath=filePath))
+        return savedPaths
+    
+    except Exception:
+        for filePath in savedPaths:
+            if os.path.exists(filePath):
+                os.remove(filePath)
+        
+        raise
+
 # Validate file extension
 def validateLessonFiles(files):
     for file in files:
@@ -322,6 +487,64 @@ def validateLessonFiles(files):
             return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
 
     return None
+
+# Validate assignment file extension
+def validateAssignmentFiles(files):
+    for file in files:
+        if not file or not file.filename:
+            continue
+
+        filename = secure_filename(file.filename)
+        if not filename or '.' not in filename:
+            return f"'{uploadedFile.filename}' has an invalid filename."
+        
+        
+        file.seek(0, 2)
+        fileSize = file.tell()
+        file.seek(0)
+
+        if fileSize > MAX_FILE_SIZE:
+            return f"'{filename}' exceeds the 10 MB per-file limit."
+        
+        
+        extension = filename.rsplit('.', 1)[1].lower()
+        if extension not in ALLOWED_EXTENSIONS:
+            return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
+
+    return None
+
+# Save AssignmentFiles
+def saveAssignmentFiles(files, assignmentID, sectionID, session):
+    savedPaths = []
+    
+    try:
+        for file in files:
+            if not file or not file.filename:
+                continue
+
+            originalName = secure_filename(file.filename)
+
+            if not originalName:
+                continue
+
+            storedName = f"{uuid.uuid4().hex}_{originalName}"
+
+            filePath = os.path.join(ASSIGNMENT_FOLDER, str(sectionID), storedName)
+            os.makedirs(os.path.join(ASSIGNMENT_FOLDER, str(sectionID)), exist_ok=True)
+
+            file.save(filePath)
+            savedPaths.append(filePath)
+
+            session.add(AssignmentFile(assignmentID=assignmentID, originalName=originalName, storedName=storedName, AssignmentFilePath=filePath))
+        
+        return savedPaths
+    
+    except Exception:
+        for filePath in savedPaths:
+            if os.path.exists(filePath):
+                os.remove(filePath)
+        
+        raise
 
 if __name__ == '__main__':
     app.run(debug=True)
