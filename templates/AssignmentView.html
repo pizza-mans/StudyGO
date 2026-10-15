@@ -18,6 +18,8 @@
 	{% else %}
 <p>No materials have been uploaded.</p>
 	{% endfor %}
+
+<a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Make Submission</a>
 {% endblock %}
 
 {% block footer %}
