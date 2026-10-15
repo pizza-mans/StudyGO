@@ -24,3 +24,8 @@ class AssignmentForm(FlaskForm):
     assignmentFiles = MultipleFileField('Assignment Materials (Optional)')
     
     submit = SubmitField('Save Assignment')
+
+class SubmissionForm(FlaskForm):
+    submissionFiles = MultipleFileField('Upload a file')
+    
+    submit = SubmitField('Save Submission')
