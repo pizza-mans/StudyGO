@@ -21,7 +21,6 @@ def getAssignmentsBySectionID(sectionID):
 
     return assignments
     
-    
 # get X by lessonID
 def getSectionByLessonID(lessonID):
     with SessionSGO() as session:
@@ -37,13 +36,20 @@ def getLessonFilesByLessonID(lessonID):
     
     return lessonFiles
 
+# get X by assignmentID
+def getSectionByAssignmentID(assignmentID):
+    with SessionSGO() as session:
+        assignment = session.get(Assignment, assignmentID)
+        section = getSectionByID(assignment.sectionID)
+    
+    return section
+
 def getAssignmentFilesByAssignmentID(assignmentID):
     with SessionSGO() as session:
         assignment = session.get(Assignment, assignmentID)
         assignmentFiles = assignment.assignmentFiles
     
     return assignmentFiles
-
 
 # get X by its own ID
 def getSectionByID(sectionID):
