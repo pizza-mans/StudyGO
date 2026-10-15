@@ -108,10 +108,11 @@ def assignmentView(sectionID, studentID, assignmentID):
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
+    submissionFiles = getSubmissionFilesByAssignmentID(assignmentID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles)
+    return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissionFiles=submissionFiles)
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
@@ -425,9 +426,28 @@ def downloadAssignmentFile(assignmentFileID):
         
         # maybe authentication here when implemented
         
-        return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID)), assignmentFile.storedName, as_attachment=True, download_name=assignmentFile.originalName)
+        return send_from_directory(os.path.join(ASSIGNMENT_FOLDER, str(sectionID)), assignmentFile.storedName, as_attachment=True, download_name=assignmentFile.originalName)
 
 
+# Download Submission File
+@app.route('/SubmissionFile/<int:submissionFileID>/Download')
+def downloadSubmissionFile(submissionFileID):
+    with SessionSGO() as session:
+        submissionFile = session.get(SubmissionFile, submissionFileID)
+
+        if submissionFile is None:
+            abort(404)
+
+        submission = session.get(Submission, submissionFile.submissionID)
+
+        if submission is None:
+            abort(404)
+        
+        assignmentID = submission.assignmentID
+        
+        # maybe authentication here when implemented
+        
+        return send_from_directory(os.path.join(SUBMISSION_FOLDER, str(assignmentID)), submissionFile.storedName, as_attachment=True, download_name=submissionFile.originalName)
 
 ## File System Functions ##
 
@@ -496,37 +516,6 @@ def saveAssignmentFiles(files, assignmentID, sectionID, session):
         
         raise
 
-# Save SubmissionFiles
-def saveSubmissionFiles(files, submissionID, sectionID, session):
-    savedPaths = []
-    
-    try:
-        for file in files:
-            if not file or not file.filename:
-                continue
-
-            originalName = secure_filename(file.filename)
-
-            if not originalName:
-                continue
-
-            storedName = f"{uuid.uuid4().hex}_{originalName}"
-
-            filePath = os.path.join(SUBMISSION_FOLDER, str(sectionID), storedName)
-            os.makedirs(os.path.join(SUBMISSION_FOLDER, str(sectionID)), exist_ok=True)
-
-            file.save(filePath)
-            savedPaths.append(filePath)
-
-            session.add(SubmissionFile(submissionID=submissionID, originalName=originalName, storedName=storedName, submissionFilePath=filePath))
-        return savedPaths
-    
-    except Exception:
-        for filePath in savedPaths:
-            if os.path.exists(filePath):
-                os.remove(filePath)
-        
-        raise
 
 # Validate file extension
 def validateLessonFiles(files):
@@ -625,8 +614,40 @@ def saveAssignmentFiles(files, assignmentID, sectionID, session):
             file.save(filePath)
             savedPaths.append(filePath)
 
-            session.add(AssignmentFile(assignmentID=assignmentID, originalName=originalName, storedName=storedName, AssignmentFilePath=filePath))
+            session.add(AssignmentFile(assignmentID=assignmentID, originalName=originalName, storedName=storedName, assignmentFilePath=filePath))
         
+        return savedPaths
+    
+    except Exception:
+        for filePath in savedPaths:
+            if os.path.exists(filePath):
+                os.remove(filePath)
+        
+        raise
+
+# Save SubmissionFiles
+def saveSubmissionFiles(files, submissionID, sectionID, session):
+    savedPaths = []
+    
+    try:
+        for file in files:
+            if not file or not file.filename:
+                continue
+
+            originalName = secure_filename(file.filename)
+
+            if not originalName:
+                continue
+
+            storedName = f"{uuid.uuid4().hex}_{originalName}"
+
+            filePath = os.path.join(SUBMISSION_FOLDER, str(sectionID), storedName)
+            os.makedirs(os.path.join(SUBMISSION_FOLDER, str(sectionID)), exist_ok=True)
+
+            file.save(filePath)
+            savedPaths.append(filePath)
+
+            session.add(SubmissionFile(submissionID=submissionID, originalName=originalName, storedName=storedName, submissionFilePath=filePath))
         return savedPaths
     
     except Exception:
