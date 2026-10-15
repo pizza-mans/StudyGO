@@ -41,6 +41,8 @@ def getAssignmentFilesByAssignmentID(assignmentID):
     with SessionSGO() as session:
         assignment = session.get(Assignment, assignmentID)
         assignmentFiles = assignment.assignmentFiles
+    
+    return assignmentFiles
 
 
 # get X by its own ID

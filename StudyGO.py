@@ -120,7 +120,7 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
+    return render_template('AssignmentViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
 
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])

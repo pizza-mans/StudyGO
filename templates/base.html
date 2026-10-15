@@ -8,19 +8,19 @@
     {% block head %}{% endblock %}
 </head>
 <body>
-    <header class="wrapper">
+    <header>
         <h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
     </header>
     <nav>
         {% block nav %}
-        <aside class="left">
-            <ul class="left-links">
-                <li>{% block navli1 %}<a href="">Lessons</a>{% endblock %}</li>
-                <li>{% block navli2 %}<a href="">Assignments</a>{% endblock %}</li>
+        <aside>
+            <ul>
+                <li>{% block navli1 %}<a href="">Lessons - not implemented</a>{% endblock %}</li>
+                <li>{% block navli2 %}<a href="">Assignments - not implemented</a>{% endblock %}</li>
                 <li>{% block navli3 %}<a href="">Gradebook - not implemented</a>{% endblock %}</li>
             </ul>
-            {% endblock %}
-        </aside>
+		</aside>
+        {% endblock %}
     </nav>
     <main>
         {% block main %}{% endblock %}

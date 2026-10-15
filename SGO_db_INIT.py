@@ -1,7 +1,5 @@
 # imports
 from datetime import datetime
-from datetime import date
-import datetime
 from sqlalchemy import create_engine, String, ForeignKey, Text, DateTime, select, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 
@@ -305,7 +303,7 @@ if __name__ == '__main__':
         
 
         # Add or update some assignments
-        testAssignments = [{"assignmentID": 1, "title": "Write a paragraph", "textContent": "Write a paragraph about summer", "pointValue": 10, "dueDate": datetime.date(2026, 10, 1)}]
+        testAssignments = [{"assignmentID": 1, "title": "Write a paragraph", "textContent": "Write a paragraph about summer", "pointValue": 10, "dueDate": datetime(2026, 10, 1, 23, 59)}]
 
         for data in testAssignments:
             assignment = session.get(Assignment, data["assignmentID"])
