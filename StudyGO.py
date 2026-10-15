@@ -78,6 +78,18 @@ def lessonViewT(sectionID, teacherID, lessonID):
     
     return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson, lessonFiles=lessonFiles)
 
+# Assignment Feed Student View
+@app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
+def assignmentFeed(sectionID, studentID):
+    # Get lessons, section, student and course from SGO.db
+    lessons = getLessonsBySectionID(sectionID)
+    section = getSectionByID(sectionID)
+    student = getStudentByID(studentID)
+    course = getCourseBySectionID(sectionID)
+    assignments = getAssignmentsBySectionID(sectionID)
+    
+    return render_template('AssignmentFeed.html', course=course, section=section, student=student, assignments=assignments)
+
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
 def createLesson(sectionID, teacherID):
@@ -278,9 +290,5 @@ def validateLessonFiles(files):
 
     return None
 
-
-
-
 if __name__ == '__main__':
     app.run(debug=True)
-    
