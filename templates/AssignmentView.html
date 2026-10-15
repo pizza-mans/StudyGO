@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Assignment View{% endblock %}
+
+{% block headerh1 %}{{ assignment.title }}{% endblock %}
+
+{% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
+{% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
+
+{% block main %}
+<p>{{ assignment.textContent }}</p>
+<p>{{ assignment.pointValue }}</p>
+<p>{{ assignment.dueDate }}</p>
+
+<h5>Assignment Materials</h5>
+	{% for file in lessonFiles %}
+<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+	{% else %}
+<p>No materials have been uploaded.</p>
+	{% endfor %}
+{% endblock %}
+
+{% block footer %}
+<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
+{% endblock %}

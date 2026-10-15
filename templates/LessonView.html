@@ -5,19 +5,20 @@
 {% block headerh1 %}{{ lesson.title }}{% endblock %}
 
 {% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
+{% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
 
 {% block main %}
-	<p>{{ lesson.textContent }}</p>
-	
-	<h5>Lesson Materials</h5>
+<p>{{ lesson.textContent }}</p>
+
+<h5>Lesson Materials</h5>
 	{% for file in lessonFiles %}
-		<p><a href="{{ url_for('downloadLessonFile', lessonFileID=file.lessonFileID) }}">{{ file.originalName }}</a></p>
+<p><a href="{{ url_for('downloadLessonFile', lessonFileID=file.lessonFileID) }}">{{ file.originalName }}</a></p>
 	{% else %}
-		<p>No materials have been uploaded.</p>
+<p>No materials have been uploaded.</p>
 	{% endfor %}
 {% endblock %}
 
 {% block footer %}
-	<p>{{ course.name }}-{{ section.sectionNumber }}</p>
-	<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
+<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
 {% endblock %}
