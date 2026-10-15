@@ -1,5 +1,5 @@
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
-from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory
+from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory, flash
 from SGO_queries import *
 from SGO_forms import *
 import os
@@ -238,7 +238,8 @@ def deleteLesson(lessonID, teacherID):
 # File upload 'too big'
 @app.errorhandler(413)
 def requestEntityTooLarge(error):
-    return "Upload too large. The total limit is 25 MB.", 413
+    flash("Upload too large. The total limit is 25 MB.", "error")
+    return redirect(request.referrer or url_for('home'))
 
 # Download Lesson File
 @app.route('/LessonFile/<int:lessonFileID>/Download')

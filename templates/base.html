@@ -23,6 +23,13 @@
         {% endblock %}
     </nav>
     <main>
+		{% with messages = get_flashed_messages(with_categories=true) %}
+			{% for category, message in messages %}
+				<div class="{{ category }}">
+					{{ message }}
+				</div>
+			{% endfor %}
+		{% endwith %}
         {% block main %}{% endblock %}
     </main>
     <footer>
