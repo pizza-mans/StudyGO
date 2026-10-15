@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+
+{% block title %}Assignment Feed{% endblock %}
+
+{% block headerh1 %}Assignments{% endblock %}
+
+{% block navli1 %}
+    <a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>
+{% endblock %}
+
+{% block navli2 %}
+    <a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>
+{% endblock %}
+
+{% block main %}
+    <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
+    <ul>
+        {% for assignment in assignments %}
+            <li><h3><a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID,         assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3></li>
+        {% endfor %}
+    </ul>
+{% endblock %}
+
+{% block footer %}
+    <p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
+{% endblock %}
