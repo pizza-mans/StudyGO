@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+
+{% block title %}Assignment Form{% endblock %}
+
+{% block headerh1 %}Assignment Editor{% endblock %}
+
+{% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
+{% block navli2 %}<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>{% endblock %}
+
+{% block main %}
+				  <form method="POST" enctype="multipart/form-data">
+					  {{ form.hidden_tag() }}
+					  <div>
+						  {{ form.title.label }}
+						  {{ form.title() }}
+						  {% for error in form.title.errors %}
+						  <p>{{ error }}</p>
+						  {% endfor %}
+					  </div>
+					  <div>
+						  {{ form.textContent.label }}
+						  {{ form.textContent(rows=10, cols=50) }}
+					  </div>
+					  <div>
+						  {{ form.pointValue.label }}
+						  {{ form.pointValue(rows=10, cols=50) }}
+					  </div>
+					  <div>
+						  {{ form.dueDate.label }}
+						  {{ form.dueDate(rows=10, cols=50) }}
+					  </div>
+					  <div>
+						  {{ form.assignmentFiles.label }}
+						  {{ form.assignmentFiles(multiple=True) }}
+
+						  {% for error in form.assignmentFiles.errors %}
+						  <p class="error">{{ error }}</p>
+						  {% endfor %}
+					  </div>
+					  {% if assignment is defined %}
+					  <div>
+						  <h3>Existing Attachments</h3>
+						  {% if assignment.assignmentFiles %}
+						  {% for file in assignment.assignmentFiles %}
+						  <div>
+							  <p>{{ file.originalName }}</p>
+							  <label><input type="checkbox" name="remove_file_ids" value="{{ file.assignmentFileID }}">Remove</label>
+						  </div>
+						  {% endfor %}
+						  {% else %}
+						  <p>No attachments currently uploaded.</p>
+						  {% endif %}
+					  </div>
+					  {% endif %}
+
+					  {{ form.submit() }}
+				  </form>
+{% endblock %}
