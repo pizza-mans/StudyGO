@@ -20,6 +20,14 @@
 	{% endfor %}
 
 <a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Make Submission</a>
+
+
+<h5>Submissions</h5>
+	{% for file in submissionFiles %}
+<p><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
+	{% else %}
+<p>No Submissions have been uploaded.</p>
+	{% endfor %}
 {% endblock %}
 
 {% block footer %}
