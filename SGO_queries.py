@@ -15,9 +15,9 @@ def getCourseBySectionID(sectionID):
     
     return course
 
-def getStudentBySectionID(sectionID):
+def getStudentsBySectionID(sectionID):
     with SessionSGO() as session:
-        students = session.scalars(select(Student).where(Enrollment.sectionID == sectionID)).all()
+        students = session.scalars(select(Student).join(Student.enrollments).where(Enrollment.sectionID == sectionID)).all()
     
     return students
 
@@ -57,16 +57,6 @@ def getAssignmentFilesByAssignmentID(assignmentID):
     
     return assignmentFiles
 
-def getSubmissionFilesByAssignmentID(assignmentID):
-    with SessionSGO() as session:
-        submission = session.get(Submission, assignmentID)
-
-        if submission is None:
-            return None
-        
-        else:
-            submissionFiles = submission.submissionFiles
-            return submissionFiles
 
 # get X by its own ID
 def getSectionByID(sectionID):

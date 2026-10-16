@@ -175,7 +175,7 @@ class Assignment(Base):
     assignmentFiles: Mapped[list["AssignmentFile"]] = relationship(back_populates="assignment", cascade="all, delete-orphan")
     
     # 1 Assignment has many submissions
-    submissions: Mapped[list["Submission"]] = relationship(back_populates="assignment")
+    submissions: Mapped[list["Submission"]] = relationship(back_populates="assignment", cascade="all, delete-orphan")
 
 
 class AssignmentFile(Base):

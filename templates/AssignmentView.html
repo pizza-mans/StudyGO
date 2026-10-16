@@ -8,9 +8,10 @@
 {% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
 
 {% block main %}
+<h2>Instructions</h2>
 <p>{{ assignment.textContent }}</p>
-<p>{{ assignment.pointValue }}</p>
-<p>{{ assignment.dueDate }}</p>
+<p>Point Value: {{ assignment.pointValue }}</p>
+<p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
 <h5>Assignment Materials</h5>
 	{% for file in lessonFiles %}
@@ -19,18 +20,16 @@
 <p>No materials have been uploaded.</p>
 	{% endfor %}
 
-<a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Make Submission</a>
+<a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a>
 
-
-<h5>Submissions</h5>
-    {% if submissionFiles%}
-	{% for file in submissionFiles %}
-<p><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
-	{% else %}
-<p>No Submissions have been uploaded.</p>
+	{% if submissions %}
+	<h5>Submission History</h5>
+	{% for submission in submissions %}
+		<p>{{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}{% if submission.grade is not none %} ---- Score: {{ submission.grade }}/{{ assignment.pointValue }}{% endif %}</p>
+		{% for file in submission.submissionFiles %}
+		<p>|__<a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
+		{% endfor %}
 	{% endfor %}
-	{% else %}
-	<p>There is no submission</p>
 	{% endif %}
 {% endblock %}
 

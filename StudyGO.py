@@ -1,12 +1,10 @@
-import datetime
-import datetime
-
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory, flash
 from SGO_queries import *
 from SGO_forms import *
 import os
 import uuid
+from datetime import datetime
 from werkzeug.utils import secure_filename
 
 app = Flask(__name__)
@@ -111,11 +109,12 @@ def assignmentView(sectionID, studentID, assignmentID):
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
-    submissionFiles = getSubmissionFilesByAssignmentID(assignmentID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
-
-    return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissionFiles=submissionFiles)    
+    
+    with SessionSGO() as session:
+        submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID)).all()
+        return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissions=submissions)   
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
@@ -149,7 +148,7 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     course = getCourseBySectionID(sectionID)
 
     # Get all students in section
-    students = getStudentBySectionID(sectionID)
+    students = getStudentsBySectionID(sectionID)
 
     return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
 
@@ -163,7 +162,7 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
-    students = getStudentBySectionID(sectionID)
+    students = getStudentsBySectionID(sectionID)
     return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
 
     # if form.validate_on_submit():
@@ -419,7 +418,7 @@ def createSubmission(sectionID, assignmentID, studentID):
             return render_template('SubmissionForm.html', form=form, pageTitle='Create Submission', section=section, assignment=assignment, student=student)
         
         with SessionSGO.begin() as session:
-            newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.date(2026, 10, 1), grade=0) # hard coded time of submission. May be needed to figure out how to record time when student submitted assignment
+            newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.now()) # grade can be null/unassigned initially
 
             session.add(newSubmission)
             session.flush()  # Generate the new submissionID
@@ -534,38 +533,6 @@ def saveLessonFiles(files, lessonID, sectionID, session):
         
         raise
 
-# Save AssignmentFiles
-def saveAssignmentFiles(files, assignmentID, sectionID, session):
-    savedPaths = []
-    
-    try:
-        for file in files:
-            if not file or not file.filename:
-                continue
-
-            originalName = secure_filename(file.filename)
-
-            if not originalName:
-                continue
-
-            storedName = f"{uuid.uuid4().hex}_{originalName}"
-
-            filePath = os.path.join(ASSIGNMENT_FOLDER, str(sectionID), storedName)
-            os.makedirs(os.path.join(ASSIGNMENT_FOLDER, str(sectionID)), exist_ok=True)
-
-            file.save(filePath)
-            savedPaths.append(filePath)
-
-            session.add(AssignmentFile(assignmentID=assignmentID, originalName=originalName, storedName=storedName, assignmentFilePath=filePath))
-        return savedPaths
-    
-    except Exception:
-        for filePath in savedPaths:
-            if os.path.exists(filePath):
-                os.remove(filePath)
-        
-        raise
-
 
 # Validate file extension
 def validateLessonFiles(files):
@@ -575,7 +542,7 @@ def validateLessonFiles(files):
 
         filename = secure_filename(file.filename)
         if not filename or '.' not in filename:
-            return f"'{uploadedFile.filename}' has an invalid filename."
+            return f"'{file.filename}' has an invalid filename."
         
         
         file.seek(0, 2)
@@ -600,7 +567,7 @@ def validateAssignmentFiles(files):
 
         filename = secure_filename(file.filename)
         if not filename or '.' not in filename:
-            return f"'{uploadedFile.filename}' has an invalid filename."
+            return f"'{file.filename}' has an invalid filename."
         
         
         file.seek(0, 2)
@@ -621,11 +588,11 @@ def validateAssignmentFiles(files):
 def validateSubmissionFiles(files):
     for file in files:
         if not file or not file.filename:
-            continue
+            return "Please upload at least 1 supported file."
 
         filename = secure_filename(file.filename)
         if not filename or '.' not in filename:
-            return f"'{uploadedFile.filename}' has an invalid filename."
+            return f"'{file.filename}' has an invalid filename."
         
         
         file.seek(0, 2)

@@ -20,9 +20,10 @@
 	</form>
 </h4>
 
+<h2>Instructions</h2>
 <p>{{ assignment.textContent }}</p>
-<p>{{ assignment.pointValue }}</p>
-<p>{{ assignment.dueDate }}</p>
+<p>Point Value: {{ assignment.pointValue }}</p>
+<p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
 <h5>Assignment Materials</h5>
 	{% for file in assignmentFiles %}
