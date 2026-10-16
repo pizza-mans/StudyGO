@@ -15,6 +15,12 @@ def getCourseBySectionID(sectionID):
     
     return course
 
+def getStudentBySectionID(sectionID):
+    with SessionSGO() as session:
+        students = session.scalars(select(Student).where(Enrollment.sectionID == sectionID)).all()
+    
+    return students
+
 def getAssignmentsBySectionID(sectionID):
     with SessionSGO() as session:
         assignments = session.scalars(select(Assignment).where(Assignment.sectionID == sectionID)).all()
@@ -74,6 +80,9 @@ def getStudentByID(studentID):
         student = session.get(Student, studentID)
     
     return student
+
+
+
     
 def getTeacherByID(teacherID):
     with SessionSGO() as session:
