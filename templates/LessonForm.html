@@ -7,44 +7,48 @@
 {% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
 {% block navli2 %}<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>{% endblock %}
 
+{% block navli4 %}
+<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>
+{% endblock %}
+
 {% block main %}
-	<form method="POST" enctype="multipart/form-data">
-		{{ form.hidden_tag() }}
+<form method="POST" enctype="multipart/form-data">
+	{{ form.hidden_tag() }}
+	<div>
+		{{ form.title.label }}
+		{{ form.title() }}
+		{% for error in form.title.errors %}
+		<p>{{ error }}</p>
+		{% endfor %}
+	</div>
+	<div>
+		{{ form.textContent.label }}
+		{{ form.textContent(rows=10, cols=50) }}
+	</div>
+	<div>
+		{{ form.lessonFiles.label }}
+		{{ form.lessonFiles(multiple=True) }}
+
+		{% for error in form.lessonFiles.errors %}
+		<p class="error">{{ error }}</p>
+		{% endfor %}
+	</div>
+	{% if lesson is defined %}
+	<div>
+		<h3>Existing Attachments</h3>
+		{% if lesson.lessonFiles %}
+		{% for file in lesson.lessonFiles %}
 		<div>
-			{{ form.title.label }}
-			{{ form.title() }}
-			{% for error in form.title.errors %}
-				<p>{{ error }}</p>
-			{% endfor %}
+			<p>{{ file.originalName }}</p>
+			<label><input type="checkbox" name="remove_file_ids" value="{{ file.lessonFileID }}">Remove</label>
 		</div>
-		<div>
-			{{ form.textContent.label }}
-			{{ form.textContent(rows=10, cols=50) }}
-		</div>
-		<div>
-			{{ form.lessonFiles.label }}
-			{{ form.lessonFiles(multiple=True) }}
-			
-			{% for error in form.lessonFiles.errors %}
-				<p class="error">{{ error }}</p>
-			{% endfor %}
-		</div>
-{% if lesson is defined %}
-		<div>
-			<h3>Existing Attachments</h3>
-			{% if lesson.lessonFiles %}
-				{% for file in lesson.lessonFiles %}
-					<div>
-						<p>{{ file.originalName }}</p>
-						<label><input type="checkbox" name="remove_file_ids" value="{{ file.lessonFileID }}">Remove</label>
-					</div>
-				{% endfor %}
-			{% else %}
-				<p>No attachments currently uploaded.</p>
-			{% endif %}
-		</div>
-{% endif %}
-		
-		{{ form.submit() }}
-	</form>
+		{% endfor %}
+		{% else %}
+		<p>No attachments currently uploaded.</p>
+		{% endif %}
+	</div>
+	{% endif %}
+
+	{{ form.submit() }}
+</form>
 {% endblock %}
