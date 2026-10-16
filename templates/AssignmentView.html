@@ -23,11 +23,15 @@
 
 
 <h5>Submissions</h5>
+    {% if submissionFiles%}
 	{% for file in submissionFiles %}
 <p><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
 	{% else %}
 <p>No Submissions have been uploaded.</p>
 	{% endfor %}
+	{% else %}
+	<p>There is no submission</p>
+	{% endif %}
 {% endblock %}
 
 {% block footer %}
