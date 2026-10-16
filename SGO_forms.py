@@ -17,9 +17,9 @@ class AssignmentForm(FlaskForm):
 
     textContent = TextAreaField('Text Content (optional)', validators=[Optional()])
 
-    pointValue = IntegerField('Integer Content (required)', validators=[DataRequired()])
+    pointValue = IntegerField('Point value (required)', validators=[DataRequired()])
 
-    dueDate = DateField('Date Content (required)', validators=[DataRequired()])
+    dueDate = DateField('Due date (required)', validators=[DataRequired()])
     
     assignmentFiles = MultipleFileField('Assignment Materials (Optional)')
     
@@ -29,3 +29,10 @@ class SubmissionForm(FlaskForm):
     submissionFiles = MultipleFileField('Upload a file')
     
     submit = SubmitField('Save Submission')
+
+class SetGradeForm(FlaskForm):
+    pointValue = IntegerField('Point value (required)', validators=[DataRequired()])
+
+    feedback = TextAreaField('Provide an optional feedback', validators=[Optional()])
+
+    submit = SubmitField('Set Grade')
