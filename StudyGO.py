@@ -269,7 +269,7 @@ def deleteLesson(lessonID, teacherID):
             abort(404)
 
         # Collect file paths
-        for file in list(lesson.lessonFiles):
+        for file in lesson.lessonFiles:
             filesToDelete.append(file.lessonFilePath)
 
         # Delete the lesson record (cascade handles file records)
@@ -384,8 +384,12 @@ def deleteAssignment(assignmentID, teacherID):
             abort(404)
 
         # Collect file paths
-        for file in list(assignment.assignmentFiles):
+        for file in assignment.assignmentFiles:
             filesToDelete.append(file.assignmentFilePath)
+        
+        for submission in assignment.submissions:
+            for file in submission.submissionFiles:
+                filesToDelete.append(file.submissionFilePath)
 
         # Delete the assignment record (cascade handles file records)
         session.delete(assignment)
