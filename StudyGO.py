@@ -126,6 +126,33 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
     
     return render_template('AssignmentViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
 
+# Submission Feed Teacher part 1
+# List all assignments
+@app.route('/SubmissionFeedT1/<int:sectionID>/<int:teacherID>')
+def submissionFeedT1(sectionID, teacherID):
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
+    assignments = getAssignmentsBySectionID(sectionID)
+    course = getCourseBySectionID(sectionID)
+
+    return render_template('SubmissionFeedT1.html', course=course, section=section, teacher=teacher, assignments=assignments)
+
+# Submission Feed Teacher part 2
+@app.route('/SubmissionFeedT2/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
+def submissionFeedT2(sectionID, teacherID, assignmentID):
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+
+    # Get all students in section
+    students = getStudentBySectionID(sectionID)
+
+    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
+
+
+
+
+
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
 def createLesson(sectionID, teacherID):
