@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+
+{% block title %}Set Grade Form{% endblock %}
+
+{% block headerh1 %}Set Grade{% endblock %}
+
+{% block navli1 %}
+<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>
+{% endblock %}
+
+{% block navli2 %}
+<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>
+{% endblock %}
+
+{% block navli4 %}
+<a href="{{ url_for('submissionFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>
+{% endblock %}
+
+{% block main %}
+<form method="POST" enctype="multipart/form-data">
+    {{ form.hidden_tag() }}
+    <div>
+        {{ form.pointValue.label }}
+        {{ form.pointValue(rows=10, cols=50) }}
+    </div>
+    <div>
+        {{ form.feedback.label }}
+        {{ form.feedback(rows=10, cols=50) }}
+    </div>
+    {{ form.submit() }}
+</form>
+{% endblock %}
