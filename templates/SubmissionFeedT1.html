@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+
+{% block title %}Submission Feed - Teacher{% endblock %}
+
+{% block headerh1 %}Assignments - Teacher{% endblock %}
+
+{% block navli1 %}
+<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>
+{% endblock %}
+
+{% block navli2 %}
+<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>
+{% endblock %}
+
+{% block navli4 %}
+<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>
+{% endblock %}
+
+{% block main %}
+<h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
+<ul>
+    {% for assignment in assignments %}
+    <li>
+        <h3><a href="{{ url_for('submissionFeedT2', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3>
+    </li>
+    {% endfor %}
+</ul>
+{% endblock %}
+
+{% block footer %}
+<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
+{% endblock %}
