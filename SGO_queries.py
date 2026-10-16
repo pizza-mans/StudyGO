@@ -57,6 +57,18 @@ def getAssignmentFilesByAssignmentID(assignmentID):
     
     return assignmentFiles
 
+def getSubmissionByAssignmentID(assignmentID):
+    with SessionSGO() as session:
+        submission = session.get(Submission, assignmentID)
+
+    return submission
+
+# get submission by assignmentID and studentID
+def getSubmissionByAssignmentIDStudentID(assignmentID, studentID):
+    with SessionSGO() as session:
+        submission = session.get(Submission, assignmentID, studentID)
+
+    return submission
 
 # get X by its own ID
 def getSectionByID(sectionID):
@@ -70,9 +82,6 @@ def getStudentByID(studentID):
         student = session.get(Student, studentID)
     
     return student
-
-
-
     
 def getTeacherByID(teacherID):
     with SessionSGO() as session:

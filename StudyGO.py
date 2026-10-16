@@ -146,32 +146,53 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
+    assignments = getAssignmentsBySectionID(sectionID)
 
     # Get all students in section
     students = getStudentsBySectionID(sectionID)
 
-    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
+    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignmentID=assignmentID)
 
 
 # Set Grade Page for Teacher
 # Implement further
-@app.route('/SetGradeT/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>')
+@app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
 def setGradeT(sectionID, teacherID, assignmentID, studentID):
-    
-    #form = SetGradeForm()
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
+    student = getStudentByID(studentID)
     students = getStudentsBySectionID(sectionID)
-    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
+    
 
-    # if form.validate_on_submit():
-    #     with SessionSGO.begin() as session:
-    #         # Implement updating the grade for student
-    #         implementLater = 0
+    with SessionSGO.begin() as session:
+        submission = select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID)
+        print('--------------------------------')
+        print('\n\n\n\n')
+        print(submission)
+        print('Before')
+        
+        test = session.execute(select(Submission.grade).where(Submission.studentID == studentID, Submission.assignmentID==assignmentID))
+        print(test)
+        print('\n\n\n\n')
+        print('--------------------------------')
+        if submission is None:
+            abort(404)
+        
+        form = SetGradeForm()
 
-    # return render_template('SetGradeT.html', course=course, section=section, teacher=teacher, students=students)
+    if form.validate_on_submit():
+        submission.grade = form.grade.data
+        print('--------------------------------')
+        print('\n\n\n\n')
+        print('After')
+        test = session.execute(select(Submission.grade).where(Submission.studentID == studentID, Submission.assignmentID==assignmentID))
+        print(test)
+        print('--------------------------------')
+    else:
+        return render_template('SetGradeT.html', form = form, submission = submission, section=section, teacher=teacher)
 
+    return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 
 
 # Create lesson 

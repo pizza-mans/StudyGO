@@ -38,7 +38,7 @@ class SubmissionForm(FlaskForm):
     submit = SubmitField('Save Submission')
 
 class SetGradeForm(FlaskForm):
-    pointValue = IntegerField('Point value (required)', validators=[DataRequired()])
+    grade = IntegerField('Point value (required)', validators=[DataRequired()])
 
     feedback = TextAreaField('Provide an optional feedback', validators=[Optional()])
 

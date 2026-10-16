@@ -6,34 +6,35 @@
 
 {% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
 {% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
+{% block navli4 %}<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>{% endblock %}
 
 {% block main %}
-				  <form method="POST" enctype="multipart/form-data">
-					  {{ form.hidden_tag() }}
-					  <div>
-						  {{ form.submissionFiles.label }}
-						  {{ form.submissionFiles(multiple=True) }}
+<form method="POST" enctype="multipart/form-data">
+	{{ form.hidden_tag() }}
+	<div>
+		{{ form.submissionFiles.label }}
+		{{ form.submissionFiles(multiple=True) }}
 
-						  {% for error in form.submissionFiles.errors %}
-						  <p class="error">{{ error }}</p>
-						  {% endfor %}
-					  </div>
-					  {% if submission is defined %}
-					  <div>
-						  <h3>Existing Attachments</h3>
-						  {% if submission.submissionFiles %}
-						  {% for file in submission.submissionFiles %}
-						  <div>
-							  <p>{{ file.originalName }}</p>
-							  <label><input type="checkbox" name="remove_file_ids" value="{{ file.submissionFileID }}">Remove</label>
-						  </div>
-						  {% endfor %}
-						  {% else %}
-						  <p>No attachments currently uploaded.</p>
-						  {% endif %}
-					  </div>
-					  {% endif %}
+		{% for error in form.submissionFiles.errors %}
+		<p class="error">{{ error }}</p>
+		{% endfor %}
+	</div>
+	{% if submission is defined %}
+	<div>
+		<h3>Existing Attachments</h3>
+		{% if submission.submissionFiles %}
+		{% for file in submission.submissionFiles %}
+		<div>
+			<p>{{ file.originalName }}</p>
+			<label><input type="checkbox" name="remove_file_ids" value="{{ file.submissionFileID }}">Remove</label>
+		</div>
+		{% endfor %}
+		{% else %}
+		<p>No attachments currently uploaded.</p>
+		{% endif %}
+	</div>
+	{% endif %}
 
-					  {{ form.submit() }}
-				  </form>
+	{{ form.submit() }}
+</form>
 {% endblock %}
