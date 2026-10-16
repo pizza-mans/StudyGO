@@ -1,4 +1,5 @@
 import datetime
+import datetime
 
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory, flash
@@ -80,6 +81,8 @@ def lessonViewT(sectionID, teacherID, lessonID):
     
     return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson, lessonFiles=lessonFiles)
 
+
+
 # Assignment Feed Student View
 @app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
 def assignmentFeed(sectionID, studentID):
@@ -112,8 +115,7 @@ def assignmentView(sectionID, studentID, assignmentID):
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
 
-    return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissionFiles=submissionFiles)
-    
+    return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissionFiles=submissionFiles)    
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
@@ -125,6 +127,8 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
     course = getCourseBySectionID(sectionID)
     
     return render_template('AssignmentViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
+
+
 
 # Submission Feed Teacher part 1
 # List all assignments
@@ -150,6 +154,24 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
 
 
+# Set Grade Page for Teacher
+# Implement further
+@app.route('/SetGradeT/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>')
+def setGradeT(sectionID, teacherID, assignmentID, studentID):
+    
+    #form = SetGradeForm()
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    students = getStudentBySectionID(sectionID)
+    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students)
+
+    # if form.validate_on_submit():
+    #     with SessionSGO.begin() as session:
+    #         # Implement updating the grade for student
+    #         implementLater = 0
+
+    # return render_template('SetGradeT.html', course=course, section=section, teacher=teacher, students=students)
 
 
 
