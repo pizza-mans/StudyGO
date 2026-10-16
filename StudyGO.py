@@ -111,8 +111,9 @@ def assignmentView(sectionID, studentID, assignmentID):
     submissionFiles = getSubmissionFilesByAssignmentID(assignmentID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
-    
+
     return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissionFiles=submissionFiles)
+    
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
