@@ -54,9 +54,13 @@ def getAssignmentFilesByAssignmentID(assignmentID):
 def getSubmissionFilesByAssignmentID(assignmentID):
     with SessionSGO() as session:
         submission = session.get(Submission, assignmentID)
-        submissionFiles = submission.submissionFiles
-    
-    return submissionFiles
+
+        if submission is None:
+            return None
+        
+        else:
+            submissionFiles = submission.submissionFiles
+            return submissionFiles
 
 # get X by its own ID
 def getSectionByID(sectionID):
