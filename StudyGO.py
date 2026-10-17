@@ -98,7 +98,6 @@ def assignmentFeed(sectionID, studentID):
     section = getSectionByID(sectionID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
-    
     return render_template('AssignmentFeed.html', course=course, section=section, student=student, assignments=assignments)
 
 # Assignment Feed Teacher View
@@ -135,6 +134,92 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
     course = getCourseBySectionID(sectionID)
     
     return render_template('AssignmentViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
+
+
+
+# ------- GRADEBOOK ---------------------------------------------- ##
+
+# Gradebook Feed Student View
+@app.route('/GradebookFeed/<int:sectionID>/<int:studentID>')
+def gradebookFeed(sectionID, studentID):
+    # Get all assignments
+    assignments = getAssignmentsBySectionID(sectionID)
+    section = getSectionByID(sectionID)
+    student = getStudentByID(studentID)
+    course = getCourseBySectionID(sectionID)
+    
+    # Get all submissions that student has as objects
+    submissions = getSubmissionsByStudentID(studentID)
+    
+    # If there are submissions
+    if submissions is not None:
+
+        # Create collection of object that has assignmentID, assignment title, due date, and the grade
+        # Gets object of Submission submissions[0]...
+
+        # gradeRecords
+        # Format: [[Assignment, Submission]1, [Assignment, Submission]2, [Assignment, Submission]3...]
+        gradeRecords = []
+        for eachAssignment in assignments:
+            for eachSubmission in submissions:
+                if (eachAssignment.assignmentID == eachSubmission.assignmentID) and (eachSubmission.studentID == studentID):
+                    gradeRecords.append([eachAssignment, eachSubmission])
+
+
+        # Find ASSIGNMENT that has NO Submission from student
+        # Get all assignment IDs
+        assignmentIDs = []
+        for eachAssignment in assignments:
+            assignmentIDs.append(eachAssignment.assignmentID)
+
+        # Get all assignment IDs from all student submissions
+        assignmentIDsFromSubmissions = []
+        for eachSubmission in submissions:
+            assignmentIDsFromSubmissions.append(eachSubmission.assignmentID)
+
+        # Create list of assignmentID that has no submission from student
+        assignmentsWithNoSubmissions = []
+        for eachAssignmentID in assignmentIDs:
+            idHold = 0
+            found = False
+            for eachAssignmentIDFromSubmissions in assignmentIDsFromSubmissions:
+                # If there is assignment ID that submission of student contains that = skip
+                if eachAssignmentID == eachAssignmentIDFromSubmissions:
+                    found = False
+                    idHold = 0
+                    continue
+                idHold = eachAssignmentID
+                found = True
+
+            if (found == True):
+                assignmentsWithNoSubmissions.append(idHold)
+
+        # List of assignments for which there is no submissions if any
+        listOfAssignmentsWithNoSubmissions = []
+        if len(assignmentsWithNoSubmissions) > 0:
+            for eachAssignment in assignments:
+                for eachID in assignmentsWithNoSubmissions:
+                    if eachAssignment.assignmentID == eachID:
+                       listOfAssignmentsWithNoSubmissions.append(eachAssignment)
+
+        
+            # Then, GET ASSIGNMENT data with SUBMISSION EMPTY
+
+            return render_template('GradebookFeed.html', course=course, section=section, student=student, submissions=submissions, assignments=assignments, gradeRecords=gradeRecords, listOfAssignmentsWithNoSubmissions=listOfAssignmentsWithNoSubmissions)
+        # For each assignment where there is no submission
+        # if len(assignments) > len(submissions):
+        #     for i in range(0, len(assignments)-len(submissions)):
+        #         gradeRecords.append[]
+        else:
+            return render_template('GradebookFeed.html', course=course, section=section, student=student, submissions=submissions, assignments=assignments, gradeRecords=gradeRecords)
+
+    # Else - display without grade and feedback
+    else:
+        gradeRecords = []
+        for eachAssignment in assignments:
+            gradeRecords.append([eachAssignment])
+
+        return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeRecords=gradeRecords)
 
 
 
