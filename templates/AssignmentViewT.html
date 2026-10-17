@@ -7,9 +7,7 @@
 {% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
 {% block navli2 %}<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>{% endblock %}
 
-{% block navli4 %}
-<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>
-{% endblock %}
+{% block navli4 %}<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>{% endblock %}
 
 {% block main %}
 <h4>

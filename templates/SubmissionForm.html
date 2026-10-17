@@ -6,6 +6,7 @@
 
 {% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
 {% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
+{% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
 {% block main %}
 <form method="POST" enctype="multipart/form-data">

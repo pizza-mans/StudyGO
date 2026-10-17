@@ -6,6 +6,7 @@
 
 {% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
 {% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
+{% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
 {% block main %}
 <h2>Instructions</h2>
@@ -23,11 +24,11 @@
 <a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a>
 
 	{% if submissions %}
-	<h5>Submission History</h5>
+<h5>Submission History</h5>
 	{% for submission in submissions %}
-		<p>{{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}{% if submission.grade is not none %} ---- Score: {{ submission.grade }}/{{ assignment.pointValue }}{% endif %}</p>
+<p>{{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}{% if submission.grade is not none %} ---- Score: {{ submission.grade }}/{{ assignment.pointValue }}{% endif %}</p>
 		{% for file in submission.submissionFiles %}
-		<p>|__<a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
+<p>|__<a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
 		{% endfor %}
 	{% endfor %}
 	{% endif %}
