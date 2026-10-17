@@ -182,7 +182,17 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
     # Hard code for now submissionID 1
 
     with SessionSGO.begin() as session:
-        submission = session.get(Submission, 1)
+        # Select submissionID where studentID and assignmentID match
+        submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID))
+        print('-------------------')
+        print('\n\n\n\n')
+        print(submissionIDneeded)
+        print('\n\n\n\n')
+        print('-------------------')
+
+        someObject = submissionIDneeded.scalars().one()
+
+        submission = session.get(Submission, someObject)
         
         if submission is None:
             abort(404)
@@ -198,8 +208,11 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
 
 
 
+
+
 ## --------------------------- CREATE/EDIT/DELETE Lesson/Assignment/Submission ------------------------- ##
 
+# ----- LESSONS ---------------------------------------------------------------------------------------- ##
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
 def createLesson(sectionID, teacherID):
@@ -311,6 +324,8 @@ def deleteLesson(lessonID, teacherID):
 
     return redirect(url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID))
 
+
+# ----- ASSIGNMENTS ------------------------------------------------------------------------------------- ##
 # Create assignment
 @app.route('/Assignment/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
 def createAssignment(sectionID, teacherID):
@@ -431,6 +446,8 @@ def deleteAssignment(assignmentID, teacherID):
     return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
 
 
+
+# ----- SUBMISSION --------------------------------------------------------------------------------------- ##
 # Create submission
 @app.route('/Submission/Create/<int:sectionID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
 def createSubmission(sectionID, assignmentID, studentID):
