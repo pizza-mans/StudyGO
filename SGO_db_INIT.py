@@ -198,6 +198,7 @@ class Submission(Base):
     studentID: Mapped[int] = mapped_column(ForeignKey("Students.studentID"))
     dateSubmitted: Mapped[datetime] = mapped_column(DateTime)
     grade: Mapped[int | None] = mapped_column(nullable=True)
+    feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
     
     # many Submissions have 1 student
     student: Mapped["Student"] = relationship(back_populates="submissions")
