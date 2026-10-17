@@ -205,6 +205,7 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
 
             if form.validate_on_submit():
                 submission.grade = form.grade.data
+                submission.feedback = form.feedback.data
             else:
                 return render_template('SetGradeT.html', form=form, submission=submission, section=section, teacher=teacher, submissionFiles=submissionFiles)
 
