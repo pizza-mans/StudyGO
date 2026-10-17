@@ -57,6 +57,13 @@ def getAssignmentFilesByAssignmentID(assignmentID):
     
     return assignmentFiles
 
+def getSubmissionFilesBySubmissionID(submissionID):
+    with SessionSGO() as session:
+        submission = session.get(Submission, submissionID)
+        submissionFiles = submission.submissionFiles
+
+    return submissionFiles
+
 def getSubmissionsByAssignmentID(assignmentID):
     with SessionSGO() as session:
         submissions = session.scalars(select(Submission).where(Submission.assignmentID == assignmentID)).all()
