@@ -182,27 +182,31 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
     # Hard code for now submissionID 1
 
     with SessionSGO.begin() as session:
-        # Select submissionID where studentID and assignmentID match
         submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID))
-        print('-------------------')
-        print('\n\n\n\n')
-        print(submissionIDneeded)
-        print('\n\n\n\n')
-        print('-------------------')
 
-        someObject = submissionIDneeded.scalars().one()
+        # Gets submissionID for submission where studentID and assignmentID matches to what is passed
 
-        submission = session.get(Submission, someObject)
-        
-        if submission is None:
-            abort(404)
-        
-        form = SetGradeForm()
+        # Handle somehow
+        submissionIDGet = submissionIDneeded.scalars().first()
 
-        if form.validate_on_submit():
-            submission.grade = form.grade.data
+        if submissionIDGet is None:
+            return render_template('SetGradeT.html', section=section, teacher=teacher)
         else:
-            return render_template('SetGradeT.html', form=form, submission=submission, section=section, teacher=teacher)
+            # Get submission Files
+            submissionFiles = getSubmissionFilesBySubmissionID(submissionIDGet)
+
+            submission = session.get(Submission, submissionIDGet)
+        
+
+            if submission is None:
+                abort(404)
+        
+            form = SetGradeForm()
+
+            if form.validate_on_submit():
+                submission.grade = form.grade.data
+            else:
+                return render_template('SetGradeT.html', form=form, submission=submission, section=section, teacher=teacher, submissionFiles=submissionFiles)
 
     return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 
