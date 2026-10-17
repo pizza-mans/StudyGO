@@ -179,8 +179,6 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
     assignments = getAssignmentsBySectionID(sectionID)
     submissions = getSubmissionsByAssignmentID(assignmentID)
 
-    # Hard code for now submissionID 1
-
     with SessionSGO.begin() as session:
         submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID))
 
@@ -470,6 +468,35 @@ def createSubmission(sectionID, assignmentID, studentID):
             return render_template('SubmissionForm.html', form=form, pageTitle='Create Submission', section=section, assignment=assignment, student=student)
         
         with SessionSGO.begin() as session:
+            # Check if there are submissions
+            findAllSubmissionssubmissions = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID))
+            submissionIDGet = findAllSubmissionssubmissions.scalars().first()
+            # If yes
+            # Delete, and create new
+            if submissionIDGet is not None:
+                filesToDelete = []
+                
+                submission = session.get(Submission, submissionIDGet)
+
+                if submission is None:
+                    abort(404)
+
+                # Collect file paths
+                for file in submission.submissionFiles:
+                    filesToDelete.append(file.submissionFilePath)
+
+                # Delete the submission record (cascade handles file records)
+                session.delete(submission)
+
+                # Delete the files
+                for path in filesToDelete:
+                    if path and os.path.isfile(path):
+                        try:
+                            os.remove(path)
+                        except OSError:
+                            app.logger.exception("Could not delete submission attachment: %s", path)
+           
+            # If no - just create new
             newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.now()) # grade can be null/unassigned initially
 
             session.add(newSubmission)
