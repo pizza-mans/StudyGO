@@ -35,6 +35,12 @@ def home():
     sectionID = studentID = teacherID = 1
     return render_template('POC_homePlaceholder.html', sectionID=sectionID, studentID=studentID, teacherID=teacherID)
 
+
+
+## ----------------------------- VIEW PAGES --------------------- ##
+
+## ------LESSONS ------------------------------------------------ ##
+
 # Lesson Feed Student View
 @app.route('/LessonFeed/<int:sectionID>/<int:studentID>')
 def lessonFeed(sectionID, studentID):
@@ -81,6 +87,9 @@ def lessonViewT(sectionID, teacherID, lessonID):
 
 
 
+
+
+## ------ ASSIGNMENTS --------------------------------------------- ##
 # Assignment Feed Student View
 @app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
 def assignmentFeed(sectionID, studentID):
@@ -129,6 +138,9 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
 
 
 
+
+
+## --- SET GRADES TEACHER ----------------------------------------- ##
 # Submission Feed Teacher part 1
 # List all assignments
 @app.route('/SubmissionFeedT1/<int:sectionID>/<int:teacherID>')
@@ -137,6 +149,7 @@ def submissionFeedT1(sectionID, teacherID):
     teacher = getTeacherByID(teacherID)
     assignments = getAssignmentsBySectionID(sectionID)
     course = getCourseBySectionID(sectionID)
+    
 
     return render_template('SubmissionFeedT1.html', course=course, section=section, teacher=teacher, assignments=assignments)
 
@@ -147,15 +160,15 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     assignments = getAssignmentsBySectionID(sectionID)
+    submissions = getSubmissionsByAssignmentID(assignmentID)
 
     # Get all students in section
     students = getStudentsBySectionID(sectionID)
 
-    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignmentID=assignmentID)
+    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignmentID=assignmentID, submissions=submissions)
 
 
 # Set Grade Page for Teacher
-# Implement further
 @app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
 def setGradeT(sectionID, teacherID, assignmentID, studentID):
     section = getSectionByID(sectionID)
@@ -163,37 +176,29 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
     course = getCourseBySectionID(sectionID)
     student = getStudentByID(studentID)
     students = getStudentsBySectionID(sectionID)
-    
+    assignments = getAssignmentsBySectionID(sectionID)
+    submissions = getSubmissionsByAssignmentID(assignmentID)
+
+    # Hard code for now submissionID 1
 
     with SessionSGO.begin() as session:
-        submission = select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID)
-        print('--------------------------------')
-        print('\n\n\n\n')
-        print(submission)
-        print('Before')
+        submission = session.get(Submission, 1)
         
-        test = session.execute(select(Submission.grade).where(Submission.studentID == studentID, Submission.assignmentID==assignmentID))
-        print(test)
-        print('\n\n\n\n')
-        print('--------------------------------')
         if submission is None:
             abort(404)
         
         form = SetGradeForm()
 
-    if form.validate_on_submit():
-        submission.grade = form.grade.data
-        print('--------------------------------')
-        print('\n\n\n\n')
-        print('After')
-        test = session.execute(select(Submission.grade).where(Submission.studentID == studentID, Submission.assignmentID==assignmentID))
-        print(test)
-        print('--------------------------------')
-    else:
-        return render_template('SetGradeT.html', form = form, submission = submission, section=section, teacher=teacher)
+        if form.validate_on_submit():
+            submission.grade = form.grade.data
+        else:
+            return render_template('SetGradeT.html', form=form, submission=submission, section=section, teacher=teacher)
 
     return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 
+
+
+## --------------------------- CREATE/EDIT/DELETE Lesson/Assignment/Submission ------------------------- ##
 
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
@@ -456,12 +461,21 @@ def createSubmission(sectionID, assignmentID, studentID):
 
 
 
+
+
+
+
+## ---------------------------- FILES ----------------------- ##
+
 # File upload 'too big'
 @app.errorhandler(413)
 def requestEntityTooLarge(error):
     flash("Upload too large. The total limit is 25 MB.", "error")
     return redirect(request.referrer or url_for('home'))
 
+
+
+## ----- DOWNLOADS --------------------------------- ##
 # Download Lesson File
 @app.route('/LessonFile/<int:lessonFileID>/Download')
 def downloadLessonFile(lessonFileID):
@@ -523,7 +537,12 @@ def downloadSubmissionFile(submissionFileID):
         
         return send_from_directory(os.path.join(SUBMISSION_FOLDER, str(assignmentID)), submissionFile.storedName, as_attachment=True, download_name=submissionFile.originalName)
 
-## File System Functions ##
+
+
+
+
+
+## ----- File System Functions -----------------------##
 
 # Save LessonFiles
 def saveLessonFiles(files, lessonID, sectionID, session):
@@ -557,7 +576,6 @@ def saveLessonFiles(files, lessonID, sectionID, session):
                 os.remove(filePath)
         
         raise
-
 
 # Validate file extension
 def validateLessonFiles(files):
