@@ -148,78 +148,110 @@ def gradebookFeed(sectionID, studentID):
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
     
-    # Get all submissions that student has as objects
+    # Get all submissions that student has as objects of class
     submissions = getSubmissionsByStudentID(studentID)
     
-    # If there are submissions
-    if submissions is not None:
 
-        # Create collection of object that has assignmentID, assignment title, due date, and the grade
-        # Gets object of Submission submissions[0]...
 
-        # gradeRecords
-        # Format: [[Assignment, Submission]1, [Assignment, Submission]2, [Assignment, Submission]3...]
+    # 3 cases:
+    # 1 - Student didn't submit anything at all for any assignment
+    # 2 - Student made submissions for all assignments
+    # 3 - Student submit something for one assignment, and nothing for another
+
+
+    # 1 case:
+    # If there are no submissions at all
+    if len(submissions) == 0:
+        # Grade and feedback
+        grade = "Not submitted"
+        feedback = "Not submitted"
+
+        # Create record for each assignment with an empty grade
+        gradeRecords = []
+        for eachAssignment in assignments:
+            gradeRecords.append(eachAssignment)
+
+        # Format:
+        #[Assignment1, Assignment2, Assignment3, ...]
+
+        return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeRecords=gradeRecords)
+
+    # 2 case:
+    # If there are submissions for all assignments
+    elif len(assignments) == len(submissions):
+        #Get all assignment IDs
+        allAssignmentIDs = []
+        for eachAssignment in assignments:
+            allAssignmentIDs.append(eachAssignment.assignmentID)
+
+         # Get all submission IDs
+        allSubmissionIDs = []
+        for eachSubmission in submissions:
+            allSubmissionIDs.append(eachSubmission.submissionID)
+
+        # Create assignment = submission pair, or grade record
         gradeRecords = []
         for eachAssignment in assignments:
             for eachSubmission in submissions:
-                if (eachAssignment.assignmentID == eachSubmission.assignmentID) and (eachSubmission.studentID == studentID):
+                # If assignmentID relates to the submission for that assignment - add
+                if eachAssignment.assignmentID == eachSubmission.assignmentID:
                     gradeRecords.append([eachAssignment, eachSubmission])
-
-
-        # Find ASSIGNMENT that has NO Submission from student
-        # Get all assignment IDs
-        assignmentIDs = []
-        for eachAssignment in assignments:
-            assignmentIDs.append(eachAssignment.assignmentID)
-
-        # Get all assignment IDs from all student submissions
-        assignmentIDsFromSubmissions = []
-        for eachSubmission in submissions:
-            assignmentIDsFromSubmissions.append(eachSubmission.assignmentID)
-
-        # Create list of assignmentID that has no submission from student
-        assignmentsWithNoSubmissions = []
-        for eachAssignmentID in assignmentIDs:
-            idHold = 0
-            found = False
-            for eachAssignmentIDFromSubmissions in assignmentIDsFromSubmissions:
-                # If there is assignment ID that submission of student contains that = skip
-                if eachAssignmentID == eachAssignmentIDFromSubmissions:
-                    found = False
-                    idHold = 0
-                    continue
-                idHold = eachAssignmentID
-                found = True
-
-            if (found == True):
-                assignmentsWithNoSubmissions.append(idHold)
-
-        # List of assignments for which there is no submissions if any
-        listOfAssignmentsWithNoSubmissions = []
-        if len(assignmentsWithNoSubmissions) > 0:
-            for eachAssignment in assignments:
-                for eachID in assignmentsWithNoSubmissions:
-                    if eachAssignment.assignmentID == eachID:
-                       listOfAssignmentsWithNoSubmissions.append(eachAssignment)
-
         
-            # Then, GET ASSIGNMENT data with SUBMISSION EMPTY
 
-            return render_template('GradebookFeed.html', course=course, section=section, student=student, submissions=submissions, assignments=assignments, gradeRecords=gradeRecords, listOfAssignmentsWithNoSubmissions=listOfAssignmentsWithNoSubmissions)
-        # For each assignment where there is no submission
-        # if len(assignments) > len(submissions):
-        #     for i in range(0, len(assignments)-len(submissions)):
-        #         gradeRecords.append[]
-        else:
-            return render_template('GradebookFeed.html', course=course, section=section, student=student, submissions=submissions, assignments=assignments, gradeRecords=gradeRecords)
+        # !!! If  teacher didn't grade anything and didn't leave feedback - there will be None grade and None feedback in column !!!! 
+        # Needed to implement clear indication that teacher didn't grade the submission
+        return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeRecords=gradeRecords, submissions=submissions)
 
-    # Else - display without grade and feedback
+    # 3 case:
+    # If student made submission for some assignments, not for all
     else:
-        gradeRecords = []
+        #Get all assignment IDs
+        allAssignmentIDs = []
         for eachAssignment in assignments:
-            gradeRecords.append([eachAssignment])
+            allAssignmentIDs.append(eachAssignment.assignmentID)
 
-        return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeRecords=gradeRecords)
+         # Get all submission IDs
+        allSubmissionIDs = []
+        for eachSubmission in submissions:
+            allSubmissionIDs.append(eachSubmission.submissionID)
+
+        # Create list with assignmentID = assignmentID in submission pair
+        assignmentIDsubmissionIDgroup = []
+        for eachAssignment in assignments:
+            for eachSubmission in submissions:
+                if eachAssignment.assignmentID == eachSubmission.assignmentID:
+                    assignmentIDsubmissionIDgroup.append([eachAssignment.assignmentID, eachSubmission.submissionID])
+
+        # One part - gradeRecords
+        # Create assignment = submission pair, or grade record
+        gradeRecordsWithSubmission = []
+        for eachAssignment in assignments:
+            for eachSubmission in submissions:
+                # If assignmentID relates to the submission for that assignment - add
+                if eachAssignment.assignmentID == eachSubmission.assignmentID:
+                    gradeRecordsWithSubmission.append([eachAssignment, eachSubmission])
+
+
+        # Another part - gradeRecords where there are no submission
+
+        gradeRecordsWithoutSubmission = []
+        for eachAssignment in assignments:
+            foundFlag = False
+            # Search for submission for assignment
+            for eachSubmission in submissions:
+                if eachAssignment.assignmentID == eachSubmission.assignmentID:
+                    foundFlag = True
+
+            # If didn't find any submission for the assignment
+            if foundFlag == False:
+                gradeRecordsWithoutSubmission.append(eachAssignment)
+
+        return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeRecordsWithSubmission=gradeRecordsWithSubmission, gradeRecordsWithoutSubmission=gradeRecordsWithoutSubmission)
+
+
+
+
+
 
 
 

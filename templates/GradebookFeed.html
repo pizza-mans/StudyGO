@@ -9,29 +9,35 @@
 {% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
 {% block main %}
+
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 <h2>Assignment Title -------- Assignment Due Date ---------- Number of points ---------- Feedback </h2>
-{% if submissions %}
-{% if listOfAssignmentsWithNoSubmissions %}
-<ol>
-    {% for eachGradeRecord in gradeRecords %}
-    <li><h3><a href="">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- {{ eachGradeRecord[1].grade }} ---------- {{ eachGradeRecord[1].feedback }}</a></h3></li>
-    {% endfor %}
-</ol>
-{% else %}
-<ol>
-    {% for eachGradeRecord in gradeRecords %}
-    <li><h3><a href="">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- {{ eachGradeRecord[1].grade }} ---------- {{ eachGradeRecord[1].feedback }}</a></h3></li>
-    {% endfor %}
-</ol>
-{% endif %}
-{% else %}
-<ol>
-    {% for eachGradeRecord in gradeRecords %}
-    <li><h3><a href="">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- Not submitted ----------  Not submitted </a></h3></li>
-    {% endfor %}
-</ol>
-{% endif %}
+
+    {% if submissions %}
+        <ol>
+            {% for eachGradeRecord in gradeRecords %}
+                <li><h3><a href="">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- {{ eachGradeRecord[1].grade }} ---------- {{ eachGradeRecord[1].feedback }}</a></h3></li>
+            {% endfor %}
+        </ol>
+    {% else %}
+        {% if gradeRecordsWithSubmission %}
+        <ol>
+            {% for eachGradeRecord in gradeRecordsWithSubmission %}
+                <li><h3><a href="">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- {{ eachGradeRecord[1].grade }} ---------- {{ eachGradeRecord[1].feedback }}</a></h3></li>
+            {% endfor %}
+            {% for eachGradeRecord in gradeRecordsWithoutSubmission %}
+                <li><h3><a href="">{{ eachGradeRecord.title }} -------- {{ eachGradeRecord.dueDate }} ---------- Not Submitted ---------- Not Submitted</a></h3></li>
+            {% endfor %}
+        </ol>
+        
+        {% else %}
+            <ol>
+                {% for eachGradeRecord in gradeRecords %}
+                    <li><h3><a href="">{{ eachGradeRecord.title }} -------- {{ eachGradeRecord.dueDate }} ---------- Not Submitted ---------- Not Submitted</a></h3></li>
+                {% endfor %}
+            </ol>
+        {% endif %}
+    {% endif %}
 {% endblock %}
 
 {% block footer %}
