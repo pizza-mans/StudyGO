@@ -11,28 +11,25 @@
 
 {% block main %}
 <form method="POST" enctype="multipart/form-data">
-    {% if submission %}
     {{ form.hidden_tag() }}
-
-    {{ form.grade.label }}
-    {{ form.grade(rows=10, cols=50) }}
-
-    {{ form.feedback.label }}
-    {{ form.feedback(rows=10, cols=50) }}
-
-    {% if submissionFiles %}
-    <p>Attached file(s):</p>
-    {% for file in submission.submissionFiles %}
-    <p>|__<a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
-    {% endfor %}
-    {% else %}
-    <p>This student didn't uploaded any files</p>
-    {% endif %}
-
-    {{ form.submit() }}
-
-    {% else %}
-    <p>This student didn't make any submission</p>
-    {% endif %}
+	<div>
+		{{ form.grade.label }}
+		{{ form.grade(rows=10, cols=50) }}
+	</div>
+	<div>
+		{{ form.feedback.label }}
+		{{ form.feedback(rows=10, cols=50) }}
+	</div>
+	<div>
+	    {{ form.submit() }}
+	</div>
+	<div>
+		<h5>Attached file(s):</h5>
+		<ul>
+		{% for file in submission.submissionFiles %}
+			<li><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+		{% endfor %}
+		</ul>
+	</div>
 </form>
 {% endblock %}
