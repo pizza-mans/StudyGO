@@ -157,7 +157,13 @@ def gradebookFeed(sectionID, studentID):
     # 1 - Student didn't submit anything at all for any assignment
     # 2 - Student made submissions for all assignments
     # 3 - Student submit something for one assignment, and nothing for another
-
+    allAssignmentIDs1 = []
+    for eachAssignment in assignments:
+        allAssignmentIDs1.append(eachAssignment.assignmentID)
+    # Get all submission assignment IDs
+    allSubmissionAssignmentIDs2 = []
+    for eachSubmission in submissions:
+        allSubmissionAssignmentIDs2.append(eachSubmission.assignmentID)
 
     # 1 case:
     # If there are no submissions at all
@@ -178,7 +184,7 @@ def gradebookFeed(sectionID, studentID):
 
     # 2 case:
     # If there are submissions for all assignments
-    elif len(assignments) == len(submissions):
+    elif len(assignments) == len(list(set(allSubmissionAssignmentIDs2))):
         #Get all assignment IDs
         allAssignmentIDs = []
         for eachAssignment in assignments:
