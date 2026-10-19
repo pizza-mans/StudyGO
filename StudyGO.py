@@ -153,7 +153,6 @@ def gradebookFeed(sectionID, studentID):
     submissions = getSubmissionsByStudentID(studentID)
     
 
-
     # 3 cases:
     # 1 - Student didn't submit anything at all for any assignment
     # 2 - Student made submissions for all assignments
@@ -176,6 +175,7 @@ def gradebookFeed(sectionID, studentID):
         # Create record for each assignment with an empty grade
         gradeRecords = []
         for eachAssignment in assignments:
+
             gradeRecords.append(eachAssignment)
 
         # Format:
@@ -197,14 +197,17 @@ def gradebookFeed(sectionID, studentID):
             allSubmissionIDs.append(eachSubmission.submissionID)
 
         # Create assignment = submission pair, or grade record
-        gradeRecords = []
-        for eachAssignment in assignments:
-            for eachSubmission in submissions:
-                # If assignmentID relates to the submission for that assignment - add
-                if eachAssignment.assignmentID == eachSubmission.assignmentID:
-                    gradeRecords.append([eachAssignment, eachSubmission])
-        
 
+        gradeRecords = []
+        with SessionSGO.begin() as session:
+            for eachAssignment in assignments:
+                submission = (session.execute(select(Submission).where(Submission.assignmentID == eachAssignment.assignmentID).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc()))).scalars().first()
+                if submission is None:
+                    pass
+                else:
+                    gradeRecords.append([eachAssignment, submission])
+        
+            session.expunge_all()
         # !!! If  teacher didn't grade anything and didn't leave feedback - there will be None grade and None feedback in column !!!! 
         # Needed to implement clear indication that teacher didn't grade the submission
         return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeRecords=gradeRecords, submissions=submissions)
@@ -232,15 +235,18 @@ def gradebookFeed(sectionID, studentID):
         # One part - gradeRecords
         # Create assignment = submission pair, or grade record
         gradeRecordsWithSubmission = []
-        for eachAssignment in assignments:
-            for eachSubmission in submissions:
-                # If assignmentID relates to the submission for that assignment - add
-                if eachAssignment.assignmentID == eachSubmission.assignmentID:
-                    gradeRecordsWithSubmission.append([eachAssignment, eachSubmission])
+        with SessionSGO.begin() as session:
+            for eachAssignment in assignments:
+                submission = (session.execute(select(Submission).where(Submission.assignmentID == eachAssignment.assignmentID).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc()))).scalars().first()
+                if submission is None:
+                    pass
+                else:
+                    gradeRecordsWithSubmission.append([eachAssignment, submission])
+
+            session.expunge_all()
 
 
         # Another part - gradeRecords where there are no submission
-
         gradeRecordsWithoutSubmission = []
         for eachAssignment in assignments:
             foundFlag = False
