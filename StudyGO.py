@@ -318,10 +318,14 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     student = getStudentByID(studentID)
-    submission = getSubmissionByID(submissionID)
     submissionFiles = getSubmissionFilesBySubmissionID(submissionID)
 
     with SessionSGO.begin() as session:
+        submission = session.get(Submission, submissionID)
+        
+        if request.method == 'GET':
+            form.grade.data = submission.grade
+            form.feedback.data = submission.feedback
         
         if form.validate_on_submit():
             submission.grade = form.grade.data
