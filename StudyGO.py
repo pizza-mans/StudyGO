@@ -276,25 +276,44 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
-    assignments = getAssignmentsBySectionID(sectionID)
-    submissions = getSubmissionsByAssignmentID(assignmentID)
+    assignment = getAssignmentByID(assignmentID)
+    
+    # Get only the most recent submission from each student
+    allSubmissions = getSubmissionsByAssignmentID(assignmentID)
+    
+    studentIDs = []
+    submissions = {}
+    for sub in allSubmissions:
+        if sub.studentID not in studentIDs:
+            studentIDs.append(sub.studentID)
+    
+    for studentID in studentIDs:
+        mostRecent = None
+        for sub in allSubmissions:
+            if sub.studentID == studentID:
+                if not mostRecent:
+                    mostRecent = sub
+                else:
+                    if sub.dateSubmitted > mostRecent.dateSubmitted:
+                        mostRecent = sub
+        submissions[studentID] = mostRecent
+        
+    
+    
+    # Get all students in section, that have submissions
+    students = [getStudentByID(targetID) for targetID in studentIDs]
 
-    # Get all students in section
-    students = getStudentsBySectionID(sectionID)
-
-    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignmentID=assignmentID, submissions=submissions)
+    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignment=assignment, submissions=submissions)
 
 
 # Set Grade Page for Teacher
-@app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
-def setGradeT(sectionID, teacherID, assignmentID, studentID):
+@app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>/<int:submissionID>', methods=['GET', 'POST'])
+def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     student = getStudentByID(studentID)
-    students = getStudentsBySectionID(sectionID)
-    assignments = getAssignmentsBySectionID(sectionID)
-    submissions = getSubmissionsByAssignmentID(assignmentID)
+    submission = getSubmissionByID(submissionID)
 
     with SessionSGO.begin() as session:
         submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID))

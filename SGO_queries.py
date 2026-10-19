@@ -71,12 +71,13 @@ def getSubmissionsByAssignmentID(assignmentID):
     return submissions
 
 
-# get submissions by studentID
+# get X by studentID
 def getSubmissionsByStudentID(studentID):
     with SessionSGO() as session:
         submissions = session.scalars(select(Submission).where(Submission.studentID == studentID)).all()
 
     return submissions
+
 
 # get X by its own ID
 def getSectionByID(sectionID):
