@@ -297,7 +297,7 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID):
     submissions = getSubmissionsByAssignmentID(assignmentID)
 
     with SessionSGO.begin() as session:
-        submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID))
+        submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc()))
 
         # Gets submissionID for submission where studentID and assignmentID matches to what is passed
 
