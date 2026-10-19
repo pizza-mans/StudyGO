@@ -6,6 +6,7 @@ import os
 import uuid
 from datetime import datetime
 from werkzeug.utils import secure_filename
+from sqlalchemy import select, func
 
 app = Flask(__name__)
 
@@ -285,26 +286,17 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     assignment = getAssignmentByID(assignmentID)
     
     # Get only the most recent submission from each student
-    allSubmissions = getSubmissionsByAssignmentID(assignmentID)
-    
-    studentIDs = []
-    submissions = {}
-    for sub in allSubmissions:
-        if sub.studentID not in studentIDs:
-            studentIDs.append(sub.studentID)
-    
-    for studentID in studentIDs:
-        mostRecent = None
-        for sub in allSubmissions:
-            if sub.studentID == studentID:
-                if not mostRecent:
-                    mostRecent = sub
-                else:
-                    if sub.dateSubmitted > mostRecent.dateSubmitted:
-                        mostRecent = sub
-        submissions[studentID] = mostRecent
-        
-    
+    rankedSubmissions = (select(Submission, func.row_number().over(partition_by=Submission.studentID, order_by=Submission.dateSubmitted.desc()).label("rn"))
+        .where(Submission.assignmentID == assignmentID).subquery())
+
+    stmt = (select(Submission).join(rankedSubmissions, Submission.submissionID == rankedSubmissions.c.submissionID)
+        .where(rankedSubmissions.c.rn == 1))
+
+    with SessionSGO() as session:
+        submissionsList = session.scalars(stmt).all()
+
+    submissions = {sub.studentID: sub for sub in submissionsList}
+    studentIDs = list(submissions.keys())
     
     # Get all students in section, that have submissions
     students = [getStudentByID(targetID) for targetID in studentIDs]
