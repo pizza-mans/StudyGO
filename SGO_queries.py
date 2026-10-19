@@ -70,12 +70,6 @@ def getSubmissionsByAssignmentID(assignmentID):
 
     return submissions
 
-# get submission by assignmentID and studentID
-def getSubmissionByAssignmentIDStudentID(assignmentID, studentID):
-    with SessionSGO() as session:
-        submission = session.get(Submission, assignmentID, studentID)
-
-    return submission
 
 # get submissions by studentID
 def getSubmissionsByStudentID(studentID):
