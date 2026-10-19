@@ -313,39 +313,21 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
 # Set Grade Page for Teacher
 @app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>/<int:submissionID>', methods=['GET', 'POST'])
 def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
+    form = SetGradeForm()
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     student = getStudentByID(studentID)
     submission = getSubmissionByID(submissionID)
+    submissionFiles = getSubmissionFilesBySubmissionID(submissionID)
 
     with SessionSGO.begin() as session:
-        submissionIDneeded = session.execute(select(Submission.submissionID).where(Submission.assignmentID == assignmentID).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc()))
-
-        # Gets submissionID for submission where studentID and assignmentID matches to what is passed
-
-        # Handle somehow
-        submissionIDGet = submissionIDneeded.scalars().first()
-
-        if submissionIDGet is None:
-            return render_template('SetGradeT.html', section=section, teacher=teacher)
+        
+        if form.validate_on_submit():
+            submission.grade = form.grade.data
+            submission.feedback = form.feedback.data
         else:
-            # Get submission Files
-            submissionFiles = getSubmissionFilesBySubmissionID(submissionIDGet)
-
-            submission = session.get(Submission, submissionIDGet)
-        
-
-            if submission is None:
-                abort(404)
-        
-            form = SetGradeForm()
-
-            if form.validate_on_submit():
-                submission.grade = form.grade.data
-                submission.feedback = form.feedback.data
-            else:
-                return render_template('SetGradeT.html', form=form, submission=submission, section=section, teacher=teacher, submissionFiles=submissionFiles)
+            return render_template('SetGradeT.html', form=form, submission=submission, section=section, teacher=teacher, submissionFiles=submissionFiles)
 
     return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 

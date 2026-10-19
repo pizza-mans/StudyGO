@@ -26,7 +26,7 @@
 	<div>
 		<h5>Attached file(s):</h5>
 		<ul>
-		{% for file in submission.submissionFiles %}
+		{% for file in submissionFiles %}
 			<li><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
 		{% endfor %}
 		</ul>
