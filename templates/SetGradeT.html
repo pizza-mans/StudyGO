@@ -21,7 +21,7 @@
     {{ form.feedback(rows=10, cols=50) }}
 
     {% if submissionFiles %}
-    <p>Student' uploaded files:</p>
+    <p>Attached file(s):</p>
     {% for file in submission.submissionFiles %}
     <p>|__<a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p>
     {% endfor %}
