@@ -13,31 +13,26 @@
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 <h2>Assignment Title -------- Assignment Due Date ---------- Number of points ---------- Feedback </h2>
 
-    {% if submissions %}
-        <ol>
-            {% for eachGradeRecord in gradeRecords %}
-                <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=eachGradeRecord[0].assignmentID) }}">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- {{ eachGradeRecord[1].grade }}/{{ eachGradeRecord[0].pointValue }} ---------- {{ eachGradeRecord[1].feedback }}</a></h3></li>
-            {% endfor %}
-        </ol>
+
+    {% if gradebook %}
+<ol>
+    {% for assignmentID, (assignment, submission) in gradebook.items() %}
+    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">{{ assignment.title }} -------- {{ assignment.dueDate }} ---------- {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback }}</a></h3></li>
+</ol>
+    {% endfor %}
     {% else %}
-        {% if gradeRecordsWithSubmission %}
-        <ol>
-            {% for eachGradeRecord in gradeRecordsWithSubmission %}
-                <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=eachGradeRecord[0].assignmentID) }}">{{ eachGradeRecord[0].title }} -------- {{ eachGradeRecord[0].dueDate }} ---------- {{ eachGradeRecord[1].grade }}/{{ eachGradeRecord[0].pointValue }} ---------- {{ eachGradeRecord[1].feedback }}</a></h3></li>
-            {% endfor %}
-            {% for eachGradeRecord in gradeRecordsWithoutSubmission %}
-                <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=eachGradeRecord.assignmentID) }}">{{ eachGradeRecord.title }} -------- {{ eachGradeRecord.dueDate }} ---------- Not Submitted ---------- Not Submitted</a></h3></li>
-            {% endfor %}
-        </ol>
-        
-        {% else %}
-            <ol>
-                {% for eachGradeRecord in gradeRecords %}
-                    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=eachGradeRecord.assignmentID) }}">{{ eachGradeRecord.title }} -------- {{ eachGradeRecord.dueDate }} ---------- Not Submitted ---------- Not Submitted</a></h3></li>
-                {% endfor %}
-            </ol>
-        {% endif %}
+<ol>
+    {% for assignmentID, (assignment, submission) in gradeWithSubmission.items() %}
+    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">{{ assignment.title }} -------- {{ assignment.dueDate }} ---------- {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback }}</a></h3></li>
+    {% endfor %}
+</ol>
+<ol>
+    {% for assignmentID, (assignment, submission) in gradeWithoutSubmission.items() %}
+    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">{{ assignment.title }} -------- {{ assignment.dueDate }} ---------- {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback }}</a></h3></li>
+    {% endfor %}
+</ol>
     {% endif %}
+
 {% endblock %}
 
 {% block footer %}
