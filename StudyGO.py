@@ -30,15 +30,44 @@ os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 
 ## Page Routes ##
 
-# Current Home Page: PoC placeholder
+# Current Home Page: Course Feed
 @app.route('/')
 def home():
     sectionID = studentID = teacherID = 1
-    return render_template('POC_homePlaceholder.html', sectionID=sectionID, studentID=studentID, teacherID=teacherID)
+     # page should have
+    # Course Name
+    # Course Section
+    # Link to that particular section
+    student = getStudentByID(studentID)
+
+    # Get all enrollments student is enrolled in
+    # enrollmentID    studentID    sectionID
+    enrollments = getEnrollmentsByStudentID(studentID)
+
+    # Single course
+    # {courseID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
+    courses = {}
+    for eachEnrollment in enrollments:
+        # Get course name for particular sectionID
+        with SessionSGO.begin() as session:
+            # Find courseID with given sectionID
+            course = getCourseBySectionID(eachEnrollment.sectionID)
+            # Course name
+            courseName = getCourseBySectionID(eachEnrollment.sectionID).name
+            # Course section
+            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.courseID == course.courseID))).scalar()
+            # Course description
+            courseDescription = course.description
+
+            courses.update({course.courseID: (courseName, courseSection, eachEnrollment.sectionID, courseDescription)})
+    return render_template('CourseFeed.html', student=student, courses=courses)
 
 
 
-## ----------------------------- VIEW PAGES --------------------- ##
+## ------------------------- VIEW PAGES ----------====----------- ##
+
+
+
 
 ## ------LESSONS ------------------------------------------------ ##
 
