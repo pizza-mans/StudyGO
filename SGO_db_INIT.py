@@ -196,7 +196,7 @@ class Submission(Base):
     submissionID: Mapped[int] = mapped_column(primary_key=True)
     assignmentID: Mapped[int] = mapped_column(ForeignKey("Assignments.assignmentID"))
     studentID: Mapped[int] = mapped_column(ForeignKey("Students.studentID"))
-    dateSubmitted: Mapped[datetime] = mapped_column(DateTime)
+    dateSubmitted: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     grade: Mapped[int | None] = mapped_column(nullable=True)
     feedback: Mapped[str | None] = mapped_column(Text, nullable=True)
     
