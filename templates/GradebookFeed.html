@@ -13,25 +13,29 @@
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 <h2>Assignment Title -------- Assignment Due Date ---------- Number of points ---------- Feedback </h2>
 
-
-    {% if gradebook %}
-<ol>
-    {% for assignmentID, (assignment, submission) in gradebook.items() %}
-    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">{{ assignment.title }} -------- {{ assignment.dueDate }} ---------- {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback }}</a></h3></li>
-</ol>
-    {% endfor %}
+    <ol>
+        {% for assignmentID, (assignment, submission) in gradebook.items() %}
+            <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">
+    {{ assignment.title }} -------- {{ assignment.dueDate }} ----------
+    {% if submission.dateSubmitted is none %}
+        {% if submission.grade is not none %}
+            {{ submission.grade }}/{{ assignment.pointValue }} ---------- No Feedback
+        {% else %}
+            Not submitted -------------------- Not submitted
+        {% endif %}
     {% else %}
-<ol>
-    {% for assignmentID, (assignment, submission) in gradeWithSubmission.items() %}
-    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">{{ assignment.title }} -------- {{ assignment.dueDate }} ---------- {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback }}</a></h3></li>
-    {% endfor %}
-</ol>
-<ol>
-    {% for assignmentID, (assignment, submission) in gradeWithoutSubmission.items() %}
-    <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">{{ assignment.title }} -------- {{ assignment.dueDate }} ---------- {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback }}</a></h3></li>
-    {% endfor %}
-</ol>
+        {% if submission.grade is not none %}
+            {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback}}
+        {% else %}
+            Not graded -------------------- No Feedback
+        {% endif %}
     {% endif %}
+
+</a>
+                </h3>
+            </li>
+        {% endfor %}
+    </ol>
 
 {% endblock %}
 
