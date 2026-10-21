@@ -1,7 +1,7 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import MultipleFileField
 from wtforms import StringField, TextAreaField, SubmitField, IntegerField, DateField, DateTimeLocalField
-from wtforms.validators import DataRequired, Length, Optional, ValidationError, InputRequired
+from wtforms.validators import DataRequired, Length, Optional, ValidationError, InputRequired, NumberRange
 
 
 def at_least_one_file(form, field):
@@ -24,7 +24,7 @@ class AssignmentForm(FlaskForm):
 
     textContent = TextAreaField('Instructions (optional)', validators=[Optional()])
 
-    pointValue = IntegerField('Point Value (required)', validators=[DataRequired()])
+    pointValue = IntegerField('Point Value (required)', validators=[InputRequired(), NumberRange(min=1)])
 
     dueDate = DateTimeLocalField('Due Date (required)', validators=[DataRequired()])
     
@@ -38,7 +38,7 @@ class SubmissionForm(FlaskForm):
     submit = SubmitField('Save Submission')
 
 class SetGradeForm(FlaskForm):
-    grade = IntegerField('Points Earned (required)', validators=[InputRequired()])
+    grade = IntegerField('Points Earned (required)', validators=[InputRequired(), NumberRange(min=0)])
 
     feedback = TextAreaField('Enter feedback for the student (Optional)', validators=[Optional()])
 
