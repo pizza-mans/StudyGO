@@ -103,6 +103,9 @@ def courseFeedT(teacherID):
 
 
 
+
+
+
 ## ------LESSONS ------------------------------------------------ ##
 
 # Lesson Feed Student View
@@ -337,9 +340,154 @@ def gradebookFeed(sectionID, studentID):
         else:
             return render_template('GradebookFeed.html', course=course, section=section, student=student, assignments=assignments, gradeWithSubmission=gradeWithSubmission, gradeWithoutSubmission=gradeWithoutSubmission)
 
+# Gradebook List Teacher View
+@app.route('/GradebookList/<int:sectionID>/<int:teacherID>')
+def gradebookListT(sectionID, teacherID):
+    section = getSectionByID(sectionID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    
+    # Get all students in section
+    students = getStudentsBySectionID(sectionID)
 
 
 
+    return render_template('GradebookList.html', course=course, section=section, teacher=teacher, students=students)
+
+# Gradebook Feed Teacher View
+@app.route('/GradebookFeedT/<int:sectionID>/<int:teacherID>/<int:studentID>')
+def gradebookFeedT(sectionID, teacherID, studentID):
+    # Get all assignments
+    assignments = getAssignmentsBySectionID(sectionID)
+    section = getSectionByID(sectionID)
+    student = getStudentByID(studentID)
+    teacher = getTeacherByID(teacherID)
+    course = getCourseBySectionID(sectionID)
+    
+    # Get all submissions that student has as objects of class
+    submissions = getSubmissionsByStudentID(studentID)
+    
+    #
+    # { assignmentID : (assignment, submission) }
+    #
+    # newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=None, grade=0)
+    #
+    #
+    #
+
+
+
+    # 3 cases:
+    # 1 - Student didn't submit anything at all for any assignment
+    # 2 - Student made submissions for all assignments
+    # 3 - Student submit something for one assignment, and nothing for another
+
+    allAssignmentIDs1 = []
+    for eachAssignment in assignments:
+        allAssignmentIDs1.append(eachAssignment.assignmentID)
+    # Get all submission assignment IDs
+    allSubmissionAssignmentIDs2 = []
+    for eachSubmission in submissions:
+        allSubmissionAssignmentIDs2.append(eachSubmission.assignmentID)
+
+    # 1 case:
+    # If there are no submissions at all
+    if len(submissions) == 0:
+        # Create record for each assignment with an empty grade
+        gradebook = {}
+        for eachAssignment in assignments:
+            # If due date passed
+            if eachAssignment.dueDate < datetime.now():
+                grade = 0
+                gradebook.update({eachAssignment.assignmentID: (eachAssignment, Submission(assignmentID=eachAssignment.assignmentID, studentID=studentID, dateSubmitted=None, grade=grade))})
+            # If not
+            else:
+                # Show that it is not submitted but the grade is not 0
+                # gradeRecordsNoSubmissions.update({eachAssignment.assignmentID: (eachAssignment, "Not submitted", "Not submitted")})
+                gradebook.update({eachAssignment.assignmentID: (eachAssignment, Submission(assignmentID=eachAssignment.assignmentID, studentID=studentID, dateSubmitted=None, grade=None))})
+
+        return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, assignments=assignments, gradebook=gradebook)
+
+    # 2 case:
+    # If there are submissions for all assignments
+    elif len(assignments) == len(list(set(allSubmissionAssignmentIDs2))):
+        #Get all assignment IDs
+        allAssignmentIDs = []
+        for eachAssignment in assignments:
+            allAssignmentIDs.append(eachAssignment.assignmentID)
+
+         # Get all submission IDs
+        allSubmissionIDs = []
+        for eachSubmission in submissions:
+            allSubmissionIDs.append(eachSubmission.submissionID)
+
+        # Create assignment = submission pair, or grade record
+
+        gradebook = {}
+        with SessionSGO.begin() as session:
+            for eachAssignment in assignments:
+                submission = (session.execute(select(Submission).where(Submission.assignmentID == eachAssignment.assignmentID).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc()))).scalars().first()
+                if submission is None:
+                    pass
+                else:
+                    gradebook.update({eachAssignment.assignmentID: (eachAssignment, submission)})
+        
+            session.expunge_all()
+
+        # !!! If  teacher didn't grade anything and didn't leave feedback - there will be None grade and None feedback in column !!!! 
+        # Needed to implement clear indication that teacher didn't grade the submission
+        return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, assignments=assignments, gradebook=gradebook)
+
+    # 3 case:
+    # If student made submission for some assignments, not for all
+    else:
+        #Get all assignment IDs
+        allAssignmentIDs = []
+        for eachAssignment in assignments:
+            allAssignmentIDs.append(eachAssignment.assignmentID)
+
+         # Get all submission IDs
+        allSubmissionIDs = []
+        for eachSubmission in submissions:
+            allSubmissionIDs.append(eachSubmission.submissionID)
+
+
+        # One part - gradeRecords
+        # Create assignment = submission pair, or grade record
+        gradeWithSubmission = {}
+        with SessionSGO.begin() as session:
+            for eachAssignment in assignments:
+                submission = (session.execute(select(Submission).where(Submission.assignmentID == eachAssignment.assignmentID).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc()))).scalars().first()
+                if submission is None:
+                    pass
+                else:
+                    gradeWithSubmission.update({eachAssignment.assignmentID: (eachAssignment, submission)})
+
+            session.expunge_all()
+
+        # Another part - gradeRecords where there are no submission
+        gradeWithoutSubmission = {}
+        for eachAssignment in assignments:
+            foundFlag = False
+            # Search for submission for assignment
+            for eachSubmission in submissions:
+                if eachAssignment.assignmentID == eachSubmission.assignmentID:
+                    foundFlag = True
+
+            # If didn't find any submission for the assignment
+            if foundFlag == False:
+                if eachAssignment.dueDate < datetime.now():
+                    grade = 0
+                    gradeWithoutSubmission.update({eachAssignment.assignmentID: (eachAssignment, Submission(assignmentID=eachAssignment.assignmentID, studentID=studentID, dateSubmitted=None, grade=grade))})
+                else:
+                    # Show that it is not submitted but the grade is not 0
+                    # gradeRecordsWithoutSubmission.update({eachAssignment.assignmentID: (eachAssignment, "Not submitted", "Not submitted")})
+                    gradeWithoutSubmission.update({eachAssignment.assignmentID: (eachAssignment, Submission(assignmentID=eachAssignment.assignmentID, studentID=studentID, dateSubmitted=None, grade=None))})
+        
+        if len(gradeWithoutSubmission) > 0:
+            return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, assignments=assignments, gradeWithSubmission=gradeWithSubmission, gradeWithoutSubmission=gradeWithoutSubmission)
+        else:
+            return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, assignments=assignments, gradeWithSubmission=gradeWithSubmission, gradeWithoutSubmission=gradeWithoutSubmission)
 
 
 
