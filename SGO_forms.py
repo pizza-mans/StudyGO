@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import MultipleFileField
-from wtforms import StringField, TextAreaField, SubmitField, IntegerField, DateField
+from wtforms import StringField, TextAreaField, SubmitField, IntegerField, DateField, DateTimeLocalField
 from wtforms.validators import DataRequired, Length, Optional, ValidationError, InputRequired
 
 
@@ -26,7 +26,7 @@ class AssignmentForm(FlaskForm):
 
     pointValue = IntegerField('Point Value (required)', validators=[DataRequired()])
 
-    dueDate = DateField('Due Date (required)', validators=[DataRequired()])
+    dueDate = DateTimeLocalField('Due Date (required)', validators=[DataRequired()])
     
     assignmentFiles = MultipleFileField('Assignment Materials (Optional)')
     
