@@ -1,6 +1,6 @@
 from flask_wtf import FlaskForm
 from flask_wtf.file import MultipleFileField
-from wtforms import StringField, TextAreaField, SubmitField, IntegerField, DateField, DateTimeLocalField
+from wtforms import StringField, TextAreaField, SubmitField, IntegerField, DateField, DateTimeLocalField, PasswordField
 from wtforms.validators import DataRequired, Length, Optional, ValidationError, InputRequired, NumberRange
 
 
@@ -43,3 +43,10 @@ class SetGradeForm(FlaskForm):
     feedback = TextAreaField('Enter feedback for the student (Optional)', validators=[Optional()])
 
     submit = SubmitField('Set Grade')
+    
+class LoginForm(FlaskForm):
+    username = StringField("Username", validators=[DataRequired()])
+
+    password = PasswordField("Password", validators=[DataRequired()])
+
+    submit = SubmitField("Log in")
