@@ -34,7 +34,15 @@ os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 @app.route('/')
 def home():
     sectionID = studentID = teacherID = 1
-     # page should have
+
+    return render_template('Login.html')
+
+
+
+## ------------------------- VIEW PAGES ------------------------- ##
+@app.route('/CourseFeed/<int:studentID>')
+def courseFeed(studentID):
+    # page should have
     # Course Name
     # Course Section
     # Link to that particular section
@@ -62,10 +70,36 @@ def home():
             courses.update({course.courseID: (courseName, courseSection, eachEnrollment.sectionID, courseDescription)})
     return render_template('CourseFeed.html', student=student, courses=courses)
 
+@app.route('/CourseFeedT/<int:teacherID>')
+def courseFeedT(teacherID):
+    # page should have
+    # Course Name
+    # Course Section
+    # Link to that particular section
+    teacher = getTeacherByID(teacherID)
+    # student = getStudentByID(studentID)
 
+    # Get all section IDs that teacher teaches in
+    # teacherID    sectionID
+    sectionIDs = getSectionsByTeacherID(teacherID)
 
-## ------------------------- VIEW PAGES ----------====----------- ##
+    # Single course
+    # {courseID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
+    courses = {}
+    for eachSection in sectionIDs:
+        # Get course name for particular sectionID
+        with SessionSGO.begin() as session:
+            # Find courseID with given sectionID
+            course = getCourseBySectionID(eachSection)
+            # Course name
+            courseName = getCourseBySectionID(eachSection).name
+            # Course section
+            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.courseID == course.courseID))).scalar()
+            # Course description
+            courseDescription = course.description
 
+            courses.update({course.courseID: (courseName, courseSection, eachSection, courseDescription)})
+    return render_template('CourseFeedT.html', teacher=teacher, courses=courses)
 
 
 
