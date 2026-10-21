@@ -1,31 +1,3 @@
-<!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" lang="en" xml:lang="en">
-<head>
-    <title>{% block title %}Course Feed - Teacher View{% endblock %}</title>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='base.css') }}" />
-</head>
-<body>
-    <header>
-        <h1>Courses</h1>
-    </header>
-    {% with messages = get_flashed_messages(with_categories=true) %}
-    {% for category, message in messages %}
-    <div class="{{ category }}">
-        {{ message }}
-    </div>
-    {% endfor %}
-    {% endwith %}
+{% extends "CourseFeed.html" %}
 
-    {% block main %}
-    {% if courses is defined %}
-    {% for courseID, (courseName, courseSection, link, courseDescription) in courses.items() %}
-    <ul>
-        <li><h2><a href="{{ url_for('lessonFeedT', sectionID=link, teacherID=teacher.teacherID) }}">Course: {{ courseName }}-{{ courseSection }}</a></h2></li>
-    </ul>
-    {% endfor %}
-    {% endif %}
-    {% endblock %}
-</body>
-</html>
+{% block courselink %}<a href="{{ url_for('lessonFeedT', sectionID=link, teacherID=teacher.teacherID) }}">{% endblock %}
