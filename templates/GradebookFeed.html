@@ -51,7 +51,9 @@
 				{% endif %}
 			</td>
 			<td>
-				{% if submission.grade is none %}
+				{% if (submission.dateSubmitted is not none and submission.dateSubmitted > assignment.dueDate and submission.grade is none) or (submission.dateSubmitted is none and now > assignment.dueDate) %}
+				0
+				{% elif submission.grade is none %}
 				--
 				{% else %}
 				{{ submission.grade }}
