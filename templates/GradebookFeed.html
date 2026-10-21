@@ -2,41 +2,97 @@
 
 {% block title %}Gradebook{% endblock %}
 
-{% block headerh1 %}Grades{% endblock %}
+{% block headerh1 %}Grades for "{{ student.firstName }} {{ student.lastName }}"{% endblock %}
 
 {% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
 {% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
 {% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
+
 {% block main %}
+{% set ns = namespace(totalGrade=0, totalPoints=0) %}
 
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
-<h2>Assignment Title -------- Assignment Due Date ---------- Number of points ---------- Feedback </h2>
-
-    <ol>
-        {% for assignmentID, (assignment, submission) in gradebook.items() %}
-            <li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignmentID) }}">
-    {{ assignment.title }} -------- {{ assignment.dueDate }} ----------
-    {% if submission.dateSubmitted is none %}
-        {% if submission.grade is not none %}
-            {{ submission.grade }}/{{ assignment.pointValue }} ---------- No Feedback
-        {% else %}
-            Not submitted -------------------- Not submitted
-        {% endif %}
-    {% else %}
-        {% if submission.grade is not none %}
-            {{ submission.grade }}/{{ assignment.pointValue }} ---------- {{ submission.feedback}}
-        {% else %}
-            Not graded -------------------- No Feedback
-        {% endif %}
-    {% endif %}
-
-</a>
-                </h3>
-            </li>
-        {% endfor %}
-    </ol>
-
+<table>
+	<caption>Grade Report</caption>
+	<thead>
+		<tr>
+			<th>Assignment Title</th>
+			<th>Due</th>
+			<th>Status</th>
+			<th>Score</th>
+			<th>Feedback</th>
+		</tr>
+	</thead>
+	<tbody>
+		{% for (assignment, submission) in gradebook %}
+			{% if submission.grade is not none %}
+			{% set ns.totalGrade = ns.totalGrade + submission.grade %}{% set ns.totalPoints = ns.totalPoints + assignment.pointValue %}
+			{% else %}
+				{% if (submission.dateSubmitted is not none and submission.dateSubmitted > assignment.dueDate) or (submission.dateSubmitted is none and now > assignment.dueDate) %}
+				{% set ns.totalPoints = ns.totalPoints + assignment.pointValue %}
+				{% endif %}
+			{% endif %}
+		<tr>
+			<td>{% block gradeTableAssignmentLink scoped %}<a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">
+				{{ assignment.title }}</a>{% endblock %}
+			</td>
+			<td>{{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</td>
+			<td>
+				{% if submission.dateSubmitted is none %}
+				Not Submitted
+				{% elif submission.grade is none %}
+				Not Graded
+				{% else %}
+				Graded
+				{% endif %}
+				{% if (submission.dateSubmitted is not none and submission.dateSubmitted > assignment.dueDate) or (submission.dateSubmitted is none and now > assignment.dueDate) %}
+				, Late
+				{% endif %}
+			</td>
+			<td>
+				{% if submission.grade is none %}
+				--
+				{% else %}
+				{{ submission.grade }}
+				{% endif %}
+				/{{ assignment.pointValue }}
+			</td>
+			<td>
+				{% if submission.feedback is none %}
+				--
+				{% else %}
+				{{ submission.feedback[:17] }}{% if submission.feedback | length > 17 %}...{% endif %}
+				{% endif %}
+			</td>
+		</tr>
+    {% endfor %}
+	</tbody>
+	<tfoot>
+		<tr>
+			<td colspan="3">Total Points</td>
+			<td>{{ ns.totalGrade }}/{{ ns.totalPoints }}</td>
+			<td>
+				{% if ns.totalPoints > 0 %}
+					{% set percent = (ns.totalGrade / ns.totalPoints) * 100 %}
+					{% if percent >= 90 %}
+					A
+					{% elif percent >= 80 %}
+					B
+					{% elif percent >= 70 %}
+					C
+					{% elif percent >= 60 %}
+					D
+					{% else %}
+					F
+					{% endif %}
+				{% else %}
+					Grade unavailable
+				{% endif %}
+			</td>
+		</tr>
+	</tfoot>
+</table>
 {% endblock %}
 
 {% block footer %}
