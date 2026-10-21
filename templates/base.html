@@ -10,6 +10,12 @@
 <body>
     <header>
         <h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
+		{% if current_user.is_authenticated %}
+			<form action="{{ url_for('logout') }}" method="POST">
+				{{ logout_form.hidden_tag() }}
+				<button type="submit">Log Out</button>
+			</form>
+		{% endif %}
     </header>
     <nav>
         {% block nav %}

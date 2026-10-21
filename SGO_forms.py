@@ -50,3 +50,6 @@ class LoginForm(FlaskForm):
     password = PasswordField("Password", validators=[DataRequired()])
 
     submit = SubmitField("Log in")
+    
+class LogoutForm(FlaskForm):
+    pass

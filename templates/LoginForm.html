@@ -1,6 +1,9 @@
 {% extends "Login.html" %}
 
+{% block title %}{{ role|title }} Login{% endblock %}
+
 {% block main %}
+<a href="{{ url_for('home') }}">Back to Home</a>
 <form method="POST">
     {{ form.hidden_tag() }}
 

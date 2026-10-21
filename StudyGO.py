@@ -6,7 +6,9 @@ import os
 import uuid
 from datetime import datetime
 from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash
 from sqlalchemy import select, func
+from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
 
 app = Flask(__name__)
 
@@ -27,15 +29,123 @@ os.makedirs(ASSIGNMENT_FOLDER, exist_ok=True)
 SUBMISSION_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'submission_files')
 os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 
+login_manager = LoginManager()
+login_manager.init_app(app)
+
+# redirects unauthenticated visitors here
+login_manager.login_view = "home"
+login_manager.login_message = "Please log in to access this page."
+
 
 ## Page Routes ##
 
 # Current Home Page: Login
 @app.route('/')
 def home():
-    sectionID = studentID = teacherID = 1
-
     return render_template('Login.html')
+
+## ------------------------- Authentication --------------------- ##
+
+# user wrapper class
+class StudyGOUser(UserMixin):
+    def __init__(self, role, userID, username, firstName, lastName):
+        self.role = role
+        self.userID = int(userID)
+        self.username = username
+        self.firstName = firstName
+        self.lastName = lastName
+
+    def get_id(self):
+        return f"{self.role}:{self.userID}"
+
+
+@login_manager.user_loader
+def load_user(userID):
+    try:
+        role, rawID = userID.split(":", 1)
+        recordID = int(rawID)
+    except (AttributeError, ValueError):
+        return None
+
+    if role not in ("student", "teacher"):
+        return None
+
+    model = Student if role == "student" else Teacher
+
+    with SessionSGO() as session:
+        record = session.get(model, recordID)
+
+        if record is None:
+            return None
+
+        return StudyGOUser(role=role, userID=recordID, username=record.username, firstName=record.firstName, lastName=record.lastName)
+
+
+
+@app.route("/student/login", methods=["GET", "POST"])
+def student_login():
+    return handle_login("student")
+
+
+@app.route("/teacher/login", methods=["GET", "POST"])
+def teacher_login():
+    return handle_login("teacher")
+
+
+
+def handle_login(role):
+    form = LoginForm()
+
+    if form.validate_on_submit():
+
+        model = Student if role == "student" else Teacher
+
+        with SessionSGO() as session:
+            account = session.scalar(select(model).where(model.username == form.username.data.strip()))
+
+            if (account is not None and account.passwordHash and check_password_hash(account.passwordHash, form.password.data)):
+                userID = (account.studentID if role == "student" else account.teacherID)
+
+                user = StudyGOUser(role, userID, account.username, account.firstName, account.lastName)
+            else:
+                user = None
+
+        if user is not None:
+            login_user(user)
+            
+            if role == "student":
+                return redirect(url_for('courseFeed', studentID=userID))
+            else:
+                return redirect(url_for('courseFeedT', teacherID=userID))
+        
+        flash("Invalid username or password.", "error")
+
+    return render_template("LoginForm.html", form=form, role=role)
+
+# make logout form available to all templates
+@app.context_processor
+def inject_logout_form():
+    return {"logout_form": LogoutForm()}
+
+
+@app.route("/logout", methods=["POST"])
+@login_required
+def logout():
+    form = LogoutForm()
+
+    if not form.validate_on_submit():
+        abort(400)
+
+    role = current_user.role
+
+    logout_user()
+
+    flash("You have been logged out.", "success")
+
+    if role == "student":
+        return redirect(url_for("student_login"))
+
+    return redirect(url_for("teacher_login"))
 
 
 

@@ -2,6 +2,7 @@
 from datetime import datetime
 from sqlalchemy import create_engine, String, ForeignKey, Text, DateTime, select, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
+from werkzeug.security import generate_password_hash
 
 # connect to db
 engine = create_engine("sqlite:///SGO.db", echo=True)
@@ -238,28 +239,28 @@ if __name__ == '__main__':
         student = session.get(Student, 1)
 
         if student is None:
-            student = Student(studentID=1, firstName="Bob", lastName="Student", email="bstudent@phiby.com", username="bstudent", passwordHash="12345")
+            student = Student(studentID=1, firstName="Bob", lastName="Student", email="bstudent@phiby.com", username="bstudent", passwordHash=generate_password_hash("12345"))
             session.add(student)
         else:
             student.firstName="Bob"
             student.lastName="Student"
             student.email="bstudent@phiby.com"
             student.username="bstudent"
-            student.passwordHash="12345"
+            student.passwordHash=generate_password_hash("12345")
         
         
         # Add or update 'John Teacher' as teacherID 1
         teacher = session.get(Teacher, 1)
 
         if teacher is None:
-            teacher = Teacher(teacherID=1, firstName="John", lastName="Teacher", email="jteacher@phiby.com", username="jteacher", passwordHash="67890")
+            teacher = Teacher(teacherID=1, firstName="John", lastName="Teacher", email="jteacher@phiby.com", username="jteacher", passwordHash=generate_password_hash("67890"))
             session.add(teacher)
         else:
             teacher.firstName="John"
             teacher.lastName="Teacher"
             teacher.email="jteacher@phiby.com"
             teacher.username="jteacher"
-            teacher.passwordHash="67890"
+            teacher.passwordHash=generate_password_hash("67890")
         
         
         # Add or update 'Test Course' as courseID 1
