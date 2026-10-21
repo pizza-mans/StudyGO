@@ -86,7 +86,12 @@ def getEnrollmentsByStudentID(studentID):
 
     return enrollments
 
+# get Sections by teacherID
+def getSectionsByTeacherID(teacherID):
+    with SessionSGO() as session:
+        sections = session.scalars(select(SectionTeacher.sectionID).where(SectionTeacher.teacherID == teacherID)).all()
 
+    return sections
 
 
 # get X by its own ID
