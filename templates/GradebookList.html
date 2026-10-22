@@ -10,6 +10,7 @@
 {% block navli4 %}<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>{% endblock %}
 
 {% block main %}
+<h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 <ul>
     {% for student in students %}
     <li>
