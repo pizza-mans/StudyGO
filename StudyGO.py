@@ -574,11 +574,12 @@ def deleteLesson(lessonID, teacherID):
 
     with SessionSGO.begin() as session:
         lesson = session.get(Lesson, lessonID)
-        sectionID = lesson.sectionID
 
         if lesson is None:
             abort(404)
-
+        
+        sectionID = lesson.sectionID
+        
         # Collect file paths
         for file in lesson.lessonFiles:
             filesToDelete.append(file.lessonFilePath)
@@ -691,10 +692,11 @@ def deleteAssignment(assignmentID, teacherID):
 
     with SessionSGO.begin() as session:
         assignment = session.get(Assignment, assignmentID)
-        sectionID = assignment.sectionID
 
         if assignment is None:
             abort(404)
+
+        sectionID = assignment.sectionID
 
         # Collect file paths
         for file in assignment.assignmentFiles:
