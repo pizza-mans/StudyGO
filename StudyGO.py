@@ -163,21 +163,24 @@ def courseFeed(studentID):
     enrollments = getEnrollmentsByStudentID(studentID)
 
     # Single course
-    # {courseID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
+    # {enrollmentID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
     courses = {}
     for eachEnrollment in enrollments:
         # Get course name for particular sectionID
         with SessionSGO.begin() as session:
-            # Find courseID with given sectionID
+            # Find course with given sectionID
             course = getCourseBySectionID(eachEnrollment.sectionID)
+            
             # Course name
-            courseName = getCourseBySectionID(eachEnrollment.sectionID).name
-            # Course section
-            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.courseID == course.courseID))).scalar()
+            courseName = course.name
+
+            # Course section text
+            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.sectionID == eachEnrollment.sectionID))).scalar()
+
             # Course description
             courseDescription = course.description
 
-            courses.update({course.courseID: (courseName, courseSection, eachEnrollment.sectionID, courseDescription)})
+            courses.update({eachEnrollment.enrollmentID: (courseName, courseSection, eachEnrollment.sectionID, courseDescription)})
     return render_template('CourseFeed.html', student=student, courses=courses)
 
 @app.route('/CourseFeedT/<int:teacherID>')
@@ -194,21 +197,24 @@ def courseFeedT(teacherID):
     sectionIDs = getSectionsByTeacherID(teacherID)
 
     # Single course
-    # {courseID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
+    # {sectionID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
     courses = {}
-    for eachSection in sectionIDs:
+
+    for eachSectionID in sectionIDs:
         # Get course name for particular sectionID
         with SessionSGO.begin() as session:
-            # Find courseID with given sectionID
-            course = getCourseBySectionID(eachSection)
+            # Find course with given sectionID
+            course = getCourseBySectionID(eachSectionID)
             # Course name
-            courseName = getCourseBySectionID(eachSection).name
+            courseName = course.name
+
             # Course section
-            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.courseID == course.courseID))).scalar()
+            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.sectionID == eachSectionID))).scalar()
+
             # Course description
             courseDescription = course.description
 
-            courses.update({course.courseID: (courseName, courseSection, eachSection, courseDescription)})
+            courses.update({eachSectionID: (courseName, courseSection, eachSectionID, courseDescription)})
     return render_template('CourseFeedT.html', teacher=teacher, courses=courses)
 
 
