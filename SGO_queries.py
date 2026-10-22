@@ -74,6 +74,12 @@ def getSubmissionsByAssignmentID(assignmentID):
 
 
 # get X by studentID
+def getSortedSubmissionsByStudentID(studentID):
+    with SessionSGO() as session:
+        submissions = session.scalars(select(Submission).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc(), Submission.submissionID.desc())).all()
+    
+    return submissions
+
 def getSubmissionsByStudentID(studentID):
     with SessionSGO() as session:
         submissions = session.scalars(select(Submission).where(Submission.studentID == studentID)).all()

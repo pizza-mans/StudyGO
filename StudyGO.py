@@ -319,38 +319,13 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
 # Gradebook Feed Student View
 @app.route('/GradebookFeed/<int:sectionID>/<int:studentID>')
 def gradebookFeed(sectionID, studentID):
-    # Get assignments, section, student and course
-    assignments = getAssignmentsBySectionID(sectionID)
+    # Get course, section, and student 
+    course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
     student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
-    
-    # Get latest submission from each assignment
-    latestSubs = []
-    latestByAssignID = {}
-    
-    # gets all submissions of the student -- main reason for refactor
-    with SessionSGO() as session:
-        allSubs = session.scalars(select(Submission).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc(), Submission.submissionID.desc())).all()
-    
-    # saves only the latest submissions to dictionary
-    for sub in allSubs:
-        if sub.assignmentID not in latestByAssignID:
-            latestByAssignID[sub.assignmentID] = sub
-    
-    # fill latestSubs to be parallel to assignments
-    for assignment in assignments:
-        latestSub = latestByAssignID.get(assignment.assignmentID)
-        
-        # if no submission found, create 'filler' instance
-        if latestSub is None:
-            latestSub = Submission(assignmentID=assignment.assignmentID, studentID=studentID, dateSubmitted=None, grade=None)
-        
-        latestSubs.append(latestSub)
-        latestSub = None # reset
     
     # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
-    gradebook = sorted(zip(assignments, latestSubs), key=lambda pair: pair[0].assignmentID)
+    gradebook = prepareGradebookList(studentID, sectionID)
     
     return render_template('GradebookFeed.html', course=course, section=section, student=student, gradebook=gradebook, now=datetime.now())
 
@@ -371,20 +346,26 @@ def gradebookListT(sectionID, teacherID):
 # Gradebook Feed Teacher View
 @app.route('/GradebookFeedT/<int:sectionID>/<int:teacherID>/<int:studentID>')
 def gradebookFeedT(sectionID, teacherID, studentID):
-    # Get assignments, section, teacher, student and course
-    assignments = getAssignmentsBySectionID(sectionID)
+    # Get course, section, teacher, and student 
+    course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
+    
+    # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
+    gradebook = prepareGradebookList(studentID, sectionID)
+    
+    return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, gradebook=gradebook, now=datetime.now())
+    
+def prepareGradebookList(studentID, sectionID):
+    assignments = getAssignmentsBySectionID(sectionID)
     
     # Get latest submission from each assignment
     latestSubs = []
     latestByAssignID = {}
     
     # gets all submissions of the student -- main reason for refactor
-    with SessionSGO() as session:
-        allSubs = session.scalars(select(Submission).where(Submission.studentID == studentID).order_by(Submission.dateSubmitted.desc(), Submission.submissionID.desc())).all()
+    allSubs = getSortedSubmissionsByStudentID(studentID)
     
     # saves only the latest submissions to dictionary
     for sub in allSubs:
@@ -404,10 +385,7 @@ def gradebookFeedT(sectionID, teacherID, studentID):
     
     # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
     gradebook = sorted(zip(assignments, latestSubs), key=lambda pair: pair[0].assignmentID)
-    
-    return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, gradebook=gradebook, now=datetime.now())
-    
-
+    return gradebook
 
 
 
