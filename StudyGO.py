@@ -742,7 +742,7 @@ def createSubmission(sectionID, assignmentID, studentID):
             session.add(newSubmission)
             session.flush()  # Generate the new submissionID
 
-            saveSubmissionFiles(form.submissionFiles.data or [], newSubmission.submissionID, sectionID, session)
+            saveSubmissionFiles(form.submissionFiles.data or [], newSubmission.submissionID, assignmentID, session)
 
         return redirect(url_for('assignmentFeed', sectionID=sectionID, studentID=studentID))
 
@@ -821,7 +821,7 @@ def downloadSubmissionFile(submissionFileID):
             abort(404)
         
         assignmentID = submission.assignmentID
-        
+
         # maybe authentication here when implemented
         
         return send_from_directory(os.path.join(SUBMISSION_FOLDER, str(assignmentID)), submissionFile.storedName, as_attachment=True, download_name=submissionFile.originalName)
@@ -975,7 +975,7 @@ def saveAssignmentFiles(files, assignmentID, sectionID, session):
         raise
 
 # Save SubmissionFiles
-def saveSubmissionFiles(files, submissionID, sectionID, session):
+def saveSubmissionFiles(files, submissionID, assignmentID, session):
     savedPaths = []
     
     try:
@@ -990,8 +990,8 @@ def saveSubmissionFiles(files, submissionID, sectionID, session):
 
             storedName = f"{uuid.uuid4().hex}_{originalName}"
 
-            filePath = os.path.join(SUBMISSION_FOLDER, str(sectionID), storedName)
-            os.makedirs(os.path.join(SUBMISSION_FOLDER, str(sectionID)), exist_ok=True)
+            filePath = os.path.join(SUBMISSION_FOLDER, str(assignmentID), storedName)
+            os.makedirs(os.path.join(SUBMISSION_FOLDER, str(assignmentID)), exist_ok=True)
 
             file.save(filePath)
             savedPaths.append(filePath)
