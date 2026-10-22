@@ -493,7 +493,7 @@ def createLesson(sectionID, teacherID):
     teacher = getTeacherByID(teacherID)
 
     if form.validate_on_submit():
-        fileError = validateLessonFiles(form.lessonFiles.data or [])
+        fileError = validateFilesAllowNone(form.lessonFiles.data or [])
 
         if fileError:
             form.lessonFiles.errors.append(fileError)
@@ -535,7 +535,7 @@ def editLesson(lessonID, teacherID):
         if form.validate_on_submit():
             newFiles = [f for f in (form.lessonFiles.data or []) if f and f.filename]
             
-            fileError = validateLessonFiles(newFiles)
+            fileError = validateFilesAllowNone(newFiles)
 
             if fileError:
                 form.lessonFiles.errors.append(fileError)
@@ -607,7 +607,7 @@ def createAssignment(sectionID, teacherID):
     teacher = getTeacherByID(teacherID)
 
     if form.validate_on_submit():
-        fileError = validateAssignmentFiles(form.assignmentFiles.data or [])
+        fileError = validateFilesAllowNone(form.assignmentFiles.data or [])
 
         if fileError:
             form.assignmentFiles.errors.append(fileError)
@@ -651,7 +651,7 @@ def editAssignment(assignmentID, teacherID):
         if form.validate_on_submit():
             newFiles = [f for f in (form.assignmentFiles.data or []) if f and f.filename]
             
-            fileError = validateAssignmentFiles(newFiles)
+            fileError = validateFilesAllowNone(newFiles)
 
             if fileError:
                 form.assignmentFiles.errors.append(fileError)
@@ -869,7 +869,7 @@ def saveLessonFiles(files, lessonID, sectionID, session):
         raise
 
 # Validate file extension
-def validateLessonFiles(files):
+def validateFilesAllowNone(files):
     for file in files:
         if not file or not file.filename:
             continue
@@ -893,30 +893,7 @@ def validateLessonFiles(files):
 
     return None
 
-# Validate assignment file extension
-def validateAssignmentFiles(files):
-    for file in files:
-        if not file or not file.filename:
-            continue
 
-        filename = secure_filename(file.filename)
-        if not filename or '.' not in filename:
-            return f"'{file.filename}' has an invalid filename."
-        
-        
-        file.seek(0, 2)
-        fileSize = file.tell()
-        file.seek(0)
-
-        if fileSize > MAX_FILE_SIZE:
-            return f"'{filename}' exceeds the 10 MB per-file limit."
-        
-        
-        extension = filename.rsplit('.', 1)[1].lower()
-        if extension not in ALLOWED_EXTENSIONS:
-            return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
-
-    return None
 
 # Validate submission file extension
 def validateSubmissionFiles(files):
