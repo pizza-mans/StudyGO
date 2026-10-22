@@ -1,3 +1,7 @@
 {% extends "CourseFeed.html" %}
 
-{% block courselink %}<a href="{{ url_for('lessonFeedT', sectionID=link, teacherID=teacher.teacherID) }}">{% endblock %}
+{% block courselink %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">{% endblock %}
+
+{% block footer %}
+<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
+{% endblock %}

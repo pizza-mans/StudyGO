@@ -149,73 +149,33 @@ def logout():
 
 
 
-## ------------------------- VIEW PAGES ------------------------- ##
+## ------------------------- INTERNAL PAGES ------------------------- ##
+
+
+## ------------------------- COURSES ------------------------- ##
 @app.route('/CourseFeed/<int:studentID>')
 def courseFeed(studentID):
-    # page should have
-    # Course Name
-    # Course Section
-    # Link to that particular section
+    # Get student
     student = getStudentByID(studentID)
+    
+    # Get sections and then render_template within session to access course relationship
+    with SessionSGO() as session:
+        sections = session.scalars(select(CourseSection).join(Enrollment).where(Enrollment.studentID == studentID)
+                                    .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
 
-    # Get all enrollments student is enrolled in
-    # enrollmentID    studentID    sectionID
-    enrollments = getEnrollmentsByStudentID(studentID)
-
-    # Single course
-    # {enrollmentID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
-    courses = {}
-    for eachEnrollment in enrollments:
-        # Get course name for particular sectionID
-        with SessionSGO.begin() as session:
-            # Find course with given sectionID
-            course = getCourseBySectionID(eachEnrollment.sectionID)
-            
-            # Course name
-            courseName = course.name
-
-            # Course section text
-            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.sectionID == eachEnrollment.sectionID))).scalar()
-
-            # Course description
-            courseDescription = course.description
-
-            courses.update({eachEnrollment.enrollmentID: (courseName, courseSection, eachEnrollment.sectionID, courseDescription)})
-    return render_template('CourseFeed.html', student=student, courses=courses)
+        return render_template('CourseFeed.html', student=student, sections=sections)
 
 @app.route('/CourseFeedT/<int:teacherID>')
 def courseFeedT(teacherID):
-    # page should have
-    # Course Name
-    # Course Section
-    # Link to that particular section
+    # Get teacher
     teacher = getTeacherByID(teacherID)
-    # student = getStudentByID(studentID)
-
-    # Get all section IDs that teacher teaches in
-    # teacherID    sectionID
-    sectionIDs = getSectionsByTeacherID(teacherID)
-
-    # Single course
-    # {sectionID: ('course name', 'course section', 'sectionID for link to LessonFeed', 'courseDescription')}
-    courses = {}
-
-    for eachSectionID in sectionIDs:
-        # Get course name for particular sectionID
-        with SessionSGO.begin() as session:
-            # Find course with given sectionID
-            course = getCourseBySectionID(eachSectionID)
-            # Course name
-            courseName = course.name
-
-            # Course section
-            courseSection = (session.execute(select(CourseSection.sectionNumber).where(CourseSection.sectionID == eachSectionID))).scalar()
-
-            # Course description
-            courseDescription = course.description
-
-            courses.update({eachSectionID: (courseName, courseSection, eachSectionID, courseDescription)})
-    return render_template('CourseFeedT.html', teacher=teacher, courses=courses)
+    
+    # Get sections and then render_template within session to access course relationship
+    with SessionSGO() as session:
+        sections = session.scalars(select(CourseSection).join(SectionTeacher).where(SectionTeacher.teacherID == teacherID)
+                                    .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
+        
+        return render_template('CourseFeedT.html', teacher=teacher, sections=sections)
 
 
 
@@ -396,7 +356,7 @@ def prepareGradebookList(studentID, sectionID):
 
 
 
-## --- SET GRADES TEACHER ----------------------------------------- ##
+## --- SUBMISSIONS --------------------------------------------------- ##
 # Submission Feed Teacher part 1
 # List all assignments
 @app.route('/SubmissionFeedT1/<int:sectionID>/<int:teacherID>')
