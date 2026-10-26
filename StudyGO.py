@@ -42,7 +42,16 @@ login_manager.login_message = "Please log in to access this page."
 # Current Home Page: Login
 @app.route('/')
 def home():
-    return render_template('Login.html')
+    if current_user.is_authenticated:
+        currentID = current_user.get_id()
+        role, userID = currentID.split(":", 1)
+        
+        if role == "student":
+            return redirect(url_for('courseFeed', studentID=userID))
+        else:
+            return redirect(url_for('courseFeedT', teacherID=userID))
+    else:
+        return render_template('Login.html')
 
 ## ------------------------- Authentication --------------------- ##
 
@@ -84,12 +93,30 @@ def load_user(userID):
 
 @app.route("/student/login", methods=["GET", "POST"])
 def student_login():
-    return handle_login("student")
+    if current_user.is_authenticated:
+        currentID = current_user.get_id()
+        role, userID = currentID.split(":", 1)
+        
+        if role == "student":
+            return redirect(url_for('courseFeed', studentID=userID))
+        else:
+            return redirect(url_for('courseFeedT', teacherID=userID))
+    else:
+        return handle_login("student")
 
 
 @app.route("/teacher/login", methods=["GET", "POST"])
 def teacher_login():
-    return handle_login("teacher")
+    if current_user.is_authenticated:
+        currentID = current_user.get_id()
+        role, userID = currentID.split(":", 1)
+        
+        if role == "student":
+            return redirect(url_for('courseFeed', studentID=userID))
+        else:
+            return redirect(url_for('courseFeedT', teacherID=userID))
+    else:
+        return handle_login("teacher")
 
 
 
@@ -707,6 +734,13 @@ def createSubmission(sectionID, assignmentID, studentID):
 def requestEntityTooLarge(error):
     flash("Upload too large. The total limit is 25 MB.", "error")
     return redirect(request.referrer or url_for('home'))
+
+# not found redirect to referrer or home
+@app.errorhandler(404)
+def page_not_found(error):
+    flash("The requested page or attachment could not be found.", "error")
+    return redirect(request.referrer or url_for('home'))
+
 
 
 
