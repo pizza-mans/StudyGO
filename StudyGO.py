@@ -253,6 +253,15 @@ def courseFeedT(teacherID):
 @app.route('/LessonFeed/<int:sectionID>/<int:studentID>')
 @role_required("student")
 def lessonFeed(sectionID, studentID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
+    if not studentHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    
     # Get lessons, section, student and course from SGO.db
     lessons = getLessonsBySectionID(sectionID)
     section = getSectionByID(sectionID)
@@ -265,6 +274,15 @@ def lessonFeed(sectionID, studentID):
 @app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
 @role_required("teacher")
 def lessonFeedT(sectionID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    
     # Get lessons, section, teacher and course from SGO.db
     lessons = getLessonsBySectionID(sectionID)
     section = getSectionByID(sectionID)
