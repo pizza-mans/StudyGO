@@ -1,5 +1,5 @@
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
-from flask import Flask, render_template, url_for, request, abort, redirect, send_from_directory, flash
+from flask import Flask, render_template, url_for, request, abort, redirect, flash, send_file
 from SGO_queries import *
 from SGO_forms import *
 import os
@@ -753,17 +753,8 @@ def downloadLessonFile(lessonFileID):
 
         if lessonFile is None:
             abort(404)
-
-        lesson = session.get(Lesson, lessonFile.lessonID)
-
-        if lesson is None:
-            abort(404)
         
-        sectionID = lesson.sectionID
-        
-        # maybe authentication here when implemented
-        
-        return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID), str(lesson.lessonID)), lessonFile.storedName, as_attachment=True, download_name=lessonFile.originalName)
+        return send_file(lessonFile.lessonFilePath, as_attachment=True, download_name=lessonFile.originalName)
 
 # Download Assignment File
 @app.route('/AssignmentFile/<int:assignmentFileID>/Download')
@@ -773,17 +764,8 @@ def downloadAssignmentFile(assignmentFileID):
 
         if assignmentFile is None:
             abort(404)
-
-        assignment = session.get(Assignment, assignmentFile.assignmentID)
-
-        if assignment is None:
-            abort(404)
         
-        sectionID = assignment.sectionID
-        
-        # maybe authentication here when implemented
-        
-        return send_from_directory(os.path.join(ASSIGNMENT_FOLDER, str(sectionID), str(assignment.assignmentID)), assignmentFile.storedName, as_attachment=True, download_name=assignmentFile.originalName)
+        return send_file(assignmentFile.assignmentFilePath, as_attachment=True, download_name=assignmentFile.originalName)
 
 
 # Download Submission File
@@ -794,17 +776,8 @@ def downloadSubmissionFile(submissionFileID):
 
         if submissionFile is None:
             abort(404)
-
-        submission = session.get(Submission, submissionFile.submissionID)
-
-        if submission is None:
-            abort(404)
         
-        assignmentID = submission.assignmentID
-
-        # maybe authentication here when implemented
-        
-        return send_from_directory(os.path.join(SUBMISSION_FOLDER, str(assignmentID), str(submission.submissionID)), submissionFile.storedName, as_attachment=True, download_name=submissionFile.originalName)
+        return send_file(submissionFile.submissionFilePath, as_attachment=True, download_name=submissionFile.originalName)
 
 
 
