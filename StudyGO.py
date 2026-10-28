@@ -9,6 +9,7 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash
 from sqlalchemy import select, func
 from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
+from functools import wraps
 
 app = Flask(__name__)
 
@@ -67,9 +68,36 @@ class StudyGOUser(UserMixin):
     def get_id(self):
         return f"{self.role}:{self.userID}"
 
+# role_required decorator for auth
+def role_required(required_role):
+    def decorator(view_function):
+        @wraps(view_function)
+        @login_required
+        def wrapped(*args, **kwargs):
+            if current_user.role != required_role:
+                abort(403)
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
+
+# teacher/section access check
+def teacherHasSectionAccess(teacherID, sectionID):
+    with SessionSGO() as session:
+        result = session.scalar(select(SectionTeacher.sectionID).where(SectionTeacher.teacherID == teacherID, SectionTeacher.sectionID == sectionID))
+
+    return result is not None
+
+# student/section access check
+def studentHasSectionAccess(studentID, sectionID):
+    with SessionSGO() as session:
+        result = session.scalar(select(Enrollment.sectionID).where(Enrollment.studentID == studentID, Enrollment.sectionID == sectionID))
+
+    return result is not None
+
+
 
 @login_manager.user_loader
-def load_user(userID):
+def loadUser(userID):
     try:
         role, rawID = userID.split(":", 1)
         recordID = int(rawID)
@@ -92,7 +120,7 @@ def load_user(userID):
 
 
 @app.route("/student/login", methods=["GET", "POST"])
-def student_login():
+def studentLogin():
     if current_user.is_authenticated:
         currentID = current_user.get_id()
         role, userID = currentID.split(":", 1)
@@ -102,11 +130,11 @@ def student_login():
         else:
             return redirect(url_for('courseFeedT', teacherID=userID))
     else:
-        return handle_login("student")
+        return handleLogin("student")
 
 
 @app.route("/teacher/login", methods=["GET", "POST"])
-def teacher_login():
+def teacherLogin():
     if current_user.is_authenticated:
         currentID = current_user.get_id()
         role, userID = currentID.split(":", 1)
@@ -116,11 +144,11 @@ def teacher_login():
         else:
             return redirect(url_for('courseFeedT', teacherID=userID))
     else:
-        return handle_login("teacher")
+        return handleLogin("teacher")
 
 
 
-def handle_login(role):
+def handleLogin(role):
     form = LoginForm()
 
     if form.validate_on_submit():
@@ -151,7 +179,7 @@ def handle_login(role):
 
 # make logout form available to all templates
 @app.context_processor
-def inject_logout_form():
+def injectLogoutForm():
     return {"logout_form": LogoutForm()}
 
 
@@ -170,9 +198,9 @@ def logout():
     flash("You have been logged out.", "success")
 
     if role == "student":
-        return redirect(url_for("student_login"))
+        return redirect(url_for("studentLogin"))
 
-    return redirect(url_for("teacher_login"))
+    return redirect(url_for("teacherLogin"))
 
 
 
@@ -181,6 +209,7 @@ def logout():
 
 ## ------------------------- COURSES ------------------------- ##
 @app.route('/CourseFeed/<int:studentID>')
+@role_required("student")
 def courseFeed(studentID):
     # Get student
     student = getStudentByID(studentID)
@@ -193,6 +222,7 @@ def courseFeed(studentID):
         return render_template('CourseFeed.html', student=student, sections=sections)
 
 @app.route('/CourseFeedT/<int:teacherID>')
+@role_required("teacher")
 def courseFeedT(teacherID):
     # Get teacher
     teacher = getTeacherByID(teacherID)
@@ -213,6 +243,7 @@ def courseFeedT(teacherID):
 
 # Lesson Feed Student View
 @app.route('/LessonFeed/<int:sectionID>/<int:studentID>')
+@role_required("student")
 def lessonFeed(sectionID, studentID):
     # Get lessons, section, student and course from SGO.db
     lessons = getLessonsBySectionID(sectionID)
@@ -224,6 +255,7 @@ def lessonFeed(sectionID, studentID):
 
 # Lesson Feed Teacher View
 @app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
+@role_required("teacher")
 def lessonFeedT(sectionID, teacherID):
     # Get lessons, section, teacher and course from SGO.db
     lessons = getLessonsBySectionID(sectionID)
@@ -235,6 +267,7 @@ def lessonFeedT(sectionID, teacherID):
 
 # Lesson View Student View
 @app.route('/LessonView/<int:sectionID>/<int:studentID>/<int:lessonID>')
+@role_required("student")
 def lessonView(sectionID, studentID, lessonID):
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
@@ -246,6 +279,7 @@ def lessonView(sectionID, studentID, lessonID):
 
 # Lesson View Teacher View
 @app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
+@role_required("teacher")
 def lessonViewT(sectionID, teacherID, lessonID):
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
@@ -262,6 +296,7 @@ def lessonViewT(sectionID, teacherID, lessonID):
 ## ------ ASSIGNMENTS --------------------------------------------- ##
 # Assignment Feed Student View
 @app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
+@role_required("student")
 def assignmentFeed(sectionID, studentID):
     # Get assignments, section, student and course from SGO.db
     assignments = getAssignmentsBySectionID(sectionID)
@@ -272,6 +307,7 @@ def assignmentFeed(sectionID, studentID):
 
 # Assignment Feed Teacher View
 @app.route('/AssignmentFeedT/<int:sectionID>/<int:teacherID>')
+@role_required("teacher")
 def assignmentFeedT(sectionID, teacherID):
     # Get assignments, section, teacher and course from SGO.db
     assignments = getAssignmentsBySectionID(sectionID)
@@ -283,6 +319,7 @@ def assignmentFeedT(sectionID, teacherID):
 
 # Assignment View Student View
 @app.route('/AssignmentView/<int:sectionID>/<int:studentID>/<int:assignmentID>')
+@role_required("student")
 def assignmentView(sectionID, studentID, assignmentID):
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
@@ -296,6 +333,7 @@ def assignmentView(sectionID, studentID, assignmentID):
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
+@role_required("teacher")
 def assignmentViewT(sectionID, teacherID, assignmentID):
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
@@ -311,6 +349,7 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
 
 # Gradebook Feed Student View
 @app.route('/GradebookFeed/<int:sectionID>/<int:studentID>')
+@role_required("student")
 def gradebookFeed(sectionID, studentID):
     # Get course, section, and student 
     course = getCourseBySectionID(sectionID)
@@ -324,6 +363,7 @@ def gradebookFeed(sectionID, studentID):
 
 # Gradebook List Teacher View
 @app.route('/GradebookList/<int:sectionID>/<int:teacherID>')
+@role_required("teacher")
 def gradebookListT(sectionID, teacherID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
@@ -338,6 +378,7 @@ def gradebookListT(sectionID, teacherID):
 
 # Gradebook Feed Teacher View
 @app.route('/GradebookFeedT/<int:sectionID>/<int:teacherID>/<int:studentID>')
+@role_required("teacher")
 def gradebookFeedT(sectionID, teacherID, studentID):
     # Get course, section, teacher, and student 
     course = getCourseBySectionID(sectionID)
@@ -387,6 +428,7 @@ def prepareGradebookList(studentID, sectionID):
 # Submission Feed Teacher part 1
 # List all assignments
 @app.route('/SubmissionFeedT1/<int:sectionID>/<int:teacherID>')
+@role_required("teacher")
 def submissionFeedT1(sectionID, teacherID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
@@ -398,6 +440,7 @@ def submissionFeedT1(sectionID, teacherID):
 
 # Submission Feed Teacher part 2
 @app.route('/SubmissionFeedT2/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
+@role_required("teacher")
 def submissionFeedT2(sectionID, teacherID, assignmentID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
@@ -425,6 +468,7 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
 
 # Set Grade Page for Teacher
 @app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>/<int:submissionID>', methods=['GET', 'POST'])
+@role_required("teacher")
 def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     form = SetGradeForm()
     section = getSectionByID(sectionID)
@@ -458,6 +502,7 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
 # ----- LESSONS ---------------------------------------------------------------------------------------- ##
 # Create lesson 
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
+@role_required("teacher")
 def createLesson(sectionID, teacherID):
     form = LessonForm()
     section = getSectionByID(sectionID)
@@ -485,6 +530,7 @@ def createLesson(sectionID, teacherID):
 
 # Edit lesson
 @app.route('/Lesson/Edit/<int:lessonID>/<int:teacherID>', methods=['GET', 'POST'])
+@role_required("teacher")
 def editLesson(lessonID, teacherID):
     section = getSectionByLessonID(lessonID)
     teacher = getTeacherByID(teacherID)
@@ -540,6 +586,7 @@ def editLesson(lessonID, teacherID):
 
 # Delete lesson
 @app.route('/Lesson/Delete/<int:lessonID>/<int:teacherID>', methods=['POST'])
+@role_required("teacher")
 def deleteLesson(lessonID, teacherID):
     filesToDelete = []
 
@@ -572,6 +619,7 @@ def deleteLesson(lessonID, teacherID):
 # ----- ASSIGNMENTS ------------------------------------------------------------------------------------- ##
 # Create assignment
 @app.route('/Assignment/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
+@role_required("teacher")
 def createAssignment(sectionID, teacherID):
     form = AssignmentForm()
     section = getSectionByID(sectionID)
@@ -599,6 +647,7 @@ def createAssignment(sectionID, teacherID):
 
 # Edit assignment
 @app.route('/Assignment/Edit/<int:assignmentID>/<int:teacherID>', methods=['GET', 'POST'])
+@role_required("teacher")
 def editAssignment(assignmentID, teacherID):
     section = getSectionByAssignmentID(assignmentID)
     teacher = getTeacherByID(teacherID)
@@ -658,6 +707,7 @@ def editAssignment(assignmentID, teacherID):
 
 # Delete assignment
 @app.route('/Assignment/Delete/<int:assignmentID>/<int:teacherID>', methods=['POST'])
+@role_required("teacher")
 def deleteAssignment(assignmentID, teacherID):
     filesToDelete = []
 
@@ -695,6 +745,7 @@ def deleteAssignment(assignmentID, teacherID):
 # ----- SUBMISSION --------------------------------------------------------------------------------------- ##
 # Create submission
 @app.route('/Submission/Create/<int:sectionID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
+@role_required("student")
 def createSubmission(sectionID, assignmentID, studentID):
     form = SubmissionForm()
     section = getSectionByID(sectionID)
@@ -737,16 +788,22 @@ def requestEntityTooLarge(error):
 
 # not found redirect to referrer or home
 @app.errorhandler(404)
-def page_not_found(error):
+def pageNotFound(error):
     flash("The requested page or attachment could not be found.", "error")
     return redirect(request.referrer or url_for('home'))
 
+# not authorized redirect to home
+@app.errorhandler(403)
+def accessForbidden(error):
+    flash("You are not authorized to access the requested page or attachment.", "error")
+    return redirect(url_for('home'))
 
 
 
 ## ----- DOWNLOADS --------------------------------- ##
 # Download Lesson File
 @app.route('/LessonFile/<int:lessonFileID>/Download')
+@login_required
 def downloadLessonFile(lessonFileID):
     with SessionSGO() as session:
         lessonFile = session.get(LessonFile, lessonFileID)
@@ -758,6 +815,7 @@ def downloadLessonFile(lessonFileID):
 
 # Download Assignment File
 @app.route('/AssignmentFile/<int:assignmentFileID>/Download')
+@login_required
 def downloadAssignmentFile(assignmentFileID):
     with SessionSGO() as session:
         assignmentFile = session.get(AssignmentFile, assignmentFileID)
@@ -770,6 +828,7 @@ def downloadAssignmentFile(assignmentFileID):
 
 # Download Submission File
 @app.route('/SubmissionFile/<int:submissionFileID>/Download')
+@login_required
 def downloadSubmissionFile(submissionFileID):
     with SessionSGO() as session:
         submissionFile = session.get(SubmissionFile, submissionFileID)
