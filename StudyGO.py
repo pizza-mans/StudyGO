@@ -97,9 +97,9 @@ def studentHasSectionAccess(studentID, sectionID):
 
 
 @login_manager.user_loader
-def loadUser(userID):
+def loadUser(loadedID):
     try:
-        role, rawID = userID.split(":", 1)
+        role, rawID = loadedID.split(":", 1)
         recordID = int(rawID)
     except (AttributeError, ValueError):
         return None
