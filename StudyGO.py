@@ -211,6 +211,10 @@ def logout():
 @app.route('/CourseFeed/<int:studentID>')
 @role_required("student")
 def courseFeed(studentID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
     # Get student
     student = getStudentByID(studentID)
     
@@ -224,6 +228,10 @@ def courseFeed(studentID):
 @app.route('/CourseFeedT/<int:teacherID>')
 @role_required("teacher")
 def courseFeedT(teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
     # Get teacher
     teacher = getTeacherByID(teacherID)
     
