@@ -763,7 +763,7 @@ def downloadLessonFile(lessonFileID):
         
         # maybe authentication here when implemented
         
-        return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID)), lessonFile.storedName, as_attachment=True, download_name=lessonFile.originalName)
+        return send_from_directory(os.path.join(LESSON_FOLDER, str(sectionID), str(lessonID)), lessonFile.storedName, as_attachment=True, download_name=lessonFile.originalName)
 
 # Download Assignment File
 @app.route('/AssignmentFile/<int:assignmentFileID>/Download')
@@ -783,7 +783,7 @@ def downloadAssignmentFile(assignmentFileID):
         
         # maybe authentication here when implemented
         
-        return send_from_directory(os.path.join(ASSIGNMENT_FOLDER, str(sectionID)), assignmentFile.storedName, as_attachment=True, download_name=assignmentFile.originalName)
+        return send_from_directory(os.path.join(ASSIGNMENT_FOLDER, str(sectionID), str(assignmentID)), assignmentFile.storedName, as_attachment=True, download_name=assignmentFile.originalName)
 
 
 # Download Submission File
@@ -829,8 +829,8 @@ def saveLessonFiles(files, lessonID, sectionID, session):
 
             storedName = f"{uuid.uuid4().hex}_{originalName}"
 
-            filePath = os.path.join(LESSON_FOLDER, str(sectionID), storedName)
-            os.makedirs(os.path.join(LESSON_FOLDER, str(sectionID)), exist_ok=True)
+            filePath = os.path.join(LESSON_FOLDER, str(sectionID), str(lessonID), storedName)
+            os.makedirs(os.path.join(LESSON_FOLDER, str(sectionID), str(lessonID)), exist_ok=True)
 
             file.save(filePath)
             savedPaths.append(filePath)
@@ -914,8 +914,8 @@ def saveAssignmentFiles(files, assignmentID, sectionID, session):
 
             storedName = f"{uuid.uuid4().hex}_{originalName}"
 
-            filePath = os.path.join(ASSIGNMENT_FOLDER, str(sectionID), storedName)
-            os.makedirs(os.path.join(ASSIGNMENT_FOLDER, str(sectionID)), exist_ok=True)
+            filePath = os.path.join(ASSIGNMENT_FOLDER, str(sectionID), str(assignmentID), storedName)
+            os.makedirs(os.path.join(ASSIGNMENT_FOLDER, str(sectionID), str(assignmentID)), exist_ok=True)
 
             file.save(filePath)
             savedPaths.append(filePath)

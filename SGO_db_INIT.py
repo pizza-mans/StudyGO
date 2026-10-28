@@ -134,9 +134,6 @@ class Lesson(Base):
     title: Mapped[str] = mapped_column(String(50))
     textContent: Mapped[str | None] = mapped_column(Text, nullable=True)
     
-    # title and sectionID together must be unique
-    __table_args__ = (UniqueConstraint("sectionID", "title", name="uq_lesson_sectionID_title"),)
-    
     # many Lessons have 1 courseSection
     courseSection: Mapped["CourseSection"] = relationship(back_populates="lessons")
     
@@ -165,9 +162,6 @@ class Assignment(Base):
     textContent: Mapped[str | None] = mapped_column(Text, nullable=True)
     pointValue: Mapped[int] = mapped_column()
     dueDate: Mapped[datetime] = mapped_column(DateTime)
-    
-    # title and sectionID together must be unique
-    __table_args__ = (UniqueConstraint("sectionID", "title", name="uq_assign_sectionID_title"),)
     
     # many Assignments have 1 courseSection
     courseSection: Mapped["CourseSection"] = relationship(back_populates="assignments")
