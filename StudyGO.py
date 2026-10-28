@@ -94,6 +94,13 @@ def studentHasSectionAccess(studentID, sectionID):
 
     return result is not None
 
+# lesson belongs to section check
+def lessonBelongsToSection(lessonID, sectionID):
+    lesson = getLessonByID(lessonID)
+    if lesson is not None:
+        return lesson.sectionID == sectionID
+    else:
+        return False
 
 
 @login_manager.user_loader
@@ -295,6 +302,19 @@ def lessonFeedT(sectionID, teacherID):
 @app.route('/LessonView/<int:sectionID>/<int:studentID>/<int:lessonID>')
 @role_required("student")
 def lessonView(sectionID, studentID, lessonID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
+    if not studentHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm lesson belongs to section
+    if not lessonBelongsToSection(lessonID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
     lessonFiles = getLessonFilesByLessonID(lessonID)
@@ -307,6 +327,19 @@ def lessonView(sectionID, studentID, lessonID):
 @app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
 @role_required("teacher")
 def lessonViewT(sectionID, teacherID, lessonID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm lesson belongs to section
+    if not lessonBelongsToSection(lessonID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
     lessonFiles = getLessonFilesByLessonID(lessonID)
