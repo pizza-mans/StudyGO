@@ -102,6 +102,14 @@ def lessonBelongsToSection(lessonID, sectionID):
     else:
         return False
 
+# assignment belongs to section check
+def assignmentBelongsToSection(assignmentID, sectionID):
+    assignment = getAssignmentByID(assignmentID)
+    if assignment is not None:
+        return assignment.sectionID == sectionID
+    else:
+        return False
+
 
 @login_manager.user_loader
 def loadUser(loadedID):
@@ -310,7 +318,7 @@ def lessonView(sectionID, studentID, lessonID):
     if not studentHasSectionAccess(current_user.userID, sectionID):
         abort(403)
     
-    # AUTH: confirm lesson belongs to section
+    # AUTH: confirm lesson belongs to section, abort with forbidden request if not
     if not lessonBelongsToSection(lessonID, sectionID):
         abort(403)
     
@@ -335,7 +343,7 @@ def lessonViewT(sectionID, teacherID, lessonID):
     if not teacherHasSectionAccess(current_user.userID, sectionID):
         abort(403)
     
-    # AUTH: confirm lesson belongs to section
+    # AUTH: confirm lesson belongs to section, abort with forbidden request if not
     if not lessonBelongsToSection(lessonID, sectionID):
         abort(403)
     
@@ -357,6 +365,15 @@ def lessonViewT(sectionID, teacherID, lessonID):
 @app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
 @role_required("student")
 def assignmentFeed(sectionID, studentID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
+    if not studentHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    
     # Get assignments, section, student and course from SGO.db
     assignments = getAssignmentsBySectionID(sectionID)
     section = getSectionByID(sectionID)
@@ -368,6 +385,15 @@ def assignmentFeed(sectionID, studentID):
 @app.route('/AssignmentFeedT/<int:sectionID>/<int:teacherID>')
 @role_required("teacher")
 def assignmentFeedT(sectionID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    
     # Get assignments, section, teacher and course from SGO.db
     assignments = getAssignmentsBySectionID(sectionID)
     section = getSectionByID(sectionID)
@@ -380,6 +406,19 @@ def assignmentFeedT(sectionID, teacherID):
 @app.route('/AssignmentView/<int:sectionID>/<int:studentID>/<int:assignmentID>')
 @role_required("student")
 def assignmentView(sectionID, studentID, assignmentID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
+    if not studentHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+        
+    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
+    if not assignmentBelongsToSection(assignmentID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
@@ -394,6 +433,19 @@ def assignmentView(sectionID, studentID, assignmentID):
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
 @role_required("teacher")
 def assignmentViewT(sectionID, teacherID, assignmentID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherHasSectionAccess(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
+    if not assignmentBelongsToSection(assignmentID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
