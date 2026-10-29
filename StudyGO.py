@@ -95,6 +95,7 @@ def teacherIsAssignedSection(teacherID, sectionID):
 
     return result is not None
 
+
 # student/section access check
 def studentIsEnrolledInSection(studentID, sectionID):
     with SessionSGO() as session:
@@ -102,37 +103,130 @@ def studentIsEnrolledInSection(studentID, sectionID):
 
     return result is not None
 
+
 # lesson belongs to section check
 def lessonBelongsToSection(lessonID, sectionID):
     lesson = getLessonByID(lessonID)
+    
     if lesson is not None:
         return lesson.sectionID == sectionID
     else:
         return False
 
+
 # assignment belongs to section check
 def assignmentBelongsToSection(assignmentID, sectionID):
     assignment = getAssignmentByID(assignmentID)
+    
     if assignment is not None:
         return assignment.sectionID == sectionID
     else:
         return False
 
+
 # submission belongs to student check
 def submissionBelongsToStudent(submissionID, studentID):
     submission = getSubmissionByID(submissionID)
+    
     if submission is not None:
         return submission.studentID == studentID
     else:
         return False
 
+
+# teacher has access to lesson check
 def teacherCanAccessLesson(teacherID, lessonID):
     lesson = getLessonByID(lessonID)
-    return teacherIsAssignedSection(teacherID, lesson.sectionID)
+    
+    if lesson is not None:
+        return teacherIsAssignedSection(teacherID, lesson.sectionID)
+    else: 
+        return False
 
+
+# teacher has access to assignment check
 def teacherCanAccessAssignment(teacherID, assignmentID):
     assignment = getAssignmentByID(assignmentID)
-    return teacherIsAssignedSection(teacherID, assignment.sectionID)
+    
+    if assignment is not None:
+        return teacherIsAssignedSection(teacherID, assignment.sectionID)
+    else:
+        return False
+
+
+# student has access to lesson file check
+def studentCanAccessLessonFile(studentID, lessonFileID):
+    lessonFile = getLessonFileByID(lessonFileID)
+    
+    if lessonFile is not None:
+        lesson = getLessonByID(lessonFile.lessonID)
+        
+        if lesson is not None:
+            return studentIsEnrolledInSection(studentID, lesson.sectionID)
+        else: 
+            return False
+    else:
+        return False
+
+
+# teacher has access to lesson file check
+def teacherCanAccessLessonFile(teacherID, lessonFileID):
+    lessonFile = getLessonFileByID(lessonFileID)
+    
+    if lessonFile is not None:
+        return teacherCanAccessLesson(teacherID, lessonFile.lessonID)
+    else:
+        return False
+
+
+# student has access to assignment file check
+def studentCanAccessAssignmentFile(studentID, assignmentFileID):
+    assignmentFile = getAssignmentFileByID(assignmentFileID)
+    
+    if assignmentFile is not None:
+        assignment = getAssignmentByID(assignmentFile.assignmentID)
+        
+        if assignment is not None:
+            return studentIsEnrolledInSection(studentID, assignment.sectionID)
+        else: 
+            return False
+    else:
+        return False
+
+
+# teacher has access to assignment file check
+def teacherCanAccessAssignmentFile(teacherID, assignmentFileID):
+    assignmentFile = getAssignmentFileByID(assignmentFileID)
+    
+    if assignmentFile is not None:
+        return teacherCanAccessAssignment(teacherID, assignmentFile.assignmentID)
+    else:
+        return False
+
+
+# student has access to submission file check
+def studentCanAccessSubmissionFile(studentID, submissionFileID):
+    submissionFile = getSubmissionFileByID(submissionFileID)
+    
+    if submissionFile is not None:
+        return submissionBelongsToStudent(submissionFile.submissionID, studentID)
+    else:
+        return False
+
+
+# teacher has access to submission file check
+def teacherCanAccessSubmissionFile(teacherID, submissionFileID):
+    submissionFile = getSubmissionFileByID(submissionFileID)
+    
+    if submissionFile is not None:
+        submission = getSubmissionByID(submissionFile.submissionID)
+        
+        if submission is not None:
+            return teacherCanAccessAssignment(teacherID, submission.assignmentID)
+        else: 
+            return False
+    else:
+        return False
 
 
 
@@ -1086,38 +1180,62 @@ def accessForbidden(error):
 @app.route('/LessonFile/<int:lessonFileID>/Download')
 @login_required
 def downloadLessonFile(lessonFileID):
-    with SessionSGO() as session:
-        lessonFile = session.get(LessonFile, lessonFileID)
+    # AUTH: confirm logged in user has access to the lesson that this file is attached to, abort with forbidden request if not
+    if current_user.role == "student":
+        if not studentCanAccessLessonFile(current_user.userID, lessonFileID):
+            abort(403)
+    else:
+        if not teacherCanAccessLessonFile(current_user.userID, lessonFileID):
+            abort(403)
+    
+    
+    lessonFile = getLessonFileByID(lessonFileID)
 
-        if lessonFile is None:
-            abort(404)
-        
-        return send_file(lessonFile.lessonFilePath, as_attachment=True, download_name=lessonFile.originalName)
+    if lessonFile is None:
+        abort(404)
+    
+    return send_file(lessonFile.lessonFilePath, as_attachment=True, download_name=lessonFile.originalName)
 
 # Download Assignment File
 @app.route('/AssignmentFile/<int:assignmentFileID>/Download')
 @login_required
 def downloadAssignmentFile(assignmentFileID):
-    with SessionSGO() as session:
-        assignmentFile = session.get(AssignmentFile, assignmentFileID)
+    # AUTH: confirm logged in user has access to the assignment that this file is attached to, abort with forbidden request if not
+    if current_user.role == "student":
+        if not studentCanAccessAssignmentFile(current_user.userID, assignmentFileID):
+            abort(403)
+    else:
+        if not teacherCanAccessAssignmentFile(current_user.userID, assignmentFileID):
+            abort(403)
+    
+    
+    assignmentFile = getAssignmentFileByID(assignmentFileID)
 
-        if assignmentFile is None:
-            abort(404)
-        
-        return send_file(assignmentFile.assignmentFilePath, as_attachment=True, download_name=assignmentFile.originalName)
+    if assignmentFile is None:
+        abort(404)
+    
+    return send_file(assignmentFile.assignmentFilePath, as_attachment=True, download_name=assignmentFile.originalName)
 
 
 # Download Submission File
 @app.route('/SubmissionFile/<int:submissionFileID>/Download')
 @login_required
 def downloadSubmissionFile(submissionFileID):
-    with SessionSGO() as session:
-        submissionFile = session.get(SubmissionFile, submissionFileID)
+    # AUTH: confirm logged in user has access to the submission that this file is attached to, abort with forbidden request if not
+    if current_user.role == "student":
+        if not studentCanAccessSubmissionFile(current_user.userID, submissionFileID):
+            abort(403)
+    else:
+        if not teacherCanAccessSubmissionFile(current_user.userID, submissionFileID):
+            abort(403)
+    
+    
+    submissionFile = getSubmissionFileByID(submissionFileID)
 
-        if submissionFile is None:
-            abort(404)
-        
-        return send_file(submissionFile.submissionFilePath, as_attachment=True, download_name=submissionFile.originalName)
+    if submissionFile is None:
+        abort(404)
+    
+    return send_file(submissionFile.submissionFilePath, as_attachment=True, download_name=submissionFile.originalName)
 
 
 

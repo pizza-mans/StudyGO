@@ -129,3 +129,21 @@ def getSubmissionByID(submissionID):
         submission = session.get(Submission, submissionID)
 
     return submission
+
+def getLessonFileByID(lessonFileID):
+    with SessionSGO() as session:
+        lessonFile = session.get(LessonFile, lessonFileID)
+    
+    return lessonFile
+
+def getAssignmentFileByID(assignmentFileID):
+    with SessionSGO() as session:
+        assignmentFile = session.get(AssignmentFile, assignmentFileID)
+    
+    return assignmentFile
+
+def getSubmissionFileByID(submissionFileID):
+    with SessionSGO() as session:
+        submissionFile = session.get(SubmissionFile, submissionFileID)
+    
+    return submissionFile
