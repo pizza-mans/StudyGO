@@ -1015,6 +1015,19 @@ def deleteAssignment(assignmentID, teacherID):
 @app.route('/Submission/Create/<int:sectionID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
 @role_required("student")
 def createSubmission(sectionID, assignmentID, studentID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
+    if not studentIsEnrolledInSection(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
+    if not assignmentBelongsToSection(assignmentID, sectionID):
+        abort(403)
+    
+    
     form = SubmissionForm()
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID);
