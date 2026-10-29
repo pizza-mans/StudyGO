@@ -80,15 +80,18 @@ def role_required(required_role):
         return wrapped
     return decorator
 
+
+
+
 # teacher/section access check
-def teacherHasSectionAccess(teacherID, sectionID):
+def teacherIsAssignedSection(teacherID, sectionID):
     with SessionSGO() as session:
         result = session.scalar(select(SectionTeacher.sectionID).where(SectionTeacher.teacherID == teacherID, SectionTeacher.sectionID == sectionID))
 
     return result is not None
 
 # student/section access check
-def studentHasSectionAccess(studentID, sectionID):
+def studentIsEnrolledInSection(studentID, sectionID):
     with SessionSGO() as session:
         result = session.scalar(select(Enrollment.sectionID).where(Enrollment.studentID == studentID, Enrollment.sectionID == sectionID))
 
@@ -109,6 +112,8 @@ def assignmentBelongsToSection(assignmentID, sectionID):
         return assignment.sectionID == sectionID
     else:
         return False
+
+
 
 
 @login_manager.user_loader
@@ -273,7 +278,7 @@ def lessonFeed(sectionID, studentID):
         abort(403)
     
     # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
-    if not studentHasSectionAccess(current_user.userID, sectionID):
+    if not studentIsEnrolledInSection(current_user.userID, sectionID):
         abort(403)
     
     
@@ -294,7 +299,7 @@ def lessonFeedT(sectionID, teacherID):
         abort(403)
     
     # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
-    if not teacherHasSectionAccess(current_user.userID, sectionID):
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
         abort(403)
     
     
@@ -315,7 +320,7 @@ def lessonView(sectionID, studentID, lessonID):
         abort(403)
     
     # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
-    if not studentHasSectionAccess(current_user.userID, sectionID):
+    if not studentIsEnrolledInSection(current_user.userID, sectionID):
         abort(403)
     
     # AUTH: confirm lesson belongs to section, abort with forbidden request if not
@@ -340,7 +345,7 @@ def lessonViewT(sectionID, teacherID, lessonID):
         abort(403)
     
     # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
-    if not teacherHasSectionAccess(current_user.userID, sectionID):
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
         abort(403)
     
     # AUTH: confirm lesson belongs to section, abort with forbidden request if not
@@ -370,7 +375,7 @@ def assignmentFeed(sectionID, studentID):
         abort(403)
     
     # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
-    if not studentHasSectionAccess(current_user.userID, sectionID):
+    if not studentIsEnrolledInSection(current_user.userID, sectionID):
         abort(403)
     
     
@@ -390,7 +395,7 @@ def assignmentFeedT(sectionID, teacherID):
         abort(403)
     
     # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
-    if not teacherHasSectionAccess(current_user.userID, sectionID):
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
         abort(403)
     
     
@@ -411,7 +416,7 @@ def assignmentView(sectionID, studentID, assignmentID):
         abort(403)
     
     # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
-    if not studentHasSectionAccess(current_user.userID, sectionID):
+    if not studentIsEnrolledInSection(current_user.userID, sectionID):
         abort(403)
         
     # AUTH: confirm assignment belongs to section, abort with forbidden request if not
@@ -438,7 +443,7 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
         abort(403)
     
     # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
-    if not teacherHasSectionAccess(current_user.userID, sectionID):
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
         abort(403)
     
     # AUTH: confirm assignment belongs to section, abort with forbidden request if not
@@ -462,6 +467,15 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
 @app.route('/GradebookFeed/<int:sectionID>/<int:studentID>')
 @role_required("student")
 def gradebookFeed(sectionID, studentID):
+    # AUTH: confirm logged in studentID matches url studentID, abort with forbidden request if not
+    if studentID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in studentID has access to this section, abort with forbidden request if not
+    if not studentIsEnrolledInSection(current_user.userID, sectionID):
+        abort(403)
+    
+    
     # Get course, section, and student 
     course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
@@ -476,6 +490,15 @@ def gradebookFeed(sectionID, studentID):
 @app.route('/GradebookList/<int:sectionID>/<int:teacherID>')
 @role_required("teacher")
 def gradebookListT(sectionID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
@@ -491,6 +514,19 @@ def gradebookListT(sectionID, teacherID):
 @app.route('/GradebookFeedT/<int:sectionID>/<int:teacherID>/<int:studentID>')
 @role_required("teacher")
 def gradebookFeedT(sectionID, teacherID, studentID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm student of studentID is in section of sectionID, abort with forbidden request if not
+    if not studentIsEnrolledInSection(studentID, sectionID):
+        abort(403)
+    
+    
     # Get course, section, teacher, and student 
     course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
