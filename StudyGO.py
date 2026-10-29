@@ -83,6 +83,11 @@ def role_required(required_role):
 
 
 
+
+
+
+
+
 # teacher/section access check
 def teacherIsAssignedSection(teacherID, sectionID):
     with SessionSGO() as session:
@@ -112,6 +117,17 @@ def assignmentBelongsToSection(assignmentID, sectionID):
         return assignment.sectionID == sectionID
     else:
         return False
+
+# submission belongs to student check
+def submissionBelongsToStudent(submissionID, studentID):
+    submission = getSubmissionByID(submissionID)
+    if submission is not None:
+        return submission.studentID == studentID
+    else:
+        return False
+
+
+
 
 
 
@@ -577,6 +593,15 @@ def prepareGradebookList(studentID, sectionID):
 @app.route('/SubmissionFeedT1/<int:sectionID>/<int:teacherID>')
 @role_required("teacher")
 def submissionFeedT1(sectionID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     assignments = getAssignmentsBySectionID(sectionID)
@@ -589,6 +614,19 @@ def submissionFeedT1(sectionID, teacherID):
 @app.route('/SubmissionFeedT2/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
 @role_required("teacher")
 def submissionFeedT2(sectionID, teacherID, assignmentID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
+    if not assignmentBelongsToSection(assignmentID, sectionID):
+        abort(403)
+    
+    
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
@@ -617,6 +655,27 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
 @app.route('/SetGradeT/Create/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>/<int:submissionID>', methods=['GET', 'POST'])
 @role_required("teacher")
 def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
+    if not assignmentBelongsToSection(assignmentID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm student of studentID is in section of sectionID, abort with forbidden request if not
+    if not studentIsEnrolledInSection(studentID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm submission belongs to student, abort with forbidden request if not
+    if not submissionBelongsToStudent(submissionID, studentID):
+        abort(403)
+    
+    
     form = SetGradeForm()
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
