@@ -126,6 +126,10 @@ def submissionBelongsToStudent(submissionID, studentID):
     else:
         return False
 
+def teacherCanAccessLesson(teacherID, lessonID):
+    lesson = getLessonByID(lessonID)
+    return teacherIsAssignedSection(teacherID, lesson.sectionID)
+
 
 
 
@@ -710,6 +714,15 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
 @app.route('/Lesson/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
 @role_required("teacher")
 def createLesson(sectionID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    
     form = LessonForm()
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
@@ -738,6 +751,15 @@ def createLesson(sectionID, teacherID):
 @app.route('/Lesson/Edit/<int:lessonID>/<int:teacherID>', methods=['GET', 'POST'])
 @role_required("teacher")
 def editLesson(lessonID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacher has access to lesson, abort with forbidden request if not
+    if not teacherCanAccessLesson(current_user.userID, lessonID):
+        abort(403)
+    
+    
     section = getSectionByLessonID(lessonID)
     teacher = getTeacherByID(teacherID)
     
@@ -794,6 +816,15 @@ def editLesson(lessonID, teacherID):
 @app.route('/Lesson/Delete/<int:lessonID>/<int:teacherID>', methods=['POST'])
 @role_required("teacher")
 def deleteLesson(lessonID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacher has access to lesson, abort with forbidden request if not
+    if not teacherCanAccessLesson(current_user.userID, lessonID):
+        abort(403)
+    
+    
     filesToDelete = []
 
     with SessionSGO.begin() as session:
