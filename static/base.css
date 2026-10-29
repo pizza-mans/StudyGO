@@ -2,6 +2,68 @@
 	box-sizing: border-box;
 }
 
+/* --------- GENERAL ALIGNMENT -------*/
+
+header {
+	text-align: center;
+}
+
+.wrapper {
+	background-color: white;
+	width: 80%;
+	margin-left: 5%;
+}
+
+footer {
+	text-align: center;
+}
+
+/* ---------    MAIN   ------------*/
+
+
+main {
+	padding: 0em 2em 2em;
+	margin-left: 170px;
+}
+
+
+/* --------- NAVIGATION ---------- */
+
+
+nav {
+	padding: 1em;
+	width: 150px;
+	float: left;
+}
+
+nav a {
+	display: block;
+	background-color: #FFFFFF;
+	text-align: center;
+	text-decoration: none;
+	padding: 0.5em;
+	margin-bottom: 1em;
+	border: 3px;
+	border-style: solid;
+	border-color: #000000;
+}
+
+nav a:visited {
+	color: black;
+}
+
+nav a:hover {
+	color: gray;
+}
+
+nav ul {
+	list-style-type: none;
+	padding-left: 0em;
+}
+
+
+
+/* --------- FLASK MESSAGES ------------- */
 .error {
 	color: #990000;
 	background-color: #ffcccc;
@@ -11,3 +73,4 @@
 	color: #006633;
 	background-color: #CCFFCC
 }
+

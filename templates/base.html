@@ -8,37 +8,42 @@
     {% block head %}{% endblock %}
 </head>
 <body>
-    <header>
-        <h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
-		{% if current_user.is_authenticated %}
-			<form action="{{ url_for('logout') }}" method="POST">
-				{{ logout_form.hidden_tag() }}
-				<button type="submit">Log Out</button>
-			</form>
-		{% endif %}
-    </header>
-    <nav>
-        {% block nav %}
-		<ul>
-			<li>{% block navli1 %}<a href="">Lessons - not implemented</a>{% endblock %}</li>
-			<li>{% block navli2 %}<a href="">Assignments - not implemented</a>{% endblock %}</li>
-			<li>{% block navli3 %}<a href="">Gradebook - not implemented</a>{% endblock %}</li>
-			<li>{% block navli4 %}<a href="">Submissions - not implemented</a>{% endblock %}</li>
-		</ul>
-        {% endblock %}
-    </nav>
-    <main>
-		{% with messages = get_flashed_messages(with_categories=true) %}
-			{% for category, message in messages %}
-				<div class="{{ category }}">
-					{{ message }}
-				</div>
-			{% endfor %}
-		{% endwith %}
-        {% block main %}{% endblock %}
-    </main>
-    <footer>
-        {% block footer %}{% endblock %}
-    </footer>
+    <div class="wrapper">
+        <header>
+            <h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
+        </header>
+        <nav>
+            {% block nav %}
+            <ul>
+                <li>{% block navli1 %}<a href="">Lessons - not implemented</a>{% endblock %}</li>
+                <li>{% block navli2 %}<a href="">Assignments - not implemented</a>{% endblock %}</li>
+                <li>{% block navli3 %}<a href="">Gradebook - not implemented</a>{% endblock %}</li>
+                <li>{% block navli4 %}<a href="">Submissions - not implemented</a>{% endblock %}</li>
+            </ul>
+            {% endblock %}
+        </nav>
+        <main>
+            {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+            <div class="{{ category }}">
+                {{ message }}
+            </div>
+            {% endfor %}
+            {% endwith %}
+            {% block main %}{% endblock %}
+        </main>
+        <footer>
+            <div class="stickBottom">
+                
+                {% if current_user.is_authenticated %}
+                <form action="{{ url_for('logout') }}" method="POST">
+                    {{ logout_form.hidden_tag() }}
+                    <button type="submit">Log Out</button>
+                </form>
+                {% endif %}
+            </div>
+            {% block footer %}{% endblock %}
+        </footer>
+    </div>
 </body>
 </html>
