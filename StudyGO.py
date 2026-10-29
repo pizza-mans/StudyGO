@@ -130,6 +130,10 @@ def teacherCanAccessLesson(teacherID, lessonID):
     lesson = getLessonByID(lessonID)
     return teacherIsAssignedSection(teacherID, lesson.sectionID)
 
+def teacherCanAccessAssignment(teacherID, assignmentID):
+    assignment = getAssignmentByID(assignmentID)
+    return teacherIsAssignedSection(teacherID, assignment.sectionID)
+
 
 
 
@@ -858,6 +862,15 @@ def deleteLesson(lessonID, teacherID):
 @app.route('/Assignment/Create/<int:sectionID>/<int:teacherID>', methods=['GET', 'POST'])
 @role_required("teacher")
 def createAssignment(sectionID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    
     form = AssignmentForm()
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
@@ -886,6 +899,15 @@ def createAssignment(sectionID, teacherID):
 @app.route('/Assignment/Edit/<int:assignmentID>/<int:teacherID>', methods=['GET', 'POST'])
 @role_required("teacher")
 def editAssignment(assignmentID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacher has access to assignment, abort with forbidden request if not
+    if not teacherCanAccessAssignment(current_user.userID, assignmentID):
+        abort(403)
+    
+    
     section = getSectionByAssignmentID(assignmentID)
     teacher = getTeacherByID(teacherID)
     
@@ -946,6 +968,15 @@ def editAssignment(assignmentID, teacherID):
 @app.route('/Assignment/Delete/<int:assignmentID>/<int:teacherID>', methods=['POST'])
 @role_required("teacher")
 def deleteAssignment(assignmentID, teacherID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacher has access to assignment, abort with forbidden request if not
+    if not teacherCanAccessAssignment(current_user.userID, assignmentID):
+        abort(403)
+    
+    
     filesToDelete = []
 
     with SessionSGO.begin() as session:
