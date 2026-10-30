@@ -241,6 +241,19 @@ if __name__ == '__main__':
             student.email="bstudent@phiby.com"
             student.username="bstudent"
             student.passwordHash=generate_password_hash("12345")
+
+        # Add or update 'Travis Weldone' as studentID 2
+        student2 = session.get(Student, 2)
+
+        if student2 is None:
+            student2 = Student(studentID=2, firstName="Travis", lastName="Weldone", email="tweldone@phiby.com", username="tweldone", passwordHash=generate_password_hash("12345"))
+            session.add(student2)
+        else:
+            student2.firstName="Travis"
+            student2.lastName="Weldone"
+            student2.email="tweldone@phiby.com"
+            student2.username="tweldone"
+            student2.passwordHash=generate_password_hash("12345")
         
         
         # Add or update 'John Teacher' as teacherID 1
@@ -255,6 +268,19 @@ if __name__ == '__main__':
             teacher.email="jteacher@phiby.com"
             teacher.username="jteacher"
             teacher.passwordHash=generate_password_hash("67890")
+
+        # Add or update 'Peter Vernard' as teacherID 2
+        teacher2 = session.get(Teacher, 2)
+
+        if teacher2 is None:
+            teacher2 = Teacher(teacherID=2, firstName="Peter", lastName="Vernard", email="pvernard@phiby.com", username="pvernard", passwordHash=generate_password_hash("67890"))
+            session.add(teacher2)
+        else:
+            teacher2.firstName="Peter"
+            teacher2.lastName="Vernard"
+            teacher2.email="pvernard@phiby.com"
+            teacher2.username="pvernard"
+            teacher2.passwordHash=generate_password_hash("67890")
         
         
         # Add or update 'Test Course' as courseID 1
@@ -266,6 +292,18 @@ if __name__ == '__main__':
         else:
             course.name = "Test Course"
             course.description = "this course is for testing"
+
+        session.flush()
+
+        # Add or update 'Math Course' as courseID 2
+        course2 = session.get(Course, 2)
+
+        if course2 is None:
+            course2 = Course(courseID=2, name="Math", description="Learning math")
+            session.add(course2)
+        else:
+            course2.name = "Math"
+            course2.description = "Learning math"
 
         session.flush()
         
@@ -281,8 +319,20 @@ if __name__ == '__main__':
             section.sectionNumber = "TS001"
 
         session.flush()
+
+        # Add or update 'M100' as sectionID 2
+        section2 = session.get(CourseSection, 2)
+
+        if section2 is None:
+            section2 = CourseSection(sectionID=2, courseID=course2.courseID, sectionNumber="M100")
+            session.add(section2)
+        else:
+            section2.courseID = course2.courseID
+            section2.sectionNumber = "M100"
+
+        session.flush()
         
-        # Add or update some lessons
+        # Add or update some lessons (Test course)
         testLessons = [ {"lessonID": 1, "title": "Introduction", "textContent": "Welcome to the course."},
                         {"lessonID": 2, "title": "Lesson 1", "textContent": "We are starting with Lesson 1."} ]
 
@@ -296,9 +346,24 @@ if __name__ == '__main__':
                 lesson.sectionID = section.sectionID
                 lesson.title = data["title"]
                 lesson.textContent = data["textContent"]
+
+        # Add or update some lessons (Math course)
+        mathLessons = [ {"lessonID": 3, "title": "Introduction", "textContent": "Welcome to the course."},
+                        {"lessonID": 4, "title": "Lesson 1", "textContent": "We are starting with Lesson 1."} ]
+
+        for data in mathLessons:
+            lesson = session.get(Lesson, data["lessonID"])
+
+            if lesson is None:
+                lesson = Lesson(lessonID=data["lessonID"], sectionID=section2.sectionID, title=data["title"], textContent=data["textContent"])
+                session.add(lesson)
+            else:
+                lesson.sectionID = section2.sectionID
+                lesson.title = data["title"]
+                lesson.textContent = data["textContent"]
         
 
-        # Add or update some assignments
+        # Add or update some assignments (Test Course)
         testAssignments = [{"assignmentID": 1, "title": "Write a paragraph", "textContent": "Write a paragraph about summer", "pointValue": 10, "dueDate": datetime(2026, 10, 1, 23, 59)}]
 
         for data in testAssignments:
@@ -313,6 +378,22 @@ if __name__ == '__main__':
                 assignment.textContent = data["textContent"]
                 pointValue=data["pointValue"]
                 dueDate=data["dueDate"]
+
+        # Add or update some assignments (Math course)
+        mathAssignments = [{"assignmentID": 2, "title": "Solve equation", "textContent": "Solve the following equation: 2x=4", "pointValue": 10, "dueDate": datetime(2026, 10, 1, 23, 59)}]
+
+        for data in mathAssignments:
+            assignment = session.get(Assignment, data["assignmentID"])
+
+            if assignment is None:
+                assignment = Assignment(assignmentID=data["assignmentID"], sectionID=section2.sectionID, title=data["title"], textContent=data["textContent"], pointValue=data["pointValue"], dueDate=data["dueDate"])
+                session.add(assignment)
+            else:
+                assignment.sectionID = section2.sectionID
+                assignment.title = data["title"]
+                assignment.textContent = data["textContent"]
+                pointValue=data["pointValue"]
+                dueDate=data["dueDate"]
         
         # Add Bob's enrollment to test section if it isn't there already
         enrollment = session.scalars(select(Enrollment).where(Enrollment.studentID == student.studentID, Enrollment.sectionID == section.sectionID)).first()
@@ -320,6 +401,13 @@ if __name__ == '__main__':
         if enrollment is None:
             enrollment = Enrollment(studentID=student.studentID, sectionID=section.sectionID)
             session.add(enrollment)
+
+        # Add Travis' enrollment to math section if it isn't there already
+        enrollment2 = session.scalars(select(Enrollment).where(Enrollment.studentID == student2.studentID, Enrollment.sectionID == section2.sectionID)).first()
+
+        if enrollment2 is None:
+            enrollment2 = Enrollment(studentID=student2.studentID, sectionID=section2.sectionID)
+            session.add(enrollment2)
         
         
         # Add John as the teacher of test section if he isn't already
@@ -327,5 +415,11 @@ if __name__ == '__main__':
 
         if sectionTeacher is None:
             session.add(SectionTeacher(teacherID=teacher.teacherID, sectionID=section.sectionID))
+
+        # Add Travis as the teacher of math section if he isn't already
+        sectionTeacher2 = session.get(SectionTeacher, (teacher2.teacherID, section2.sectionID))
+
+        if sectionTeacher2 is None:
+            session.add(SectionTeacher(teacherID=teacher2.teacherID, sectionID=section2.sectionID))
         
         session.commit()
