@@ -10,6 +10,7 @@
 {% block nav %}{% endblock %}
 
 {% block main %}
+{% if sections %}
     <ul>
     {% for section in sections %}
         <li><h2>{% block courselink scoped %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">{% endblock %}
@@ -17,6 +18,9 @@
 		<p>{{ section.course.description }}</p></li>
     {% endfor %}
 	</ul>
+{% else %}
+	<p>No enrolled course sections.</p>
+{% endif %}
 {% endblock %}
 
 {% block footer %}

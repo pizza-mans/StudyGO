@@ -1,13 +1,9 @@
-{% extends "base.html" %}
+{% extends "baseTeacher.html" %}
 
 {% block title %}Assignment View - Teacher{% endblock %}
 
 {% block headerh1 %}{{ assignment.title }}{% endblock %}
 
-{% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
-{% block navli2 %}<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>{% endblock %}
-{% block navli3 %}<a href="{{ url_for('gradebookListT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Gradebook</a>{% endblock %}
-{% block navli4 %}<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>{% endblock %}
 
 {% block main %}
 <h4>
@@ -30,9 +26,4 @@
 	{% else %}
 <p>No materials have been uploaded.</p>
 	{% endfor %}
-{% endblock %}
-
-{% block footer %}
-<p>{{ course.name }}-{{ section.sectionNumber }}</p>
-<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
 {% endblock %}

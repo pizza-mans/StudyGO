@@ -797,7 +797,7 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
             submission.grade = form.grade.data
             submission.feedback = form.feedback.data
         else:
-            return render_template('SetGradeT.html', form=form, submission=submission, assignment = assignment, section=section, teacher=teacher, submissionFiles=submissionFiles)
+            return render_template('SetGradeT.html', form=form, submission=submission, assignment = assignment, course=course, section=section, teacher=teacher, submissionFiles=submissionFiles)
 
     return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 
@@ -822,6 +822,7 @@ def createLesson(sectionID, teacherID):
     
     
     form = LessonForm()
+    course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
 
@@ -831,7 +832,7 @@ def createLesson(sectionID, teacherID):
         if fileError:
             form.lessonFiles.errors.append(fileError)
 
-            return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', section=section, teacher=teacher)
+            return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', course=course, section=section, teacher=teacher)
         
         with SessionSGO.begin() as session:
             newLesson = Lesson(sectionID=sectionID, title=form.title.data, textContent=form.textContent.data)
@@ -843,7 +844,7 @@ def createLesson(sectionID, teacherID):
 
         return redirect(url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID))
 
-    return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', section=section, teacher=teacher)
+    return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', course=course, section=section, teacher=teacher)
 
 # Edit lesson
 @app.route('/Lesson/Edit/<int:lessonID>/<int:teacherID>', methods=['GET', 'POST'])
@@ -859,6 +860,7 @@ def editLesson(lessonID, teacherID):
     
     
     section = getSectionByLessonID(lessonID)
+    course = getCourseBySectionID(section.sectionID)
     teacher = getTeacherByID(teacherID)
     
     filesToDelete = []
@@ -883,7 +885,7 @@ def editLesson(lessonID, teacherID):
             if fileError:
                 form.lessonFiles.errors.append(fileError)
 
-                return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', lesson=lesson, section=section, teacher=teacher)
+                return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
             
             lesson.title = form.title.data
             lesson.textContent = form.textContent.data
@@ -902,7 +904,7 @@ def editLesson(lessonID, teacherID):
             
             saveLessonFiles(newFiles, lesson.lessonID, section.sectionID, session)
         else:
-            return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', lesson=lesson, section=section, teacher=teacher)
+            return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
         
     for path in filesToDelete:
         if path and os.path.isfile(path):
@@ -966,6 +968,7 @@ def createAssignment(sectionID, teacherID):
     
     
     form = AssignmentForm()
+    course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
 
@@ -975,7 +978,7 @@ def createAssignment(sectionID, teacherID):
         if fileError:
             form.assignmentFiles.errors.append(fileError)
 
-            return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', section=section, teacher=teacher)
+            return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', course=course, section=section, teacher=teacher)
         
         with SessionSGO.begin() as session:
             newAssignment = Assignment(sectionID=sectionID, title=form.title.data, textContent=form.textContent.data, pointValue=form.pointValue.data, dueDate=form.dueDate.data)
@@ -987,7 +990,7 @@ def createAssignment(sectionID, teacherID):
 
         return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
 
-    return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', section=section, teacher=teacher)
+    return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', course=course, section=section, teacher=teacher)
 
 # Edit assignment
 @app.route('/Assignment/Edit/<int:assignmentID>/<int:teacherID>', methods=['GET', 'POST'])
@@ -1003,6 +1006,7 @@ def editAssignment(assignmentID, teacherID):
     
     
     section = getSectionByAssignmentID(assignmentID)
+    course = getCourseBySectionID(section.sectionID)
     teacher = getTeacherByID(teacherID)
     
     filesToDelete = []
@@ -1029,7 +1033,7 @@ def editAssignment(assignmentID, teacherID):
             if fileError:
                 form.assignmentFiles.errors.append(fileError)
 
-                return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', assignment=assignment, section=section, teacher=teacher)
+                return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
             
             assignment.title = form.title.data
             assignment.textContent = form.textContent.data
@@ -1050,7 +1054,7 @@ def editAssignment(assignmentID, teacherID):
             
             saveAssignmentFiles(newFiles, assignment.assignmentID, section.sectionID, session)
         else:
-            return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', assignment=assignment, section=section, teacher=teacher)
+            return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
         
     for path in filesToDelete:
         if path and os.path.isfile(path):

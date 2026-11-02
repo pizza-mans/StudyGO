@@ -1,25 +1,9 @@
-{% extends "GradebookFeed.html" %}
+{% extends "baseTeacher.html" %}
 
 {% block title %}Gradebook - Teacher View{% endblock %}
 
+{% block headerh1 %}Grades for "{{ student.firstName }} {{ student.lastName }}"{% endblock %}
 
-
-{% block navli1 %}<a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a>{% endblock %}
-{% block navli2 %}<a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a>{% endblock %}
-{% block navli3 %}<a href="{{ url_for('gradebookListT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Gradebook</a>{% endblock %}
-{% block navli4 %}<a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a>{% endblock %}
-
-
-{% block gradeTableAssignmentLink %}
-{% if submission.submissionID is not none %}
-<a href="{{ url_for('setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=submission.submissionID) }}">
-{% else %}
-<a href="{{ url_for('assignmentViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">
-{% endif %}
-{{ assignment.title }}</a>
-{% endblock %}
-
-
-{% block footer %}
-<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
+{% block main %}
+{% include "GradebookReport.html" %}
 {% endblock %}
