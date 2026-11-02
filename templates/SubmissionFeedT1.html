@@ -11,6 +11,7 @@
 
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
+{% if assignments %}
 <ul>
     {% for assignment in assignments %}
     <li>
@@ -18,6 +19,9 @@
     </li>
     {% endfor %}
 </ul>
+{% else %}
+<p>No Assignments</p>
+{% endif %}
 {% endblock %}
 
 {% block footer %}

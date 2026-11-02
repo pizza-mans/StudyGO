@@ -1,12 +1,9 @@
-{% extends "base.html" %}
+{% extends "baseStudent.html" %}
 
 {% block title %}Assignment View{% endblock %}
 
 {% block headerh1 %}{{ assignment.title }}{% endblock %}
 
-{% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
-{% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
-{% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
 {% block main %}
 <h2>Instructions</h2>
@@ -15,11 +12,11 @@
 <p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
 <h5>Assignment Materials</h5>
-	{% for file in assignmentFiles %}
-<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
-	{% else %}
-<p>No materials have been uploaded.</p>
-	{% endfor %}
+{% for file in assignmentFiles %}
+	<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+{% else %}
+	<p>No materials have been uploaded.</p>
+{% endfor %}
 
 <a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a>
 
@@ -34,7 +31,3 @@
 	{% endif %}
 {% endblock %}
 
-{% block footer %}
-<p>{{ course.name }}-{{ section.sectionNumber }}</p>
-<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
-{% endblock %}

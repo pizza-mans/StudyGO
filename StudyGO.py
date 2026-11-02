@@ -1126,6 +1126,7 @@ def createSubmission(sectionID, assignmentID, studentID):
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID);
     student = getStudentByID(studentID)
+    course = getCourseBySectionID(sectionID)
 
     if form.validate_on_submit():
         fileError = validateSubmissionFiles(form.submissionFiles.data or [])
@@ -1133,7 +1134,7 @@ def createSubmission(sectionID, assignmentID, studentID):
         if fileError:
             form.submissionFiles.errors.append(fileError)
 
-            return render_template('SubmissionForm.html', form=form, pageTitle='Create Submission', section=section, assignment=assignment, student=student)
+            return render_template('SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
         
         with SessionSGO.begin() as session:
             newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.now()) # grade can be null/unassigned initially
@@ -1145,7 +1146,7 @@ def createSubmission(sectionID, assignmentID, studentID):
 
         return redirect(url_for('assignmentFeed', sectionID=sectionID, studentID=studentID))
 
-    return render_template('SubmissionForm.html', form=form, pageTitle='Create Submission', section=section, assignment=assignment, student=student)
+    return render_template('SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
 
 
 

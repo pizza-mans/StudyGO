@@ -1,12 +1,8 @@
-{% extends "base.html" %}
+{% extends "baseStudent.html" %}
 
 {% block title %}Gradebook{% endblock %}
 
 {% block headerh1 %}Grades for "{{ student.firstName }} {{ student.lastName }}"{% endblock %}
-
-{% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
-{% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
-{% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
 
 {% block main %}
@@ -97,6 +93,3 @@
 </table>
 {% endblock %}
 
-{% block footer %}
-<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
-{% endblock %}

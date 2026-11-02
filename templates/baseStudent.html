@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+
+
+{% block linkToCoursesHeader %} <a href="{{ url_for('courseFeed', studentID=student.studentID) }}">Back to Courses</a> {% endblock %}
+{% block linkToCoursesFooter %} <a href="{{ url_for('courseFeed', studentID=student.studentID) }}">Back to Courses</a> {% endblock %}
+
+{% block nav %}
+<ul>
+	<li><a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a></li>
+	<li><a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a></li>
+	<li><a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a></li>
+</ul>
+{% endblock %}
+
+{% block footer %}
+<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+<p>Logged in as: {{ student.firstName }} {{ student.lastName }}</p>
+{% endblock %}

@@ -1,14 +1,23 @@
-{% extends "base.html" %}
+{% extends "baseStudent.html" %}
 
-{% block title %}Submission Form{% endblock %}
+{% block title %}Create Submission{% endblock %}
 
 {% block headerh1 %}Submission Editor{% endblock %}
 
-{% block navli1 %}<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a>{% endblock %}
-{% block navli2 %}<a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a>{% endblock %}
-{% block navli3 %}<a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a>{% endblock %}
 
 {% block main %}
+<h2>Instructions</h2>
+<p>{{ assignment.textContent }}</p>
+<p>Point Value: {{ assignment.pointValue }}</p>
+<p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
+
+{% if assignmentFiles %}
+<h5>Assignment Materials</h5>
+{% for file in assignmentFiles %}
+	<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+{% endfor %}
+{% endif %}
+
 <form method="POST" enctype="multipart/form-data">
 	{{ form.hidden_tag() }}
 	<div>
