@@ -1,6 +1,10 @@
-{% extends "Login.html" %}
+{% extends "base.html" %}
 
-{% block title %}{{ role|title }} Login{% endblock %}
+{% block title %}Login{% endblock %}
+
+{% block headerh1 %}{{ role|title }} Login{% endblock %}
+
+{% block nav %}{% endblock %}
 
 {% block main %}
 <a href="{{ url_for('home') }}">Back to Home</a>
