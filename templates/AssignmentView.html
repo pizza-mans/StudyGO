@@ -13,12 +13,20 @@
 
 <h5>Assignment Materials</h5>
 {% for file in assignmentFiles %}
-	<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
 {% else %}
-	<p>No materials have been uploaded.</p>
+<p>No materials have been uploaded.</p>
 {% endfor %}
 
+{% if submissions %}
+	{% for submission in submissions %}
+		{% if submission.grade is none%}
 <a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a>
+		{% endif %}
+	{% endfor %}
+{% else %}
+<a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a>
+{% endif %}
 
 	{% if submissions %}
 <h5>Submission History</h5>
@@ -30,4 +38,3 @@
 	{% endfor %}
 	{% endif %}
 {% endblock %}
-
