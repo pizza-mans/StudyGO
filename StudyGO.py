@@ -1,5 +1,6 @@
-from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 from flask import Flask, render_template, url_for, request, abort, redirect, flash, send_file
+from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
+from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 from SGO_queries import *
 from SGO_forms import *
 import os
@@ -8,26 +9,22 @@ from datetime import datetime
 from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash
 from sqlalchemy import select, func
-from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
 from functools import wraps
+from backend_helpers import *
+from auth_helpers import *
 
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'ITSASECRETKEY'
 app.config['UPLOAD_FOLDER'] = os.path.join(app.instance_path, 'StudyGO_files')
 app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024  # 25 MB (request limit)
-ALLOWED_EXTENSIONS = {'pdf', 'ppt', 'pptx', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'csv'}
-MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
-LESSON_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'lesson_files')
 os.makedirs(LESSON_FOLDER, exist_ok=True)
 
-ASSIGNMENT_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'assignment_files')
 os.makedirs(ASSIGNMENT_FOLDER, exist_ok=True)
 
-SUBMISSION_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'submission_files')
 os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 
 login_manager = LoginManager()
@@ -55,183 +52,6 @@ def home():
         return render_template('Login.html')
 
 ## ------------------------- Authentication --------------------- ##
-
-# user wrapper class
-class StudyGOUser(UserMixin):
-    def __init__(self, role, userID, username, firstName, lastName):
-        self.role = role
-        self.userID = int(userID)
-        self.username = username
-        self.firstName = firstName
-        self.lastName = lastName
-
-    def get_id(self):
-        return f"{self.role}:{self.userID}"
-
-# role_required decorator for auth
-def role_required(required_role):
-    def decorator(view_function):
-        @wraps(view_function)
-        @login_required
-        def wrapped(*args, **kwargs):
-            if current_user.role != required_role:
-                abort(403)
-            return view_function(*args, **kwargs)
-        return wrapped
-    return decorator
-
-
-
-
-
-
-
-
-
-# teacher/section access check
-def teacherIsAssignedSection(teacherID, sectionID):
-    with SessionSGO() as session:
-        result = session.scalar(select(SectionTeacher.sectionID).where(SectionTeacher.teacherID == teacherID, SectionTeacher.sectionID == sectionID))
-
-    return result is not None
-
-
-# student/section access check
-def studentIsEnrolledInSection(studentID, sectionID):
-    with SessionSGO() as session:
-        result = session.scalar(select(Enrollment.sectionID).where(Enrollment.studentID == studentID, Enrollment.sectionID == sectionID))
-
-    return result is not None
-
-
-# lesson belongs to section check
-def lessonBelongsToSection(lessonID, sectionID):
-    lesson = getLessonByID(lessonID)
-    
-    if lesson is not None:
-        return lesson.sectionID == sectionID
-    else:
-        return False
-
-
-# assignment belongs to section check
-def assignmentBelongsToSection(assignmentID, sectionID):
-    assignment = getAssignmentByID(assignmentID)
-    
-    if assignment is not None:
-        return assignment.sectionID == sectionID
-    else:
-        return False
-
-
-# submission belongs to student check
-def submissionBelongsToStudent(submissionID, studentID):
-    submission = getSubmissionByID(submissionID)
-    
-    if submission is not None:
-        return submission.studentID == studentID
-    else:
-        return False
-
-
-# teacher has access to lesson check
-def teacherCanAccessLesson(teacherID, lessonID):
-    lesson = getLessonByID(lessonID)
-    
-    if lesson is not None:
-        return teacherIsAssignedSection(teacherID, lesson.sectionID)
-    else: 
-        return False
-
-
-# teacher has access to assignment check
-def teacherCanAccessAssignment(teacherID, assignmentID):
-    assignment = getAssignmentByID(assignmentID)
-    
-    if assignment is not None:
-        return teacherIsAssignedSection(teacherID, assignment.sectionID)
-    else:
-        return False
-
-
-# student has access to lesson file check
-def studentCanAccessLessonFile(studentID, lessonFileID):
-    lessonFile = getLessonFileByID(lessonFileID)
-    
-    if lessonFile is not None:
-        lesson = getLessonByID(lessonFile.lessonID)
-        
-        if lesson is not None:
-            return studentIsEnrolledInSection(studentID, lesson.sectionID)
-        else: 
-            return False
-    else:
-        return False
-
-
-# teacher has access to lesson file check
-def teacherCanAccessLessonFile(teacherID, lessonFileID):
-    lessonFile = getLessonFileByID(lessonFileID)
-    
-    if lessonFile is not None:
-        return teacherCanAccessLesson(teacherID, lessonFile.lessonID)
-    else:
-        return False
-
-
-# student has access to assignment file check
-def studentCanAccessAssignmentFile(studentID, assignmentFileID):
-    assignmentFile = getAssignmentFileByID(assignmentFileID)
-    
-    if assignmentFile is not None:
-        assignment = getAssignmentByID(assignmentFile.assignmentID)
-        
-        if assignment is not None:
-            return studentIsEnrolledInSection(studentID, assignment.sectionID)
-        else: 
-            return False
-    else:
-        return False
-
-
-# teacher has access to assignment file check
-def teacherCanAccessAssignmentFile(teacherID, assignmentFileID):
-    assignmentFile = getAssignmentFileByID(assignmentFileID)
-    
-    if assignmentFile is not None:
-        return teacherCanAccessAssignment(teacherID, assignmentFile.assignmentID)
-    else:
-        return False
-
-
-# student has access to submission file check
-def studentCanAccessSubmissionFile(studentID, submissionFileID):
-    submissionFile = getSubmissionFileByID(submissionFileID)
-    
-    if submissionFile is not None:
-        return submissionBelongsToStudent(submissionFile.submissionID, studentID)
-    else:
-        return False
-
-
-# teacher has access to submission file check
-def teacherCanAccessSubmissionFile(teacherID, submissionFileID):
-    submissionFile = getSubmissionFileByID(submissionFileID)
-    
-    if submissionFile is not None:
-        submission = getSubmissionByID(submissionFile.submissionID)
-        
-        if submission is not None:
-            return teacherCanAccessAssignment(teacherID, submission.assignmentID)
-        else: 
-            return False
-    else:
-        return False
-
-
-
-
-
 
 
 @login_manager.user_loader
@@ -284,36 +104,6 @@ def teacherLogin():
     else:
         return handleLogin("teacher")
 
-
-
-def handleLogin(role):
-    form = LoginForm()
-
-    if form.validate_on_submit():
-
-        model = Student if role == "student" else Teacher
-
-        with SessionSGO() as session:
-            account = session.scalar(select(model).where(model.username == form.username.data.strip()))
-
-            if (account is not None and account.passwordHash and check_password_hash(account.passwordHash, form.password.data)):
-                userID = (account.studentID if role == "student" else account.teacherID)
-
-                user = StudyGOUser(role, userID, account.username, account.firstName, account.lastName)
-            else:
-                user = None
-
-        if user is not None:
-            login_user(user)
-            
-            if role == "student":
-                return redirect(url_for('courseFeed', studentID=userID))
-            else:
-                return redirect(url_for('courseFeedT', teacherID=userID))
-        
-        flash("Invalid username or password.", "error")
-
-    return render_template("LoginForm.html", form=form, role=role)
 
 # make logout form available to all templates
 @app.context_processor
@@ -656,35 +446,7 @@ def gradebookFeedT(sectionID, teacherID, studentID):
     
     return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, gradebook=gradebook, now=datetime.now())
     
-def prepareGradebookList(studentID, sectionID):
-    assignments = getAssignmentsBySectionID(sectionID)
-    
-    # Get latest submission from each assignment
-    latestSubs = []
-    latestByAssignID = {}
-    
-    # gets all submissions of the student -- main reason for refactor
-    allSubs = getSortedSubmissionsByStudentID(studentID)
-    
-    # saves only the latest submissions to dictionary
-    for sub in allSubs:
-        if sub.assignmentID not in latestByAssignID:
-            latestByAssignID[sub.assignmentID] = sub
-    
-    # fill latestSubs to be parallel to assignments
-    for assignment in assignments:
-        latestSub = latestByAssignID.get(assignment.assignmentID)
-        
-        # if no submission found, create 'filler' instance
-        if latestSub is None:
-            latestSub = Submission(assignmentID=assignment.assignmentID, studentID=studentID, dateSubmitted=None, grade=None)
-        
-        latestSubs.append(latestSub)
-        latestSub = None # reset
-    
-    # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
-    gradebook = sorted(zip(assignments, latestSubs), key=lambda pair: pair[0].assignmentID)
-    return gradebook
+
 
 
 
@@ -1241,163 +1003,6 @@ def downloadSubmissionFile(submissionFileID):
         abort(404)
     
     return send_file(submissionFile.submissionFilePath, as_attachment=True, download_name=submissionFile.originalName)
-
-
-
-
-
-
-## ----- File System Functions -----------------------##
-
-# Save LessonFiles
-def saveLessonFiles(files, lessonID, sectionID, session):
-    savedPaths = []
-    
-    try:
-        for file in files:
-            if not file or not file.filename:
-                continue
-
-            originalName = secure_filename(file.filename)
-
-            if not originalName:
-                continue
-
-            storedName = f"{uuid.uuid4().hex}_{originalName}"
-
-            filePath = os.path.join(LESSON_FOLDER, str(sectionID), str(lessonID), storedName)
-            os.makedirs(os.path.join(LESSON_FOLDER, str(sectionID), str(lessonID)), exist_ok=True)
-
-            file.save(filePath)
-            savedPaths.append(filePath)
-
-            session.add(LessonFile(lessonID=lessonID, originalName=originalName, storedName=storedName, lessonFilePath=filePath))
-        
-        return savedPaths
-    
-    except Exception:
-        for filePath in savedPaths:
-            if os.path.exists(filePath):
-                os.remove(filePath)
-        
-        raise
-
-# Validate file extension
-def validateFilesAllowNone(files):
-    for file in files:
-        if not file or not file.filename:
-            continue
-
-        filename = secure_filename(file.filename)
-        if not filename or '.' not in filename:
-            return f"'{file.filename}' has an invalid filename."
-        
-        
-        file.seek(0, 2)
-        fileSize = file.tell()
-        file.seek(0)
-
-        if fileSize > MAX_FILE_SIZE:
-            return f"'{filename}' exceeds the 10 MB per-file limit."
-        
-        
-        extension = filename.rsplit('.', 1)[1].lower()
-        if extension not in ALLOWED_EXTENSIONS:
-            return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
-
-    return None
-
-
-
-# Validate submission file extension
-def validateSubmissionFiles(files):
-    for file in files:
-        if not file or not file.filename:
-            return "Please upload at least 1 supported file."
-
-        filename = secure_filename(file.filename)
-        if not filename or '.' not in filename:
-            return f"'{file.filename}' has an invalid filename."
-        
-        
-        file.seek(0, 2)
-        fileSize = file.tell()
-        file.seek(0)
-
-        if fileSize > MAX_FILE_SIZE:
-            return f"'{filename}' exceeds the 10 MB per-file limit."
-        
-        
-        extension = filename.rsplit('.', 1)[1].lower()
-        if extension not in ALLOWED_EXTENSIONS:
-            return (f"'{filename}' is not an allowed file type. Please upload a supported document.")
-
-    return None
-
-# Save AssignmentFiles
-def saveAssignmentFiles(files, assignmentID, sectionID, session):
-    savedPaths = []
-    
-    try:
-        for file in files:
-            if not file or not file.filename:
-                continue
-
-            originalName = secure_filename(file.filename)
-
-            if not originalName:
-                continue
-
-            storedName = f"{uuid.uuid4().hex}_{originalName}"
-
-            filePath = os.path.join(ASSIGNMENT_FOLDER, str(sectionID), str(assignmentID), storedName)
-            os.makedirs(os.path.join(ASSIGNMENT_FOLDER, str(sectionID), str(assignmentID)), exist_ok=True)
-
-            file.save(filePath)
-            savedPaths.append(filePath)
-
-            session.add(AssignmentFile(assignmentID=assignmentID, originalName=originalName, storedName=storedName, assignmentFilePath=filePath))
-        
-        return savedPaths
-    
-    except Exception:
-        for filePath in savedPaths:
-            if os.path.exists(filePath):
-                os.remove(filePath)
-        
-        raise
-
-# Save SubmissionFiles
-def saveSubmissionFiles(files, submissionID, assignmentID, session):
-    savedPaths = []
-    
-    try:
-        for file in files:
-            if not file or not file.filename:
-                continue
-
-            originalName = secure_filename(file.filename)
-
-            if not originalName:
-                continue
-
-            storedName = f"{uuid.uuid4().hex}_{originalName}"
-
-            filePath = os.path.join(SUBMISSION_FOLDER, str(assignmentID), str(submissionID), storedName)
-            os.makedirs(os.path.join(SUBMISSION_FOLDER, str(assignmentID), str(submissionID)), exist_ok=True)
-
-            file.save(filePath)
-            savedPaths.append(filePath)
-
-            session.add(SubmissionFile(submissionID=submissionID, originalName=originalName, storedName=storedName, submissionFilePath=filePath))
-        return savedPaths
-    
-    except Exception:
-        for filePath in savedPaths:
-            if os.path.exists(filePath):
-                os.remove(filePath)
-        
-        raise
 
 if __name__ == '__main__':
     app.run(debug=True)

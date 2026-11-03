@@ -1,0 +1,227 @@
+from flask import Flask, render_template, url_for, request, abort, redirect, flash, send_file
+from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
+from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
+from SGO_queries import *
+from SGO_forms import *
+import os
+import uuid
+from datetime import datetime
+from werkzeug.utils import secure_filename
+from werkzeug.security import check_password_hash
+from sqlalchemy import select, func
+from functools import wraps
+
+## ------------------------- Authentication --------------------- ##
+
+# user wrapper class
+class StudyGOUser(UserMixin):
+    def __init__(self, role, userID, username, firstName, lastName):
+        self.role = role
+        self.userID = int(userID)
+        self.username = username
+        self.firstName = firstName
+        self.lastName = lastName
+
+    def get_id(self):
+        return f"{self.role}:{self.userID}"
+
+# role_required decorator for auth
+def role_required(required_role):
+    def decorator(view_function):
+        @wraps(view_function)
+        @login_required
+        def wrapped(*args, **kwargs):
+            if current_user.role != required_role:
+                abort(403)
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
+
+def handleLogin(role):
+    form = LoginForm()
+
+    if form.validate_on_submit():
+
+        model = Student if role == "student" else Teacher
+
+        with SessionSGO() as session:
+            account = session.scalar(select(model).where(model.username == form.username.data.strip()))
+
+            if (account is not None and account.passwordHash and check_password_hash(account.passwordHash, form.password.data)):
+                userID = (account.studentID if role == "student" else account.teacherID)
+
+                user = StudyGOUser(role, userID, account.username, account.firstName, account.lastName)
+            else:
+                user = None
+
+        if user is not None:
+            login_user(user)
+            
+            if role == "student":
+                return redirect(url_for('courseFeed', studentID=userID))
+            else:
+                return redirect(url_for('courseFeedT', teacherID=userID))
+        
+        flash("Invalid username or password.", "error")
+
+    return render_template("LoginForm.html", form=form, role=role)
+
+
+
+
+
+
+# ----- Role/section Access Checks ------- ##
+# teacher/section access check
+def teacherIsAssignedSection(teacherID, sectionID):
+    with SessionSGO() as session:
+        result = session.scalar(select(SectionTeacher.sectionID).where(SectionTeacher.teacherID == teacherID, SectionTeacher.sectionID == sectionID))
+
+    return result is not None
+
+# student/section access check
+def studentIsEnrolledInSection(studentID, sectionID):
+    with SessionSGO() as session:
+        result = session.scalar(select(Enrollment.sectionID).where(Enrollment.studentID == studentID, Enrollment.sectionID == sectionID))
+
+    return result is not None
+
+
+
+# ----- Lesson/assignment/submission belonging to section check ------- ##
+
+# lesson belongs to section check
+def lessonBelongsToSection(lessonID, sectionID):
+    lesson = getLessonByID(lessonID)
+    
+    if lesson is not None:
+        return lesson.sectionID == sectionID
+    else:
+        return False
+
+# assignment belongs to section check
+def assignmentBelongsToSection(assignmentID, sectionID):
+    assignment = getAssignmentByID(assignmentID)
+    
+    if assignment is not None:
+        return assignment.sectionID == sectionID
+    else:
+        return False
+
+# submission belongs to student check
+def submissionBelongsToStudent(submissionID, studentID):
+    submission = getSubmissionByID(submissionID)
+    
+    if submission is not None:
+        return submission.studentID == studentID
+    else:
+        return False
+
+
+
+
+
+# ------ Teacher access to lesson/assignment check ---- ##
+
+# teacher has access to lesson check
+def teacherCanAccessLesson(teacherID, lessonID):
+    lesson = getLessonByID(lessonID)
+    
+    if lesson is not None:
+        return teacherIsAssignedSection(teacherID, lesson.sectionID)
+    else: 
+        return False
+
+# teacher has access to assignment check
+def teacherCanAccessAssignment(teacherID, assignmentID):
+    assignment = getAssignmentByID(assignmentID)
+    
+    if assignment is not None:
+        return teacherIsAssignedSection(teacherID, assignment.sectionID)
+    else:
+        return False
+
+
+
+
+
+# ------ Teacher/student access to file check -------- ##
+
+# TEACHER
+
+# teacher has access to lesson file check
+def teacherCanAccessLessonFile(teacherID, lessonFileID):
+    lessonFile = getLessonFileByID(lessonFileID)
+    
+    if lessonFile is not None:
+        return teacherCanAccessLesson(teacherID, lessonFile.lessonID)
+    else:
+        return False
+
+# teacher has access to assignment file check
+def teacherCanAccessAssignmentFile(teacherID, assignmentFileID):
+    assignmentFile = getAssignmentFileByID(assignmentFileID)
+    
+    if assignmentFile is not None:
+        return teacherCanAccessAssignment(teacherID, assignmentFile.assignmentID)
+    else:
+        return False
+
+# teacher has access to submission file check
+def teacherCanAccessSubmissionFile(teacherID, submissionFileID):
+    submissionFile = getSubmissionFileByID(submissionFileID)
+    
+    if submissionFile is not None:
+        submission = getSubmissionByID(submissionFile.submissionID)
+        
+        if submission is not None:
+            return teacherCanAccessAssignment(teacherID, submission.assignmentID)
+        else: 
+            return False
+    else:
+        return False
+
+
+
+
+# STUDENT
+
+# student has access to lesson file check
+def studentCanAccessLessonFile(studentID, lessonFileID):
+    lessonFile = getLessonFileByID(lessonFileID)
+    
+    if lessonFile is not None:
+        lesson = getLessonByID(lessonFile.lessonID)
+        
+        if lesson is not None:
+            return studentIsEnrolledInSection(studentID, lesson.sectionID)
+        else: 
+            return False
+    else:
+        return False
+
+# student has access to assignment file check
+def studentCanAccessAssignmentFile(studentID, assignmentFileID):
+    assignmentFile = getAssignmentFileByID(assignmentFileID)
+    
+    if assignmentFile is not None:
+        assignment = getAssignmentByID(assignmentFile.assignmentID)
+        
+        if assignment is not None:
+            return studentIsEnrolledInSection(studentID, assignment.sectionID)
+        else: 
+            return False
+    else:
+        return False
+
+# student has access to submission file check
+def studentCanAccessSubmissionFile(studentID, submissionFileID):
+    submissionFile = getSubmissionFileByID(submissionFileID)
+    
+    if submissionFile is not None:
+        return submissionBelongsToStudent(submissionFile.submissionID, studentID)
+    else:
+        return False
+
