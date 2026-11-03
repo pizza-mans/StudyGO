@@ -4,7 +4,7 @@ from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enr
 # get X by sectionID
 def getLessonsBySectionID(sectionID):
     with SessionSGO() as session:
-        lessons = session.scalars(select(Lesson).where(Lesson.sectionID == sectionID)).all()
+        lessons = session.scalars(select(Lesson).where(Lesson.sectionID == sectionID).order_by(Lesson.lessonID)).all()
     
     return lessons
 
@@ -23,7 +23,7 @@ def getStudentsBySectionID(sectionID):
 
 def getAssignmentsBySectionID(sectionID):
     with SessionSGO() as session:
-        assignments = session.scalars(select(Assignment).where(Assignment.sectionID == sectionID)).all()
+        assignments = session.scalars(select(Assignment).where(Assignment.sectionID == sectionID).order_by(Assignment.dueDate)).all()
 
     return assignments
 

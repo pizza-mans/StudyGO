@@ -339,7 +339,7 @@ def assignmentView(sectionID, studentID, assignmentID):
     course = getCourseBySectionID(sectionID)
     
     with SessionSGO() as session:
-        submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID)).all()
+        submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID).order_by(Submission.dateSubmitted.desc())).all()
         return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissions=submissions)   
 
 # Assignment View Teacher View
