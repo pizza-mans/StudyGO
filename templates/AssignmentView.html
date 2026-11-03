@@ -28,6 +28,16 @@
 <a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a>
 {% endif %}
 
+{% if submissions %}
+	{% for submission in submissions %}
+		{% if submission.grade is not none %}
+			<h2>Score: </h2>{{ submission.grade }}/{{ assignment.pointValue }}
+			<h2>Feedback: </h2>{{ submission.feedback }}
+		{% endif %}
+	{% endfor %}
+{% endif %}
+
+
 	{% if submissions %}
 <h5>Submission History</h5>
 	{% for submission in submissions %}
