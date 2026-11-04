@@ -363,8 +363,13 @@ def assignmentView(sectionID, studentID, assignmentID):
     course = getCourseBySectionID(sectionID)
     
     with SessionSGO() as session:
-        submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID).order_by(Submission.dateSubmitted.desc())).all()
-        return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, submissions=submissions)   
+        # get gradedSubmission if it exists
+        gradedSubmission = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID, 
+                                                                    Submission.grade != None)).one_or_none()
+        # get submissions except for gradedSubmission
+        submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID, 
+                                                                Submission.submissionID != gradedSubmission.submissionID).order_by(Submission.dateSubmitted.desc())).all()
+        return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, gradedSubmission=gradedSubmission, submissions=submissions)   
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
