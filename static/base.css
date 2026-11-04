@@ -32,6 +32,35 @@ main {
 	margin-left: 170px;
 }
 
+main a {
+	text-decoration: none;
+	
+}
+
+main a:visited, main a:link {
+	color: #3333CC;
+}
+
+main a:hover, main a:focus, main a:active {
+	color: #3399FF;
+}
+
+
+/* ---------    HEADER/FOOTER   ------------*/
+
+
+header a, footer a {
+	text-decoration: none;
+}
+
+header a:visited, header a:link, footer a:visited, footer a:link {
+	color: #3333CC;
+}
+
+header a:hover, header a:focus, header a:active, footer a:hover, footer a:focus, footer a:active {
+	color: #3399FF;
+}
+
 
 /* --------- NAVIGATION ---------- */
 

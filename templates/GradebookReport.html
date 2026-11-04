@@ -61,7 +61,15 @@
 				{% if submission.feedback is none %}
 				--
 				{% else %}
-				{{ submission.feedback[:17] }}{% if submission.feedback | length > 17 %}...{% endif %}
+					{{ submission.feedback[:17] }}
+					{% if submission.feedback | length > 17 %}
+						{% if teacher is not defined %}
+							<a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">...</a>
+						{% else %}
+							<a href="{{ url_for('setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=submission.submissionID) }}">
+							...</a>
+						{% endif %}
+					{% endif %}
 				{% endif %}
 			</td>
 		</tr>

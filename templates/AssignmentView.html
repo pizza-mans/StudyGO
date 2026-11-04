@@ -20,9 +20,7 @@
 	{% endfor %}
 </div>
 <div>
-	{% if not gradedSubmission %}
-		<h3><a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a></h3>
-	{% else %}
+	{% if gradedSubmission %}
 		<h3>ID#{{ gradedSubmission.submissionID }} -- {{ gradedSubmission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</h3>
 		<p>Score: {{ gradedSubmission.grade }}/{{ assignment.pointValue }}</p>
 		<p class="keepTextFormat">Feedback: <br>{{ gradedSubmission.feedback }}</p>
@@ -31,6 +29,8 @@
 			<li><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
 		{% endfor %}
 		</ul>
+	{% else %}
+		<h3><a href="{{ url_for('createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a></h3>
 	{% endif %}
 
 	{% if submissions %}
