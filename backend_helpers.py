@@ -1,23 +1,10 @@
-from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
-from flask import Flask, render_template, url_for, request, abort, redirect, flash, send_file
-from SGO_queries import *
-from SGO_forms import *
+from SGO_db_INIT import LessonFile, AssignmentFile, Submission, SubmissionFile
+from SGO_queries import getAssignmentsBySectionID, getSortedSubmissionsByStudentID
+from flask import current_app
 import os
 import uuid
-from datetime import datetime
 from werkzeug.utils import secure_filename
-from werkzeug.security import check_password_hash
-from sqlalchemy import select, func
-from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
-from functools import wraps
 
-app = Flask(__name__)
-
-app.config['SECRET_KEY'] = 'ITSASECRETKEY'
-app.config['UPLOAD_FOLDER'] = os.path.join(app.instance_path, 'StudyGO_files')
-app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024  # 25 MB (request limit)
-
-os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
 
 # Allowed extensions for files
 ALLOWED_EXTENSIONS = {'pdf', 'ppt', 'pptx', 'doc', 'docx', 'txt', 'xls', 'xlsx', 'csv'}
@@ -25,15 +12,6 @@ ALLOWED_EXTENSIONS = {'pdf', 'ppt', 'pptx', 'doc', 'docx', 'txt', 'xls', 'xlsx',
 # Max size of the file
 MAX_FILE_SIZE = 10 * 1024 * 1024  # 10 MB
 
-# Folders
-LESSON_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'lesson_files')
-os.makedirs(LESSON_FOLDER, exist_ok=True)
-
-ASSIGNMENT_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'assignment_files')
-os.makedirs(ASSIGNMENT_FOLDER, exist_ok=True)
-
-SUBMISSION_FOLDER = os.path.join(app.config['UPLOAD_FOLDER'], 'submission_files')
-os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
 
 # Prepare Gradebook List function
 def prepareGradebookList(studentID, sectionID):
@@ -126,6 +104,7 @@ def validateSubmissionFiles(files):
 # -- Saving files -- #
 # Save LessonFiles
 def saveLessonFiles(files, lessonID, sectionID, session):
+    LESSON_FOLDER = current_app.config['LESSON_FOLDER']
     savedPaths = []
     
     try:
@@ -159,6 +138,7 @@ def saveLessonFiles(files, lessonID, sectionID, session):
 
 # Save AssignmentFiles
 def saveAssignmentFiles(files, assignmentID, sectionID, session):
+    ASSIGNMENT_FOLDER = current_app.config['ASSIGNMENT_FOLDER']
     savedPaths = []
     
     try:
@@ -192,6 +172,7 @@ def saveAssignmentFiles(files, assignmentID, sectionID, session):
 
 # Save SubmissionFiles
 def saveSubmissionFiles(files, submissionID, assignmentID, session):
+    SUBMISSION_FOLDER = current_app.config['SUBMISSION_FOLDER']
     savedPaths = []
     
     try:

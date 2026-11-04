@@ -10,22 +10,46 @@ from werkzeug.utils import secure_filename
 from werkzeug.security import check_password_hash
 from sqlalchemy import select, func
 from functools import wraps
-from backend_helpers import *
-from auth_helpers import *
+from backend_helpers import (
+    prepareGradebookList, 
+    validateFilesAllowNone, 
+    validateSubmissionFiles, 
+    saveLessonFiles, 
+    saveAssignmentFiles, 
+    saveSubmissionFiles)
+from auth_helpers import (
+    StudyGOUser,
+    role_required,
+    handleLogin,
+    teacherIsAssignedSection,
+    studentIsEnrolledInSection,
+    lessonBelongsToSection,
+    assignmentBelongsToSection,
+    submissionBelongsToStudent,
+    teacherCanAccessLesson,
+    teacherCanAccessAssignment,
+    teacherCanAccessLessonFile,
+    teacherCanAccessAssignmentFile,
+    teacherCanAccessSubmissionFile,
+    studentCanAccessLessonFile,
+    studentCanAccessAssignmentFile,
+    studentCanAccessSubmissionFile)
 
 app = Flask(__name__)
 
 app.config['SECRET_KEY'] = 'ITSASECRETKEY'
+
 app.config['UPLOAD_FOLDER'] = os.path.join(app.instance_path, 'StudyGO_files')
+app.config['LESSON_FOLDER'] = os.path.join(app.config['UPLOAD_FOLDER'], 'lesson_files')
+app.config['ASSIGNMENT_FOLDER'] = os.path.join(app.config['UPLOAD_FOLDER'], 'assignment_files')
+app.config['SUBMISSION_FOLDER'] = os.path.join(app.config['UPLOAD_FOLDER'], 'submission_files')
+
 app.config['MAX_CONTENT_LENGTH'] = 25 * 1024 * 1024  # 25 MB (request limit)
 
 os.makedirs(app.config['UPLOAD_FOLDER'], exist_ok=True)
-
-os.makedirs(LESSON_FOLDER, exist_ok=True)
-
-os.makedirs(ASSIGNMENT_FOLDER, exist_ok=True)
-
-os.makedirs(SUBMISSION_FOLDER, exist_ok=True)
+os.makedirs(app.config['LESSON_FOLDER'], exist_ok=True)
+os.makedirs(app.config['ASSIGNMENT_FOLDER'], exist_ok=True)
+os.makedirs(app.config['SUBMISSION_FOLDER'], exist_ok=True)
 
 login_manager = LoginManager()
 login_manager.init_app(app)
