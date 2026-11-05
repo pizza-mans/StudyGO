@@ -1,6 +1,6 @@
 from flask import render_template, url_for, abort, redirect, flash
 from flask_login import UserMixin, current_user, login_user, login_required
-from SGO_db_INIT import SessionSGO, Student, Teacher, Enrollment, SectionTeacher
+from SGO_db_INIT import SessionSGO, Student, Teacher, Enrollment, SectionTeacher, Submission
 from SGO_queries import getLessonByID, getAssignmentByID, getSubmissionByID, getLessonFileByID, getAssignmentFileByID, getSubmissionFileByID
 from SGO_forms import LoginForm
 from werkzeug.security import check_password_hash
@@ -95,7 +95,7 @@ def lessonBelongsToSection(lessonID, sectionID):
     if lesson is not None:
         return lesson.sectionID == sectionID
     else:
-        return False
+        return abort(404)
 
 # assignment belongs to section check
 def assignmentBelongsToSection(assignmentID, sectionID):
@@ -104,7 +104,7 @@ def assignmentBelongsToSection(assignmentID, sectionID):
     if assignment is not None:
         return assignment.sectionID == sectionID
     else:
-        return False
+        return abort(404)
 
 # submission belongs to student check
 def submissionBelongsToStudent(submissionID, studentID):
@@ -113,7 +113,7 @@ def submissionBelongsToStudent(submissionID, studentID):
     if submission is not None:
         return submission.studentID == studentID
     else:
-        return False
+        return abort(404)
 
 
 
@@ -128,7 +128,7 @@ def teacherCanAccessLesson(teacherID, lessonID):
     if lesson is not None:
         return teacherIsAssignedSection(teacherID, lesson.sectionID)
     else: 
-        return False
+        return abort(404)
 
 # teacher has access to assignment check
 def teacherCanAccessAssignment(teacherID, assignmentID):
@@ -137,7 +137,7 @@ def teacherCanAccessAssignment(teacherID, assignmentID):
     if assignment is not None:
         return teacherIsAssignedSection(teacherID, assignment.sectionID)
     else:
-        return False
+        return abort(404)
 
 
 
@@ -154,7 +154,7 @@ def teacherCanAccessLessonFile(teacherID, lessonFileID):
     if lessonFile is not None:
         return teacherCanAccessLesson(teacherID, lessonFile.lessonID)
     else:
-        return False
+        abort(404)
 
 # teacher has access to assignment file check
 def teacherCanAccessAssignmentFile(teacherID, assignmentFileID):
@@ -163,7 +163,7 @@ def teacherCanAccessAssignmentFile(teacherID, assignmentFileID):
     if assignmentFile is not None:
         return teacherCanAccessAssignment(teacherID, assignmentFile.assignmentID)
     else:
-        return False
+        abort(404)
 
 # teacher has access to submission file check
 def teacherCanAccessSubmissionFile(teacherID, submissionFileID):
@@ -177,7 +177,7 @@ def teacherCanAccessSubmissionFile(teacherID, submissionFileID):
         else: 
             return False
     else:
-        return False
+        abort(404)
 
 
 
@@ -196,7 +196,7 @@ def studentCanAccessLessonFile(studentID, lessonFileID):
         else: 
             return False
     else:
-        return False
+        abort(404)
 
 # student has access to assignment file check
 def studentCanAccessAssignmentFile(studentID, assignmentFileID):
@@ -210,7 +210,7 @@ def studentCanAccessAssignmentFile(studentID, assignmentFileID):
         else: 
             return False
     else:
-        return False
+        abort(404)
 
 # student has access to submission file check
 def studentCanAccessSubmissionFile(studentID, submissionFileID):
@@ -219,5 +219,14 @@ def studentCanAccessSubmissionFile(studentID, submissionFileID):
     if submissionFile is not None:
         return submissionBelongsToStudent(submissionFile.submissionID, studentID)
     else:
-        return False
+        abort(404)
 
+
+
+# student has a graded submission for assignment check
+def studentHasGradeForAssignment(studentID, assignmentID):
+    with SessionSGO() as session:
+        gradedSubmission = session.scalar(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID, 
+                                                                    Submission.grade.is_not(None)))
+    
+    return gradedSubmission is not None

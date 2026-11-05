@@ -33,7 +33,8 @@ from auth_helpers import (
     teacherCanAccessSubmissionFile,
     studentCanAccessLessonFile,
     studentCanAccessAssignmentFile,
-    studentCanAccessSubmissionFile)
+    studentCanAccessSubmissionFile,
+    studentHasGradeForAssignment)
 
 app = Flask(__name__)
 
@@ -921,6 +922,9 @@ def createSubmission(sectionID, assignmentID, studentID):
     if not assignmentBelongsToSection(assignmentID, sectionID):
         abort(403)
     
+    # AUTH: confirm logged in studentID doesn't already have graded submission for assignment, abort with conflict if so
+    if studentHasGradeForAssignment(studentID, assignmentID):
+        abort(409)
     
     form = SubmissionForm()
     section = getSectionByID(sectionID)
@@ -973,6 +977,12 @@ def pageNotFound(error):
 def accessForbidden(error):
     flash("You are not authorized to access the requested page or attachment.", "error")
     return redirect(url_for('home'))
+    
+# conflict redirect to referrer or home
+@app.errorhandler(409)
+def conflictDetected(error):
+    flash("The requested action could not be completed.", "error")
+    return redirect(request.referrer or url_for('home'))
 
 
 
