@@ -62,7 +62,7 @@ def handleLogin(role):
         
         flash("Invalid username or password.", "error")
 
-    return render_template("LoginForm.html", form=form, role=role)
+    return render_template("forms/LoginForm.html", form=form, role=role)
 
 
 

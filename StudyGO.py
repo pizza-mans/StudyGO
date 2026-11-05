@@ -79,7 +79,7 @@ login_manager.login_message = "Please log in to access this page."
 
 ## Page Routes ##
 
-# Current Home Page: Login
+# Current Home Page: index.html
 @app.route('/')
 def home():
     if current_user.is_authenticated:
@@ -91,7 +91,7 @@ def home():
         else:
             return redirect(url_for('courseFeedT', teacherID=userID))
     else:
-        return render_template('Login.html')
+        return render_template('index.html')
 
 ## ------------------------- Authentication --------------------- ##
 
@@ -193,7 +193,7 @@ def courseFeed(studentID):
         sections = session.scalars(select(CourseSection).join(Enrollment).where(Enrollment.studentID == studentID)
                                     .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
 
-        return render_template('CourseFeed.html', student=student, sections=sections)
+        return render_template('student/CourseFeed.html', student=student, sections=sections)
 
 @app.route('/CourseFeedT/<int:teacherID>')
 @role_required("teacher")
@@ -210,7 +210,7 @@ def courseFeedT(teacherID):
         sections = session.scalars(select(CourseSection).join(SectionTeacher).where(SectionTeacher.teacherID == teacherID)
                                     .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
         
-        return render_template('CourseFeedT.html', teacher=teacher, sections=sections)
+        return render_template('teacher/CourseFeedT.html', teacher=teacher, sections=sections)
 
 
 
@@ -238,7 +238,7 @@ def lessonFeed(sectionID, studentID):
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
+    return render_template('student/LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
 
 # Lesson Feed Teacher View
 @app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
@@ -259,7 +259,7 @@ def lessonFeedT(sectionID, teacherID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonFeedT.html', course=course, section=section, teacher=teacher, lessons=lessons)
+    return render_template('teacher/LessonFeedT.html', course=course, section=section, teacher=teacher, lessons=lessons)
 
 # Lesson View Student View
 @app.route('/LessonView/<int:sectionID>/<int:studentID>/<int:lessonID>')
@@ -284,7 +284,7 @@ def lessonView(sectionID, studentID, lessonID):
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonView.html', course=course, section=section, student=student, lesson=lesson, lessonFiles=lessonFiles)
+    return render_template('student/LessonView.html', course=course, section=section, student=student, lesson=lesson, lessonFiles=lessonFiles)
 
 # Lesson View Teacher View
 @app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
@@ -309,7 +309,7 @@ def lessonViewT(sectionID, teacherID, lessonID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson, lessonFiles=lessonFiles)
+    return render_template('teacher/LessonViewT.html', course=course, section=section, teacher=teacher, lesson=lesson, lessonFiles=lessonFiles)
 
 
 
@@ -334,7 +334,7 @@ def assignmentFeed(sectionID, studentID):
     section = getSectionByID(sectionID)
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
-    return render_template('AssignmentFeed.html', course=course, section=section, student=student, assignments=assignments)
+    return render_template('student/AssignmentFeed.html', course=course, section=section, student=student, assignments=assignments)
 
 # Assignment Feed Teacher View
 @app.route('/AssignmentFeedT/<int:sectionID>/<int:teacherID>')
@@ -355,7 +355,7 @@ def assignmentFeedT(sectionID, teacherID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('AssignmentFeedT.html', course=course, section=section, teacher=teacher, assignments=assignments)
+    return render_template('teacher/AssignmentFeedT.html', course=course, section=section, teacher=teacher, assignments=assignments)
 
 # Assignment View Student View
 @app.route('/AssignmentView/<int:sectionID>/<int:studentID>/<int:assignmentID>')
@@ -392,7 +392,7 @@ def assignmentView(sectionID, studentID, assignmentID):
         else:
             submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID,).order_by(Submission.dateSubmitted.desc())).all()
             
-        return render_template('AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, gradedSubmission=gradedSubmission, submissions=submissions)   
+        return render_template('student/AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, gradedSubmission=gradedSubmission, submissions=submissions)   
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
@@ -417,7 +417,7 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
     
-    return render_template('AssignmentViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
+    return render_template('teacher/AssignmentViewT.html', course=course, section=section, teacher=teacher, assignment=assignment, assignmentFiles=assignmentFiles)
 
 
 
@@ -444,7 +444,7 @@ def gradebookFeed(sectionID, studentID):
     # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
     gradebook = prepareGradebookList(studentID, sectionID)
     
-    return render_template('GradebookFeed.html', course=course, section=section, student=student, gradebook=gradebook, now=datetime.now())
+    return render_template('student/GradebookFeed.html', course=course, section=section, student=student, gradebook=gradebook, now=datetime.now())
 
 # Gradebook List Teacher View
 @app.route('/GradebookList/<int:sectionID>/<int:teacherID>')
@@ -468,7 +468,7 @@ def gradebookListT(sectionID, teacherID):
     # sort alphabetically by last name
     students.sort(key=lambda student: student.lastName.lower())
     
-    return render_template('GradebookList.html', course=course, section=section, teacher=teacher, students=students)
+    return render_template('teacher/GradebookList.html', course=course, section=section, teacher=teacher, students=students)
 
 # Gradebook Feed Teacher View
 @app.route('/GradebookFeedT/<int:sectionID>/<int:teacherID>/<int:studentID>')
@@ -496,7 +496,7 @@ def gradebookFeedT(sectionID, teacherID, studentID):
     # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
     gradebook = prepareGradebookList(studentID, sectionID)
     
-    return render_template('GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, gradebook=gradebook, now=datetime.now())
+    return render_template('teacher/GradebookFeedT.html', course=course, section=section, teacher=teacher, student=student, gradebook=gradebook, now=datetime.now())
     
 
 
@@ -524,7 +524,7 @@ def submissionFeedT1(sectionID, teacherID):
     course = getCourseBySectionID(sectionID)
     
 
-    return render_template('SubmissionFeedT1.html', course=course, section=section, teacher=teacher, assignments=assignments)
+    return render_template('teacher/SubmissionFeedT1.html', course=course, section=section, teacher=teacher, assignments=assignments)
 
 # Submission Feed Teacher part 2
 @app.route('/SubmissionFeedT2/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
@@ -564,7 +564,7 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     # Get all students in section, that have submissions
     students = [getStudentByID(targetID) for targetID in studentIDs]
 
-    return render_template('SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignment=assignment, submissions=submissions)
+    return render_template('teacher/SubmissionFeedT2.html', course=course, section=section, teacher=teacher, students=students, assignment=assignment, submissions=submissions)
 
 
 # Set Grade Page for Teacher
@@ -611,7 +611,7 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
             submission.grade = form.grade.data
             submission.feedback = form.feedback.data
         else:
-            return render_template('SetGradeT.html', form=form, submission=submission, assignment = assignment, course=course, section=section, teacher=teacher, submissionFiles=submissionFiles)
+            return render_template('forms/SetGradeT.html', form=form, submission=submission, assignment = assignment, course=course, section=section, teacher=teacher, submissionFiles=submissionFiles)
 
     return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 
@@ -646,7 +646,7 @@ def createLesson(sectionID, teacherID):
         if fileError:
             form.lessonFiles.errors.append(fileError)
 
-            return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', course=course, section=section, teacher=teacher)
+            return render_template('forms/LessonForm.html', form=form, pageTitle='Create Lesson', course=course, section=section, teacher=teacher)
         
         with SessionSGO.begin() as session:
             newLesson = Lesson(sectionID=sectionID, title=form.title.data, textContent=form.textContent.data)
@@ -658,7 +658,7 @@ def createLesson(sectionID, teacherID):
 
         return redirect(url_for('lessonFeedT', sectionID=sectionID, teacherID=teacherID))
 
-    return render_template('LessonForm.html', form=form, pageTitle='Create Lesson', course=course, section=section, teacher=teacher)
+    return render_template('forms/LessonForm.html', form=form, pageTitle='Create Lesson', course=course, section=section, teacher=teacher)
 
 # Edit lesson
 @app.route('/Lesson/Edit/<int:lessonID>/<int:teacherID>', methods=['GET', 'POST'])
@@ -699,7 +699,7 @@ def editLesson(lessonID, teacherID):
             if fileError:
                 form.lessonFiles.errors.append(fileError)
 
-                return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
+                return render_template('forms/LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
             
             lesson.title = form.title.data
             lesson.textContent = form.textContent.data
@@ -718,7 +718,7 @@ def editLesson(lessonID, teacherID):
             
             saveLessonFiles(newFiles, lesson.lessonID, section.sectionID, session)
         else:
-            return render_template('LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
+            return render_template('forms/LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
         
     for path in filesToDelete:
         if path and os.path.isfile(path):
@@ -792,7 +792,7 @@ def createAssignment(sectionID, teacherID):
         if fileError:
             form.assignmentFiles.errors.append(fileError)
 
-            return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', course=course, section=section, teacher=teacher)
+            return render_template('forms/AssignmentForm.html', form=form, pageTitle='Create Assignment', course=course, section=section, teacher=teacher)
         
         with SessionSGO.begin() as session:
             newAssignment = Assignment(sectionID=sectionID, title=form.title.data, textContent=form.textContent.data, pointValue=form.pointValue.data, dueDate=form.dueDate.data)
@@ -804,7 +804,7 @@ def createAssignment(sectionID, teacherID):
 
         return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
 
-    return render_template('AssignmentForm.html', form=form, pageTitle='Create Assignment', course=course, section=section, teacher=teacher)
+    return render_template('forms/AssignmentForm.html', form=form, pageTitle='Create Assignment', course=course, section=section, teacher=teacher)
 
 # Edit assignment
 @app.route('/Assignment/Edit/<int:assignmentID>/<int:teacherID>', methods=['GET', 'POST'])
@@ -847,7 +847,7 @@ def editAssignment(assignmentID, teacherID):
             if fileError:
                 form.assignmentFiles.errors.append(fileError)
 
-                return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
+                return render_template('forms/AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
             
             assignment.title = form.title.data
             assignment.textContent = form.textContent.data
@@ -868,7 +868,7 @@ def editAssignment(assignmentID, teacherID):
             
             saveAssignmentFiles(newFiles, assignment.assignmentID, section.sectionID, session)
         else:
-            return render_template('AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
+            return render_template('forms/AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
         
     for path in filesToDelete:
         if path and os.path.isfile(path):
@@ -955,7 +955,7 @@ def createSubmission(sectionID, assignmentID, studentID):
         if fileError:
             form.submissionFiles.errors.append(fileError)
 
-            return render_template('SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
+            return render_template('forms/SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
         
         with SessionSGO.begin() as session:
             newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.now()) # grade can be null/unassigned initially
@@ -967,7 +967,7 @@ def createSubmission(sectionID, assignmentID, studentID):
 
         return redirect(url_for('assignmentFeed', sectionID=sectionID, studentID=studentID))
 
-    return render_template('SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
+    return render_template('forms/SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
 
 
 
