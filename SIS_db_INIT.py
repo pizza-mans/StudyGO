@@ -1,6 +1,6 @@
 # imports
-from datetime import datetime
-from sqlalchemy import create_engine, String, ForeignKey, Text, DateTime
+
+from sqlalchemy import create_engine, String, ForeignKey
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship
 
 # connect to db

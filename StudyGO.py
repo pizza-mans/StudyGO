@@ -1,15 +1,32 @@
 from flask import Flask, render_template, url_for, request, abort, redirect, flash, send_file
-from flask_login import LoginManager, UserMixin, current_user, login_user, login_required, logout_user
+from flask_login import LoginManager, current_user, login_required, logout_user
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
-from SGO_queries import *
-from SGO_forms import *
+from SGO_queries import (
+    getStudentByID,
+    getTeacherByID,
+    getLessonsBySectionID,
+    getSectionByID,
+    getCourseBySectionID,
+    getLessonFilesByLessonID,
+    getAssignmentsBySectionID,
+    getAssignmentByID,
+    getAssignmentFilesByAssignmentID,
+    getStudentsBySectionID,
+    getSectionByLessonID,
+    getSectionByAssignmentID,
+    getSubmissionFilesBySubmissionID,
+    getLessonFileByID,
+    getAssignmentFileByID,
+    getSubmissionFileByID)
+from SGO_forms import (
+    LogoutForm,
+    LessonForm,
+    AssignmentForm,
+    SubmissionForm,
+    SetGradeForm)
 import os
-import uuid
 from datetime import datetime
-from werkzeug.utils import secure_filename
-from werkzeug.security import check_password_hash
 from sqlalchemy import select, func
-from functools import wraps
 from backend_helpers import (
     prepareGradebookList, 
     validateFilesAllowNone, 

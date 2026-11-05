@@ -376,8 +376,8 @@ if __name__ == '__main__':
                 assignment.sectionID = section.sectionID
                 assignment.title = data["title"]
                 assignment.textContent = data["textContent"]
-                pointValue=data["pointValue"]
-                dueDate=data["dueDate"]
+                assignment.pointValue=data["pointValue"]
+                assignment.dueDate=data["dueDate"]
 
         # Add or update some assignments (Math course)
         mathAssignments = [{"assignmentID": 2, "title": "Solve equation", "textContent": "Solve the following equation: 2x=4", "pointValue": 10, "dueDate": datetime(2026, 10, 1, 23, 59)}]
@@ -392,8 +392,8 @@ if __name__ == '__main__':
                 assignment.sectionID = section2.sectionID
                 assignment.title = data["title"]
                 assignment.textContent = data["textContent"]
-                pointValue=data["pointValue"]
-                dueDate=data["dueDate"]
+                assignment.pointValue=data["pointValue"]
+                assignment.dueDate=data["dueDate"]
         
         # Add Bob's enrollment to test section if it isn't there already
         enrollment = session.scalars(select(Enrollment).where(Enrollment.studentID == student.studentID, Enrollment.sectionID == section.sectionID)).first()
