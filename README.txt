@@ -11,9 +11,9 @@ Python packages (pip install):
 
 Setup:
 	1. download or clone the repo to a folder of your choice
-	2. run SGO_db_INIT.py in main directory
+	2. run SGO_db_INIT.py in chosen directory
 		a. a console window should pop up then close
-		b. SGO.db should now exist in main directory
+		b. SGO.db should now exist in chosen directory
 
 Running:
 	1. install Python packages above 
