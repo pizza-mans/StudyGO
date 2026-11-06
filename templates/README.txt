@@ -1,23 +1,50 @@
 
-**********************************************
-JINJA TEMPLATE/HTML DOCUMENT CONVENTIONS/NOTES
-**********************************************
+===================================================================================================
+================= JINJA TEMPLATE/HTML/CSS DOCUMENT CONVENTIONS/NOTES ==============================
+===================================================================================================
 
-All pages are expected to (so far) inherit from one 'base' page, base.html. 
-	Teacher view pages inherit from student view pages, and strictly provide CRUD privileges
-	This base.html page also uses one 'base' css file, base.css.
-		The <head> tag of base.html contains a jinja block (called 'head') where additional style sheets can be linked to specific pages as needed.
-		All css files are stored in the 'static' folder, and should be referenced in <link> tags using the 'url_for()' function and jinja syntax. 
-			For example, href="{{ url_for('static', filename='base.css') }}
 
-All jinja blocks are named for the tags surrounding them. 
-For example, a block named 'title' exists within a <title> tag, 'head' within a <head> tag in base.html.
-	For more clearer indication of their location within the HTML, the last tag 'away from' one of the following 'page-unique' tags...
-	<title>, <head>, <header>, <nav>, <main>, and <footer> 
-	...is included in the block name, along with said 'page-unique' tag.
-	For example, 'headerh1' is directly within the h1 tag in the header section, 
-	and 'navli1', 'navli2', and 'navli3' are all directly within 3 different <li> tags in the nav section in base.html.
+
+********************** TEMPLATE INHERITANCE ***************
+
+All pages (directly or indirectly) inherit from base.html.
+	1. All teacher pages inherit from baseTeacher.html.
 	
-If a block has a 'single-tag' name, it is either a direct replacement of OR an addendum to existing content within the tag, check the parent template to see.
-If a block has a 'multi-tag' name, it is always a direct replacement of existing content immediately within the last tag in the name.
-	If a block name ends in a number, it is referencing a tag that repeats within a 'page-unique' tag, most commonly the <li> tag for lists.
+	2. All student pages inherit from baseStudent.html.
+
+
+
+********************** CSS INFO ***************************
+
+base.html links one 'base' stylesheet, base.css.
+	1. The <head> tag of base.html contains a jinja block (called 'head').
+	
+	2. This can be overridden in child templates to apply additional styles within a <style> tag or from another stylesheet with a <link> tag.
+	
+	3. All css files are stored in the 'static' folder.
+		a. Reference them in <link> tags using the 'url_for()' function within jinja brackets.		
+			i. Example: href="{{ url_for('static', filename='base.css') }}"
+
+
+
+**************** JINJA BLOCK NAMING ***********************
+
+All jinja blocks are named after:
+	1. The page-unique tag they exist directly within (<title>, <head>, <header>, <nav>, <main>, and <footer>).
+		a. Example: A block named 'title' exists directly within the <title> tag.
+		
+	2. The 'closest' page-unique tag they indirectly exist within, followed by the tag they exist directly within.
+		a. Example: A block named 'headerh1' is directly within the h1 tag in the header section.
+		
+	3. The specific feature they are meant to configure in the area of the page it's meant to be.
+		a. Example: A block named 'linkToCoursesHeader' is meant to configure a link to course feed that exists in the page header.
+
+GENERALLY:
+	1. If a block has a 'single-tag' name, it is either a 'direct replacement of' OR an 'addendum to' any existing content within the tag, check the parent template to see.
+		a. Example: The head, main, and footer blocks in base.html are addendums to some existing content within <head>, <main>, and <footer> tags, respectively.
+		
+		b. Example: The title and nav blocks are direct replacements of all existing content within <title> and <nav> tags, respectively.
+		
+	2. If a block has a 'multi-tag' name, it is always a 'direct replacement of' all existing content immediately within the last tag in the name.
+	
+	3. If a block name ends in a number (that isn't part of a tag name, like <h1> through <h6>), it is referencing a tag that repeats within a 'page-unique' tag, most commonly the <li> tag for lists.
