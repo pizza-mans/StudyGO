@@ -4,6 +4,10 @@
 
 /* --------- GENERAL ALIGNMENT -------*/
 
+body {
+	margin: 0;
+}
+
 table td {
 	padding: 10px;
 }
@@ -15,7 +19,7 @@ header {
 .wrapper {
 	background-color: white;
 	width: 80%;
-	margin-left: auto;
+	margin-left: 260px;
 	margin-right: auto;
 }
 
@@ -39,15 +43,15 @@ header {
 
 footer {
 	text-align: center;
-	margin-left: 170px;
 }
 
 /* ---------    MAIN   ------------*/
 
 
 main {
-	padding: 0em 2em 2em;
-	margin-left: 170px;
+	width: 80%;
+	margin-left: auto;
+	margin-right: auto;
 }
 
 main a {
@@ -83,11 +87,7 @@ header a:hover, header a:focus, header a:active, footer a:hover, footer a:focus,
 /* --------- NAVIGATION ---------- */
 
 
-nav {
-	padding: 1em;
-	width: 150px;
-	float: left;
-}
+
 
 nav a {
 	display: block;
