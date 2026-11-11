@@ -4,24 +4,6 @@
 {% block linkToCoursesHeader %} <a href="{{ url_for('courseFeedT', teacherID=teacher.teacherID) }}">Back to Courses</a> {% endblock %}
 {% block linkToCoursesFooter %} <a href="{{ url_for('courseFeedT', teacherID=teacher.teacherID) }}">Back to Courses</a> {% endblock %}
 
-{% block head %}
-<style>
-	.sidebar {
-		position: fixed;
-		top: 0;
-		left: 0;
-		height: 100%;
-		width: 260px;
-		display: flex;
-		overflow-x: hidden;
-		flex-direction: column;
-		background: #e0e0e0;
-		padding: 25px 20px;
-		transition: all 0.4s ease;
-	}
-</style>
-{% endblock %}
-
 {% block nav %}
 <div class="sidebar">
 	<ul>
