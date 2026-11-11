@@ -196,9 +196,11 @@ def courseFeed(studentID):
     
     # Get sections and then render_template within session to access course relationship
     with SessionSGO() as session:
+        # Get sections where student is enrolled in, sorted by courseID and sectionID
         sections = session.scalars(select(CourseSection).join(Enrollment).where(Enrollment.studentID == studentID)
                                     .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
 
+        # Render Course feed template for student
         return render_template('student/CourseFeed.html', student=student, sections=sections)
 
 @app.route('/CourseFeedT/<int:teacherID>')
@@ -213,9 +215,11 @@ def courseFeedT(teacherID):
     
     # Get sections and then render_template within session to access course relationship
     with SessionSGO() as session:
+        # Get sections in which teacher teaches, sorted by courseID and sectionID
         sections = session.scalars(select(CourseSection).join(SectionTeacher).where(SectionTeacher.teacherID == teacherID)
                                     .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
-        
+
+        # Render Course feed template for teacher
         return render_template('teacher/CourseFeedT.html', teacher=teacher, sections=sections)
 
 
@@ -283,7 +287,7 @@ def lessonView(sectionID, studentID, lessonID):
     if not lessonBelongsToSection(lessonID, sectionID):
         abort(403)
     
-    
+    # Get corresponding section, lesson, lesson files, student, and course
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
     lessonFiles = getLessonFilesByLessonID(lessonID)
@@ -308,7 +312,7 @@ def lessonViewT(sectionID, teacherID, lessonID):
     if not lessonBelongsToSection(lessonID, sectionID):
         abort(403)
     
-    
+    # Get corresponding section, lesson, lesson files, teacher, and course
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
     lessonFiles = getLessonFilesByLessonID(lessonID)
@@ -533,6 +537,7 @@ def submissionFeedT1(sectionID, teacherID):
     return render_template('teacher/SubmissionFeedT1.html', course=course, section=section, teacher=teacher, assignments=assignments)
 
 # Submission Feed Teacher part 2
+# List all students who made submission for assignment
 @app.route('/SubmissionFeedT2/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
 @role_required("teacher")
 def submissionFeedT2(sectionID, teacherID, assignmentID):
@@ -609,10 +614,12 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     with SessionSGO.begin() as session:
         submission = session.get(Submission, submissionID)
         
+        # Fill-in text boxes on the page with data if the submission has grade and or feedback
         if request.method == 'GET':
             form.grade.data = submission.grade
             form.feedback.data = submission.feedback
         
+        # If teacher submits the form
         if form.validate_on_submit():
             submission.grade = form.grade.data
             submission.feedback = form.feedback.data
@@ -646,7 +653,9 @@ def createLesson(sectionID, teacherID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
 
+    # When form is submitted
     if form.validate_on_submit():
+        # Validate file extension
         fileError = validateFilesAllowNone(form.lessonFiles.data or [])
 
         if fileError:
@@ -693,13 +702,16 @@ def editLesson(lessonID, teacherID):
 
         form = LessonForm()
 
+        # Display data of the lesson on the form
         if request.method == 'GET':
             form.title.data = lesson.title
             form.textContent.data = lesson.textContent
 
+        # When form is submitted
         if form.validate_on_submit():
             newFiles = [f for f in (form.lessonFiles.data or []) if f and f.filename]
             
+            # Validate file extension
             fileError = validateFilesAllowNone(newFiles)
 
             if fileError:
@@ -717,11 +729,13 @@ def editLesson(lessonID, teacherID):
                 except ValueError:
                     continue
             
+            # Attached files to delete
             for file in list(lesson.lessonFiles):
                 if file.lessonFileID in removeIDs:
                     filesToDelete.append(file.lessonFilePath)
                     session.delete(file)
             
+            # Save attached files
             saveLessonFiles(newFiles, lesson.lessonID, section.sectionID, session)
         else:
             return render_template('forms/LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
@@ -793,6 +807,7 @@ def createAssignment(sectionID, teacherID):
     teacher = getTeacherByID(teacherID)
 
     if form.validate_on_submit():
+        # Validate file extension
         fileError = validateFilesAllowNone(form.assignmentFiles.data or [])
 
         if fileError:
@@ -839,15 +854,18 @@ def editAssignment(assignmentID, teacherID):
 
         form = AssignmentForm()
 
+        # Fill form tet boxes with assignment data
         if request.method == 'GET':
             form.title.data = assignment.title
             form.textContent.data = assignment.textContent
             form.pointValue.data = assignment.pointValue
             form.dueDate.data = assignment.dueDate
 
+        # When the form is submitted
         if form.validate_on_submit():
             newFiles = [f for f in (form.assignmentFiles.data or []) if f and f.filename]
             
+            # Validate file extension
             fileError = validateFilesAllowNone(newFiles)
 
             if fileError:
@@ -855,6 +873,7 @@ def editAssignment(assignmentID, teacherID):
 
                 return render_template('forms/AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
             
+            # Set assignment fields from form
             assignment.title = form.title.data
             assignment.textContent = form.textContent.data
             assignment.pointValue = form.pointValue.data
