@@ -19,7 +19,7 @@ header {
 .wrapper {
 	background-color: white;
 	width: 80%;
-	margin-left: 260px;
+	margin-left: 12em;
 	margin-right: auto;
 }
 
@@ -28,7 +28,7 @@ header {
 	top: 0;
 	left: 0;
 	height: 100%;
-	width: 260px;
+	width: 12em;
 	display: flex;
 	overflow-x: hidden;
 	flex-direction: column;
