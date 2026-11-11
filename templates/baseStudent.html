@@ -7,7 +7,7 @@
 
 {% block nav %}
 <div class="sidebar">
-	<ul class="sidebar-links">
+	<ul>
 		<li><a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a></li>
 		<li><a href="{{ url_for('assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a></li>
 		<li><a href="{{ url_for('gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a></li>

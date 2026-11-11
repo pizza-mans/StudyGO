@@ -20,18 +20,18 @@ header {
 }
 
 .sidebar {
-        position: fixed;
-        top: 0;
-        left: 0;
-        height: 100%;
-        width: 260px;
-        display: flex;
-        overflow-x: hidden;
-        flex-direction: column;
-        background: #e0e0e0;
-        padding: 25px 20px;
-        transition: all 0.4s ease;
-    }
+	position: fixed;
+	top: 0;
+	left: 0;
+	height: 100%;
+	width: 260px;
+	display: flex;
+	overflow-x: hidden;
+	flex-direction: column;
+	background: #e0e0e0;
+	padding: 25px 20px;
+	transition: all 0.4s ease;
+}
 
 .keepTextFormat {
 	white-space: pre-wrap;
