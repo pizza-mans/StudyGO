@@ -6,18 +6,16 @@
 
 
 {% block main %}
-<div class="wrapper">
-    <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
-    {% if assignments %}
-    <ul>
-        {% for assignment in assignments %}
-        <li>
-            <h3><a href="{{ url_for('submissionFeedT2', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3>
-        </li>
-        {% endfor %}
-    </ul>
-    {% else %}
-    <p>No Assignments</p>
-    {% endif %}
-</div>
+<h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
+{% if assignments %}
+<ul>
+	{% for assignment in assignments %}
+	<li>
+		<h3><a href="{{ url_for('submissionFeedT2', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3>
+	</li>
+	{% endfor %}
+</ul>
+{% else %}
+<p>No Assignments</p>
+{% endif %}
 {% endblock %}

@@ -5,7 +5,5 @@
 {% block headerh1 %}Grades for "{{ student.firstName }} {{ student.lastName }}"{% endblock %}
 
 {% block main %}
-<div class="wrapper">
-    {% include "reports/GradebookReport.html" %}
-</div>
+{% include "reports/GradebookReport.html" %}
 {% endblock %}
