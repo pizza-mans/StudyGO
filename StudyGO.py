@@ -559,7 +559,7 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
     course = getCourseBySectionID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     
-    # Get only the most recent submission from each student
+    # Get all submissions from each student sorted by date submitted in descending order
     rankedSubmissions = (select(Submission, func.row_number().over(partition_by=Submission.studentID, order_by=Submission.dateSubmitted.desc()).label("rn"))
         .where(Submission.assignmentID == assignmentID).subquery())
 
