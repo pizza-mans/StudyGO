@@ -5,17 +5,23 @@
 {% block linkToCoursesFooter %} <a href="{{ url_for('courseFeedT', teacherID=teacher.teacherID) }}">Back to Courses</a> {% endblock %}
 
 {% block nav %}
-<div class="sidebar">
-	<ul>
-		<li><a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a></li>
-		<li><a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a></li>
-		<li><a href="{{ url_for('gradebookListT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Gradebook</a></li>
-		<li><a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a></li>
-	</ul>
-</div>
-{% endblock %}
+								<div class="sidebar">
+									<div class="sidebar-top">
+										<div class="houseLink">
+											<a href="{{ url_for('courseFeedT', teacherID=teacher.teacherID) }}"><img src="{{ url_for('static', filename='house.svg') }}" style="width: 20px;height: 20px" /></a>
+										</div>
+										<h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
+									</div>
+										<ul>
+											<li><a href="{{ url_for('lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a></li>
+											<li><a href="{{ url_for('assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a></li>
+											<li><a href="{{ url_for('gradebookListT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Gradebook</a></li>
+											<li><a href="{{ url_for('submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a></li>
+										</ul>
+									</div>
+									{% endblock %}
 
-{% block footer %}
-<p>{{ course.name }}-{{ section.sectionNumber }}</p>
-<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
-{% endblock %}
+									{% block footer %}
+									<p>{{ course.name }}-{{ section.sectionNumber }}</p>
+									<p>Logged in as: {{ teacher.firstName }} {{ teacher.lastName }}</p>
+									{% endblock %}
