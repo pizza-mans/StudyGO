@@ -8,7 +8,7 @@
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 <h4><a href="{{ url_for('createAssignment', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">NEW ASSIGNMENT</a></h4>
-<ul>
+<ul class="elements">
 	{% for assignment in assignments %}
 	<li>
 		<h3><a href="{{ url_for('assignmentViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3>
