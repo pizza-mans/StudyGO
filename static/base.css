@@ -1,75 +1,74 @@
 * {
-	box-sizing: border-box;
+    box-sizing: border-box;
 }
 
 /* --------- GENERAL ALIGNMENT -------*/
 
 body {
-	margin: 0;
+    margin: 0;
 }
 
 table td {
-	padding: 10px;
+    padding: 10px;
 }
 
 header {
-	text-align: center;
+    text-align: center;
 }
 
 .wrapper {
-	background-color: white;
-	width: 80%;
-	margin-left: 12em;
-	margin-right: auto;
+    background-color: white;
+    width: 80%;
+    margin-left: 12em;
+    margin-right: auto;
 }
 
 
 
 .keepTextFormat {
-	white-space: pre-wrap;
+    white-space: pre-wrap;
 }
 
 footer {
-	text-align: center;
+    text-align: center;
 }
 
 /* ---------    MAIN   ------------*/
 
 
 main {
-	width: 80%;
-	margin-left: auto;
-	margin-right: auto;
+    width: 80%;
+    margin-left: auto;
+    margin-right: auto;
 }
 
-main a {
-	text-decoration: none;
-	
-}
+    main a {
+        text-decoration: none;
+    }
 
-main a:visited, main a:link {
-	color: #3333CC;
-}
+        main a:visited, main a:link {
+            color: #3333CC;
+        }
 
-main a:hover, main a:focus, main a:active {
-	color: #3399FF;
-}
+        main a:hover, main a:focus, main a:active {
+            color: #3399FF;
+        }
 
 
 /* ---------    HEADER/FOOTER   ------------*/
 
 
 header a, footer a {
-	text-decoration: none;
+    text-decoration: none;
 }
 
-header a:visited, header a:link, footer a:visited, footer a:link {
-	color: #3333CC;
-}
+    header a:visited, header a:link, footer a:visited, footer a:link {
+        color: #3333CC;
+    }
 
-header a:hover, header a:focus, header a:active, footer a:hover, footer a:focus, footer a:active {
-	color: #3399FF;
-}
+    header a:hover, header a:focus, header a:active, footer a:hover, footer a:focus, footer a:active {
+        color: #3399FF;
+    }
 
 
 
@@ -78,168 +77,245 @@ header a:hover, header a:focus, header a:active, footer a:hover, footer a:focus,
 /* --------- NAVIGATION ---------- */
 
 .sidebar {
-	position: fixed;
-	top: 0;
-	left: 0;
-	height: 100%;
-	width: 12em;
-	display: flex;
-	overflow-x: hidden;
-	flex-direction: column;
-	background: #e0e0e0;
-	transition: all 0.4s ease;
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: 12em;
+    display: flex;
+    overflow-x: hidden;
+    flex-direction: column;
+    background: #e0e0e0;
+    transition: all 0.4s ease;
 }
 
-	.sidebar h2 {
-		font-size: 25px;
-	}
+    .sidebar h2 {
+        font-size: 25px;
+    }
 
 .sidebar-top {
-	margin-top: 10px;
-	padding-left: 10px;
-	background-color: #cfcfcf;
+    margin-top: 10px;
+    padding-left: 10px;
+    background-color: #cfcfcf;
 }
 
-	.sidebar-top img {
-		margin-top: 10px;
-	}
+    .sidebar-top img {
+        margin-top: 10px;
+    }
 
 .sidebar ul {
-	list-style-type: none;
-	padding-left: 0em;
+    list-style-type: none;
+    padding-left: 0em;
 }
 
 .sidebar li {
 }
 
 .sidebar a {
-	display: block;
-	text-align: left;
-	text-decoration: none;
-	padding-left: 0.5em;
-	padding-top: 1em;
-	padding-bottom: 1em;
+    display: block;
+    text-align: left;
+    text-decoration: none;
+    padding-left: 0.5em;
+    padding-top: 1em;
+    padding-bottom: 1em;
 }
-	.sidebar a:link {
-		color: black;
-	}
-	.sidebar a:hover {
-		color: gray;
-		background-color: #b8b8b8;
-	}
 
-	.sidebar a:visited {
-		color: black;
-	}
+    .sidebar a:link {
+        color: black;
+    }
 
-.sidebar .houseLink a {
-	display: inline;
-	margin: 0;
-	padding: 0;
-}
-.sidebar .houseLink a:hover {
-	background-color: #cfcfcf;
-}
+    .sidebar a:hover {
+        color: gray;
+        background-color: #b8b8b8;
+    }
+
+    .sidebar a:visited {
+        color: black;
+    }
 
 
 /* --------- Assignment/Lesson Box ------------ */
 .elements {
-	width: 100%;
-	display: block;
-	list-style-type: none;
-	padding-top: 10px;
-	padding-bottom: 10px;
-	margin-left: 0;
-	padding-left: 0;
+    width: 100%;
+    display: block;
+    list-style-type: none;
+    padding-top: 10px;
+    padding-bottom: 10px;
+    margin-left: 0;
+    padding-left: 0;
 }
 
-	.elements li {
-		display: inline-block;
-		min-width: 100%;
-		box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 10px;
-		border-left-color: #cfcfcf;
-		border-left-width: 5px;
-		border-left-style: solid;
+    .elements li {
+        display: inline-block;
+        min-width: 100%;
+        box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 10px;
+        border-left-color: #cfcfcf;
+        border-left-width: 5px;
+        border-left-style: solid;
+        margin-top: 25px;
+        margin-bottom: 25px;
+        margin-right: 0;
+        padding-right: 0;
+    }
 
-		margin-top: 25px;
-		margin-bottom: 25px;
-		margin-right: 0;
-		padding-right: 0;
-	}
+        .elements li a {
+            display: block;
+            padding-top: 15px;
+            padding-bottom: 15px;
+            padding-left: 15px;
+        }
 
-		.elements li a {
-			display: block;
-			padding-top: 15px;
-			padding-bottom: 15px;
-			padding-left: 15px;
-		}
+        .elements li:hover {
+            box-shadow: rgba(0, 0, 0, 0.2) 0px 0px 20px;
+        }
 
-		.elements li:hover {
-			box-shadow: rgba(0, 0, 0, 0.2) 0px 0px 20px;
-		}
+        .elements li a:visited {
+            color: black;
+        }
 
-	.elements li a:visited {
-		color: black;
-	}
-		.elements li a:link {
-			color: black;
-		}
+        .elements li a:link {
+            color: black;
+        }
 
 
 
 .actions {
-	padding-left: 10px;
-	margin-bottom: 10px;
-}
-	.actions * {
-		display: inline-block !important;
-		padding-right: 10px;
-		padding-left: 10px;
-		margin-right: 10px;
-		margin-left: 5px;
-	}
-
-	.actions a {
-		border: solid;
-		border-color: black;
-		border-width: 1px !important;
-		padding-top: 4px !important;
-		padding-bottom: 6px !important;
-		min-width: 100px !important;
-		min-height: 30px !important;
-		text-align: center;
-		padding-left: 15px;
-		padding-right: 15px;
-	}
-
-		.actions a:hover {
-			background-color: #cfcfcf;
-		}
-
-.actions button {
-	background-color: white;
-	border: solid;
-	border-color: black;
-	border-width: 1px;
-	min-width: 150px;
-	min-height: 30px;
-	padding-top: 4px;
-	padding-bottom: 4px;
-	font-family: 'Times New Roman';
+    padding-left: 10px;
+    margin-bottom: 10px;
 }
 
-	.actions button:hover {
-		background-color: #cfcfcf;
-	}
+    .actions * {
+        display: inline-block !important;
+        padding-right: 10px;
+        padding-left: 10px;
+        margin-right: 10px;
+        margin-left: 5px;
+    }
+
+    .actions a {
+        border: solid;
+        border-color: black;
+        border-width: 1px !important;
+        padding-top: 4px !important;
+        padding-bottom: 6px !important;
+        min-width: 100px !important;
+        min-height: 30px !important;
+        text-align: center;
+        padding-left: 15px;
+        padding-right: 15px;
+    }
+
+        .actions a:hover {
+            background-color: #cfcfcf;
+        }
+
+    .actions button {
+        background-color: white;
+        border: solid;
+        border-color: black;
+        border-width: 1px;
+        min-width: 150px;
+        min-height: 30px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        font-family: 'Times New Roman';
+    }
+
+        .actions button:hover {
+            background-color: #cfcfcf;
+        }
+
+/* ----------------- ICONS -------------- */
+
+/* ---- House icon on sidebar ------ */
+
+.sidebar .houseLink {
+    margin-top: 10px;
+}
+
+    .sidebar .houseLink a {
+        display: inline;
+        margin-top: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-bottom: 0;
+        margin-left: 0;
+        padding-left: 0;
+    }
+
+        .sidebar .houseLink a:hover {
+            background-color: #cfcfcf !important;
+        }
+
+.houseIcon {
+    display: inline;
+    margin-top: 5px;
+    padding: 0;
+}
+
+
+.houseIconSVG path {
+    display: inline;
+    fill: #858585 !important;
+}
+
+
+
+.houseIconSVG:hover path {
+    fill: #9c9c9c !important;
+}
+
+
+/* ------- Close icon ------------ */
+
+.closeLink {
+    margin: 0;
+    padding: 0;
+}
+.closeLink a {
+    display: inline;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-left: 0;
+}
+
+.closeLink:hover {
+    background-color: white !important;
+}
+
+.closeLink a:hover {
+    background-color: white !important;
+}
+
+.closeIcon {
+    display: inline;
+    margin-top: 5px;
+    padding: 0;
+}
+
+.closeIconSVG path {
+    display: inline;
+    fill: #858585 !important;
+}
+
+.closeIconSVG:hover path {
+    fill: #9c9c9c !important;
+}
+
+
+/* ---- Close icon on forms and views ------ */
+
 
 /* --------- FLASK MESSAGES ------------- */
 .error {
-	color: #990000;
-	background-color: #ffcccc;
+    color: #990000;
+    background-color: #ffcccc;
 }
 
 .success {
-	color: #006633;
-	background-color: #CCFFCC
+    color: #006633;
+    background-color: #CCFFCC
 }
-
