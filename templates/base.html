@@ -14,7 +14,7 @@
             <h1>{% block headerh1 %}PageHeader{% endblock %}</h1>
 			{% block linkToCoursesHeader %}{% endblock %}
 			{% if current_user.is_authenticated %}
-				<form action="{{ url_for('logout') }}" method="POST">
+				<form action="{{ url_for('login_logout.logout') }}" method="POST">
 					{{ logout_form.hidden_tag() }}
 					<button type="submit">Log Out</button>
 				</form>
@@ -44,7 +44,7 @@
             {% block footer %}{% endblock %}
 			{% block linkToCoursesFooter %}{% endblock %}
 			{% if current_user.is_authenticated %}
-				<form action="{{ url_for('logout') }}" method="POST">
+				<form action="{{ url_for('login_logout.logout') }}" method="POST">
 					{{ logout_form.hidden_tag() }}
 					<button type="submit">Log Out</button>
 				</form>

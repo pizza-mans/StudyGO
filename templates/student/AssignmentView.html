@@ -32,7 +32,7 @@
 
     <h5>Assignment Materials</h5>
     {% for file in assignmentFiles %}
-    <p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+    <p><a href="{{ url_for('downloads.downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
     {% else %}
     <p>No materials have been uploaded.</p>
     {% endfor %}
@@ -44,7 +44,7 @@
     <p class="keepTextFormat">Feedback: <br>{{ gradedSubmission.feedback }}</p>
     <ul>
         {% for file in gradedSubmission.submissionFiles %}
-        <li><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+        <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
         {% endfor %}
     </ul>
     {% else %}
@@ -57,7 +57,7 @@
     <p>ID#{{ submission.submissionID }} -- {{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</p>
     <ul>
         {% for file in submission.submissionFiles %}
-        <li><a href="{{ url_for('downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+        <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
         {% endfor %}
     </ul>
     {% endfor %}

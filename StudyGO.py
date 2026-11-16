@@ -58,6 +58,8 @@ from auth_helpers import (
     studentCanAccessAssignmentFile,
     studentCanAccessSubmissionFile,
     studentHasGradeForAssignment)
+from routes.login_logout import login_logout_bp
+from routes.downloads import downloads_bp
 
 app = Flask(__name__)
 
@@ -83,9 +85,14 @@ login_manager.login_view = "home"
 login_manager.login_message = "Please log in to access this page."
 login_manager.login_message_category = "error"
 
+# register blueprints
+#app.register_blueprint(student_bp)
+#app.register_blueprint(teacher_bp)
+app.register_blueprint(login_logout_bp)
+app.register_blueprint(downloads_bp)
 
-## Page Routes ##
 
+## Home Page Route ##
 # Current Home Page: index.html
 @app.route('/')
 def home():
@@ -100,9 +107,9 @@ def home():
     else:
         return render_template('index.html')
 
-## ------------------------- Authentication --------------------- ##
 
 
+## user loader function ##
 @login_manager.user_loader
 def loadUser(loadedID):
     try:
@@ -126,58 +133,16 @@ def loadUser(loadedID):
 
 
 
-@app.route("/student/login", methods=["GET", "POST"])
-def studentLogin():
-    if current_user.is_authenticated:
-        currentID = current_user.get_id()
-        role, userID = currentID.split(":", 1)
-        
-        if role == "student":
-            return redirect(url_for('courseFeed', studentID=userID))
-        else:
-            return redirect(url_for('courseFeedT', teacherID=userID))
-    else:
-        return handleLogin("student")
 
 
-@app.route("/teacher/login", methods=["GET", "POST"])
-def teacherLogin():
-    if current_user.is_authenticated:
-        currentID = current_user.get_id()
-        role, userID = currentID.split(":", 1)
-        
-        if role == "student":
-            return redirect(url_for('courseFeed', studentID=userID))
-        else:
-            return redirect(url_for('courseFeedT', teacherID=userID))
-    else:
-        return handleLogin("teacher")
-
-
-# make logout form available to all templates
+## logout form injection ##
+# makes logout form available to all templates
 @app.context_processor
 def injectLogoutForm():
     return {"logout_form": LogoutForm()}
 
 
-@app.route("/logout", methods=["GET", "POST"])
-@login_required
-def logout():
-    form = LogoutForm()
 
-    if not form.validate_on_submit():
-        abort(400)
-
-    role = current_user.role
-
-    logout_user()
-
-    flash("You have been logged out.", "success")
-
-    if role == "student":
-        return redirect(url_for("studentLogin"))
-
-    return redirect(url_for("teacherLogin"))
 
 
 
@@ -1009,7 +974,7 @@ def createSubmission(sectionID, assignmentID, studentID):
 
 
 
-## ---------------------------- ERRORS ----------------------- ##
+## ---------------------------- ERROR HANDLERS ----------------------- ##
 
 # File upload 'too big' redirect to referrer or home
 @app.errorhandler(413)
@@ -1037,67 +1002,6 @@ def badRequest(error):
 
 
 
-## ----- DOWNLOADS --------------------------------- ##
-# Download Lesson File
-@app.route('/LessonFile/<int:lessonFileID>/Download')
-@login_required
-def downloadLessonFile(lessonFileID):
-    # AUTH: confirm logged in user has access to the lesson that this file is attached to, abort with forbidden request if not
-    if current_user.role == "student":
-        if not studentCanAccessLessonFile(current_user.userID, lessonFileID):
-            abort(403)
-    else:
-        if not teacherCanAccessLessonFile(current_user.userID, lessonFileID):
-            abort(403)
-    
-    
-    lessonFile = getLessonFileByID(lessonFileID)
-
-    if lessonFile is None:
-        abort(404)
-    
-    return send_file(lessonFile.lessonFilePath, as_attachment=True, download_name=lessonFile.originalName)
-
-# Download Assignment File
-@app.route('/AssignmentFile/<int:assignmentFileID>/Download')
-@login_required
-def downloadAssignmentFile(assignmentFileID):
-    # AUTH: confirm logged in user has access to the assignment that this file is attached to, abort with forbidden request if not
-    if current_user.role == "student":
-        if not studentCanAccessAssignmentFile(current_user.userID, assignmentFileID):
-            abort(403)
-    else:
-        if not teacherCanAccessAssignmentFile(current_user.userID, assignmentFileID):
-            abort(403)
-    
-    
-    assignmentFile = getAssignmentFileByID(assignmentFileID)
-
-    if assignmentFile is None:
-        abort(404)
-    
-    return send_file(assignmentFile.assignmentFilePath, as_attachment=True, download_name=assignmentFile.originalName)
-
-
-# Download Submission File
-@app.route('/SubmissionFile/<int:submissionFileID>/Download')
-@login_required
-def downloadSubmissionFile(submissionFileID):
-    # AUTH: confirm logged in user has access to the submission that this file is attached to, abort with forbidden request if not
-    if current_user.role == "student":
-        if not studentCanAccessSubmissionFile(current_user.userID, submissionFileID):
-            abort(403)
-    else:
-        if not teacherCanAccessSubmissionFile(current_user.userID, submissionFileID):
-            abort(403)
-    
-    
-    submissionFile = getSubmissionFileByID(submissionFileID)
-
-    if submissionFile is None:
-        abort(404)
-    
-    return send_file(submissionFile.submissionFilePath, as_attachment=True, download_name=submissionFile.originalName)
 
 if __name__ == '__main__':
     app.run(debug=True)

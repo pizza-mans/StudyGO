@@ -41,7 +41,7 @@
 
 <h5>Assignment Materials</h5>
 {% for file in assignmentFiles %}
-<p><a href="{{ url_for('downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+<p><a href="{{ url_for('downloads.downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
 {% else %}
 <p>No materials have been uploaded.</p>
 {% endfor %}
