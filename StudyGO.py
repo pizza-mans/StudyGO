@@ -1011,7 +1011,7 @@ def createSubmission(sectionID, assignmentID, studentID):
 
 ## ---------------------------- ERRORS ----------------------- ##
 
-# File upload 'too big'
+# File upload 'too big' redirect to referrer or home
 @app.errorhandler(413)
 def requestEntityTooLarge(error):
     flash("Upload too large. The total limit is 25 MB.", "error")
@@ -1029,7 +1029,7 @@ def accessForbidden(error):
     flash("You are not authorized to access the requested page or attachment.", "error")
     return redirect(url_for('home'))
     
-# bad request redirect to referrer or home
+# bad request redirect to home
 @app.errorhandler(400)
 def badRequest(error):
     flash("The requested action could not be completed.", "error")
