@@ -573,7 +573,6 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
-    student = getStudentByID(studentID)
     submissionFiles = getSubmissionFilesBySubmissionID(submissionID)
     assignment = getAssignmentByID(assignmentID)
 
@@ -590,12 +589,47 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
             submission.grade = form.grade.data
             submission.feedback = form.feedback.data
         else:
-            return render_template('forms/SetGradeT.html', form=form, submission=submission, assignment = assignment, course=course, section=section, teacher=teacher, submissionFiles=submissionFiles)
+            return render_template('forms/SetGradeT.html', form=form, submission=submission, assignment=assignment, course=course, section=section, teacher=teacher, submissionFiles=submissionFiles)
 
     return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
 
 
-
+# Clear Grade
+@app.route('/SetGradeT/Clear/<int:sectionID>/<int:teacherID>/<int:assignmentID>/<int:studentID>/<int:submissionID>', methods=['GET', 'POST'])
+@role_required("teacher")
+def clearGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
+    # AUTH: confirm logged in teacherID matches url teacherID, abort with forbidden request if not
+    if teacherID != current_user.userID:
+        abort(403)
+    
+    # AUTH: confirm logged in teacherID has access to this section, abort with forbidden request if not
+    if not teacherIsAssignedSection(current_user.userID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
+    if not assignmentBelongsToSection(assignmentID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm student of studentID is in section of sectionID, abort with forbidden request if not
+    if not studentIsEnrolledInSection(studentID, sectionID):
+        abort(403)
+    
+    # AUTH: confirm submission belongs to student, abort with forbidden request if not
+    if not submissionBelongsToStudent(submissionID, studentID):
+        abort(403)
+    
+    # set submission's grade and feedback to None
+    with SessionSGO() as session:
+        with session.begin():
+            submission = session.get(Submission, submissionID)
+            
+            if submission is None:
+                abort(404)
+            
+            submission.grade = None
+            submission.feedback = None
+    
+    return redirect(url_for('setGradeT', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID, studentID=studentID, submissionID=submissionID))
 
 
 ## --------------------------- CREATE/EDIT/DELETE Lesson/Assignment/Submission ------------------------- ##

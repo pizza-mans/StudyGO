@@ -48,4 +48,8 @@
 		</ul>
 	</div>
 </form>
+<form method="POST" action="{{ url_for('clearGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID= assignment.assignmentID, studentID=submission.studentID, submissionID=submission.submissionID) }}"
+	  onsubmit="return confirm('Are you sure you want to clear grade and feedback for this submission?');">
+	<button type="submit">Clear Grade and Feedback</button>
+</form>
 {% endblock %}
