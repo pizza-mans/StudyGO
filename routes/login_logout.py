@@ -1,7 +1,7 @@
 from flask import Blueprint, url_for, abort, redirect, flash
 from flask_login import current_user, login_required, logout_user
 from SGO_forms import LogoutForm
-from auth_helpers import handleLogin
+from helpers.auth import handleLogin
 
 
 login_logout_bp = Blueprint("login_logout", __name__)

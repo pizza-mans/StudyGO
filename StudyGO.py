@@ -33,14 +33,14 @@ from SGO_forms import (
 import os
 from datetime import datetime
 from sqlalchemy import select, func
-from backend_helpers import (
+from helpers.backend import (
     prepareGradebookList, 
     validateFilesAllowNone, 
     validateSubmissionFiles, 
     saveLessonFiles, 
     saveAssignmentFiles, 
     saveSubmissionFiles)
-from auth_helpers import (
+from helpers.auth import (
     StudyGOUser,
     role_required,
     current_user_matches,

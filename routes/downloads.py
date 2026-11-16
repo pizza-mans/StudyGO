@@ -1,6 +1,6 @@
 from flask import Blueprint, abort, send_file
 from flask_login import current_user, login_required
-from auth_helpers import (
+from helpers.auth import (
     teacherCanAccessLessonFile,
     teacherCanAccessAssignmentFile,
     teacherCanAccessSubmissionFile,
