@@ -618,7 +618,7 @@ def clearGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     if not submissionBelongsToStudent(submissionID, studentID):
         abort(403)
     
-    # set submission's grade and feedback to None
+    # get submission and set it's grade and feedback to None
     with SessionSGO() as session:
         with session.begin():
             submission = session.get(Submission, submissionID)
