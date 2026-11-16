@@ -33,6 +33,19 @@ def role_required(required_role):
         return wrapped
     return decorator
 
+# verify current user's userID matches ID in url
+def current_user_matches(parameterName):
+    def decorator(view_function):
+        @wraps(view_function)
+        def wrapped(*args, **kwargs):
+            if kwargs.get(parameterName) != current_user.userID:
+                abort(403)
+
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
 
 
 def handleLogin(role):
