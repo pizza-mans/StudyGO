@@ -81,6 +81,7 @@ login_manager.init_app(app)
 # redirects unauthenticated visitors here
 login_manager.login_view = "home"
 login_manager.login_message = "Please log in to access this page."
+login_manager.login_message_category = "error"
 
 
 ## Page Routes ##
@@ -159,7 +160,7 @@ def injectLogoutForm():
     return {"logout_form": LogoutForm()}
 
 
-@app.route("/logout", methods=["POST"])
+@app.route("/logout", methods=["GET", "POST"])
 @login_required
 def logout():
     form = LogoutForm()
@@ -964,9 +965,10 @@ def createSubmission(sectionID, assignmentID, studentID):
     if not assignmentBelongsToSection(assignmentID, sectionID):
         abort(403)
     
-    # AUTH: confirm logged in studentID doesn't already have graded submission for assignment, abort with conflict if so
+    # AUTH: confirm logged in studentID doesn't already have graded submission for assignment, force them back to assignmentView if so
     if studentHasGradeForAssignment(studentID, assignmentID):
-        abort(409)
+        flash("A submission for this assignment has already been graded.", "error")
+        return redirect(url_for('assignmentView', sectionID=sectionID, studentID=studentID, assignmentID=assignmentID))
     
     form = SubmissionForm()
     section = getSectionByID(sectionID)
@@ -1000,7 +1002,7 @@ def createSubmission(sectionID, assignmentID, studentID):
 
 
 
-## ---------------------------- FILES ----------------------- ##
+## ---------------------------- ERRORS ----------------------- ##
 
 # File upload 'too big'
 @app.errorhandler(413)
@@ -1020,11 +1022,11 @@ def accessForbidden(error):
     flash("You are not authorized to access the requested page or attachment.", "error")
     return redirect(url_for('home'))
     
-# conflict redirect to referrer or home
-@app.errorhandler(409)
-def conflictDetected(error):
+# bad request redirect to referrer or home
+@app.errorhandler(400)
+def badRequest(error):
     flash("The requested action could not be completed.", "error")
-    return redirect(request.referrer or url_for('home'))
+    return redirect(url_for('home'))
 
 
 
