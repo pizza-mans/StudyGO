@@ -615,12 +615,12 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     with SessionSGO.begin() as session:
         submission = session.get(Submission, submissionID)
         
-        # Fill-in text boxes on the page with data if the submission has grade and or feedback
+        # Fill in text boxes on the page with data if the submission has grade and or feedback
         if request.method == 'GET':
             form.grade.data = submission.grade
             form.feedback.data = submission.feedback
         
-        # If teacher submits the form
+        # When valid form is submitted
         if form.validate_on_submit():
             submission.grade = form.grade.data
             submission.feedback = form.feedback.data
@@ -654,9 +654,9 @@ def createLesson(sectionID, teacherID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
 
-    # When form is submitted
+    # When valid form is submitted
     if form.validate_on_submit():
-        # Validate file extension
+        # Validate file name, size, extension
         fileError = validateFilesAllowNone(form.lessonFiles.data or [])
 
         if fileError:
@@ -703,16 +703,16 @@ def editLesson(lessonID, teacherID):
 
         form = LessonForm()
 
-        # Display data of the lesson on the form
+        # Fill in text boxes with pre-existing data about lesson
         if request.method == 'GET':
             form.title.data = lesson.title
             form.textContent.data = lesson.textContent
 
-        # When form is submitted
+        # When valid form is submitted
         if form.validate_on_submit():
             newFiles = [f for f in (form.lessonFiles.data or []) if f and f.filename]
             
-            # Validate file extension
+            # Validate file name, size, extension
             fileError = validateFilesAllowNone(newFiles)
 
             if fileError:
@@ -723,6 +723,7 @@ def editLesson(lessonID, teacherID):
             lesson.title = form.title.data
             lesson.textContent = form.textContent.data
             
+            # Gather IDs of attachment files marked to be removed in the form
             removeIDs = set()
             for value in request.form.getlist('remove_file_ids'):
                 try:
@@ -730,7 +731,7 @@ def editLesson(lessonID, teacherID):
                 except ValueError:
                     continue
             
-            # Attached files to delete
+            # Gather paths of attachment files to be deleted
             for file in list(lesson.lessonFiles):
                 if file.lessonFileID in removeIDs:
                     filesToDelete.append(file.lessonFilePath)
@@ -740,7 +741,8 @@ def editLesson(lessonID, teacherID):
             saveLessonFiles(newFiles, lesson.lessonID, section.sectionID, session)
         else:
             return render_template('forms/LessonForm.html', form=form, pageTitle='Edit Lesson', course=course, lesson=lesson, section=section, teacher=teacher)
-        
+       
+    # Delete paths of attachment files that needs to be deleted
     for path in filesToDelete:
         if path and os.path.isfile(path):
             os.remove(path)
@@ -777,7 +779,7 @@ def deleteLesson(lessonID, teacherID):
         # Delete the lesson record (cascade handles file records)
         session.delete(lesson)
 
-    # Delete the files
+    # Delete lesson attached files
     for path in filesToDelete:
         if path and os.path.isfile(path):
             try:
@@ -807,8 +809,9 @@ def createAssignment(sectionID, teacherID):
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
 
+    # When valid form is submitted
     if form.validate_on_submit():
-        # Validate file extension
+        # Validate file name, size, extension
         fileError = validateFilesAllowNone(form.assignmentFiles.data or [])
 
         if fileError:
@@ -855,18 +858,18 @@ def editAssignment(assignmentID, teacherID):
 
         form = AssignmentForm()
 
-        # Fill form tet boxes with assignment data
+        # Fill form text boxes with pre-existing assignment data
         if request.method == 'GET':
             form.title.data = assignment.title
             form.textContent.data = assignment.textContent
             form.pointValue.data = assignment.pointValue
             form.dueDate.data = assignment.dueDate
 
-        # When the form is submitted
+        # When valid form is submitted
         if form.validate_on_submit():
             newFiles = [f for f in (form.assignmentFiles.data or []) if f and f.filename]
             
-            # Validate file extension
+            # Validate file name, size, extension
             fileError = validateFilesAllowNone(newFiles)
 
             if fileError:
@@ -880,6 +883,7 @@ def editAssignment(assignmentID, teacherID):
             assignment.pointValue = form.pointValue.data
             assignment.dueDate = form.dueDate.data
             
+            # Gather IDs of attachment files marked to be removed in the form
             removeIDs = set()
             for value in request.form.getlist('remove_file_ids'):
                 try:
@@ -887,6 +891,7 @@ def editAssignment(assignmentID, teacherID):
                 except ValueError:
                     continue
             
+            # Gather paths of attachment files to be deleted
             for file in list(assignment.assignmentFiles):
                 if file.assignmentFileID in removeIDs:
                     filesToDelete.append(file.assignmentFilePath)
@@ -895,7 +900,8 @@ def editAssignment(assignmentID, teacherID):
             saveAssignmentFiles(newFiles, assignment.assignmentID, section.sectionID, session)
         else:
             return render_template('forms/AssignmentForm.html', form=form, pageTitle='Edit Assignment', course=course, assignment=assignment, section=section, teacher=teacher)
-        
+       
+    # Delete paths of attachment files that needs to be deleted
     for path in filesToDelete:
         if path and os.path.isfile(path):
             os.remove(path)
@@ -936,7 +942,7 @@ def deleteAssignment(assignmentID, teacherID):
         # Delete the assignment record (cascade handles file records)
         session.delete(assignment)
 
-    # Delete the files
+    # Delete assignment attached files
     for path in filesToDelete:
         if path and os.path.isfile(path):
             try:
@@ -976,6 +982,7 @@ def createSubmission(sectionID, assignmentID, studentID):
     student = getStudentByID(studentID)
     course = getCourseBySectionID(sectionID)
 
+    # When valid form is submitted
     if form.validate_on_submit():
         fileError = validateSubmissionFiles(form.submissionFiles.data or [])
 
