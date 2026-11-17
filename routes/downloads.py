@@ -32,7 +32,7 @@ def downloadLessonFile(lessonFileID):
 @downloads_bp.route('/AssignmentFile/<int:assignmentFileID>/Download')
 @login_required
 @current_user_can_download("assignmentFileID", studentCanAccessAssignmentFile, teacherCanAccessAssignmentFile)
-def downloadAssignmentFile(assignmentFileID", ):
+def downloadAssignmentFile(assignmentFileID):
     assignmentFile = getAssignmentFileByID(assignmentFileID)
 
     if assignmentFile is None:
