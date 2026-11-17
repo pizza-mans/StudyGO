@@ -306,8 +306,46 @@ header a, footer a {
 }
 
 
-/* ---- Close icon on forms and views ------ */
+/* --------- TABLE IN GRADEBOOK ---------- */
+table {
+    table-layout: fixed;
+    width: 90%;
+    margin: 10px auto;
+    border-collapse: collapse;
+}
 
+
+thead th {
+    padding-top: 20px;
+    padding-bottom: 20px;
+}
+
+tbody th,
+td {
+    vertical-align: top;
+    text-align: center;
+
+}
+
+tbody td:nth-child(1) {
+    text-align: left;
+}
+
+tbody tr:nth-child(odd) {
+    background-color: #ededed;
+}
+
+tfoot td {
+    text-align: left;
+}
+
+    tfoot td:nth-child(2) {
+        text-align: center;
+    }
+
+tfoot td:nth-child(3) {
+    text-align: center;
+}
 
 /* --------- FLASK MESSAGES ------------- */
 .error {
