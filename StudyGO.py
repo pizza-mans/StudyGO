@@ -83,6 +83,7 @@ login_manager.init_app(app)
 
 # redirects unauthenticated visitors here
 login_manager.login_view = "home"
+# with the following flash message and category
 login_manager.login_message = "Please log in to access this page."
 login_manager.login_message_category = "error"
 
