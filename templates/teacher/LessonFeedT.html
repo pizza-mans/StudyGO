@@ -11,7 +11,7 @@
 <ul class="elements">
     {% for lesson in lessons %}
     <li>
-        <h3><a href="{{ url_for('lessonViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, lessonID=lesson.lessonID) }}">{{ lesson.title }}</a></h3>
+        <a href="{{ url_for('lessonViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, lessonID=lesson.lessonID) }}">{{ lesson.title }}</a>
         <div class="actions">
             <a href="{{ url_for('editLesson', lessonID=lesson.lessonID, teacherID=teacher.teacherID) }}">Edit</a>
             <form method="POST" action="{{ url_for('deleteLesson', lessonID=lesson.lessonID, teacherID=teacher.teacherID) }}"

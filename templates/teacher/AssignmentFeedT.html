@@ -11,7 +11,7 @@
 <ul class="elements">
 	{% for assignment in assignments %}
 	<li>
-		<h3><a href="{{ url_for('assignmentViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3>
+		<a href="{{ url_for('assignmentViewT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a>
 		<div class="actions">
 			<a href="{{ url_for('editAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}">Edit</a>
 			<form method="POST" action="{{ url_for('deleteAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}"

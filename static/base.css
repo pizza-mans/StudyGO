@@ -146,6 +146,8 @@ header a, footer a {
 }
 
     .elements li {
+        font-weight: bold;
+        font-size: 20px;
         display: inline-block;
         min-width: 100%;
         box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 10px;
@@ -156,12 +158,13 @@ header a, footer a {
         margin-bottom: 25px;
         margin-right: 0;
         padding-right: 0;
+        padding: 0;
     }
 
         .elements li a {
             display: block;
-            padding-top: 15px;
-            padding-bottom: 15px;
+            padding-top: 40px;
+            padding-bottom: 40px;
             padding-left: 15px;
         }
 
@@ -182,6 +185,8 @@ header a, footer a {
 .actions {
     padding-left: 10px;
     margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 20px;
 }
 
     .actions * {
@@ -196,13 +201,15 @@ header a, footer a {
         border: solid;
         border-color: black;
         border-width: 1px !important;
-        padding-top: 4px !important;
+        padding-top: 6px !important;
         padding-bottom: 6px !important;
         min-width: 100px !important;
         min-height: 30px !important;
         text-align: center;
         padding-left: 15px;
         padding-right: 15px;
+        font-weight: bold;
+        font-size: 15px;
     }
 
         .actions a:hover {

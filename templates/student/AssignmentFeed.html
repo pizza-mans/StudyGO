@@ -9,7 +9,7 @@
 	<h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 	<ul class="elements">
 		{% for assignment in assignments %}
-			<li><h3><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></h3></li>
+			<li><a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">{{ assignment.title }}</a></li>
 		{% endfor %}
 	</ul>
 {% endblock %}
