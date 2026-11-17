@@ -33,17 +33,67 @@ def role_required(required_role):
         return wrapped
     return decorator
 
-# verify current user's userID matches ID in url
-def current_user_matches(parameterName):
+# decorator to verify current user's userID matches userID in url (studentID or teacherID)
+def current_user_matches(ID_in_url):
     def decorator(view_function):
         @wraps(view_function)
         def wrapped(*args, **kwargs):
-            if kwargs.get(parameterName) != current_user.userID:
+            if kwargs.get(ID_in_url) != current_user.userID:
                 abort(403)
 
             return view_function(*args, **kwargs)
         return wrapped
     return decorator
+
+# decorator to verify current user is in the section specified by sectionID in url
+def current_user_is_in(sectionID_in_url):
+    def decorator(view_function):
+        @wraps(view_function)
+        def wrapped(*args, **kwargs):
+            if current_user.role == "student":
+                if not studentIsEnrolledInSection(current_user.userID, kwargs.get(sectionID_in_url)):
+                    abort(403)
+            elif current_user.role == "teacher":
+                if not teacherIsAssignedSection(current_user.userID, kwargs.get(sectionID_in_url)):
+                    abort(403)
+            else:
+                abort(403)
+            
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
+
+# decorator to verify current user's access to a lesson of lessonID or assignment of assignmentID
+def current_user_can_access(ID_in_url, checkFunction):
+    def decorator(view_function):
+        @wraps(view_function)
+        def wrapped(*args, **kwargs):
+            if not checkFunction(current_user.userID, kwargs.get(ID_in_url)):
+                abort(403)
+
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
+
+# decorator to verify current user's permission to download a lessonFile, assignmentFile, or submissionFile
+def current_user_can_download(fileID_in_url, checkFunctionS, checkFunctionT):
+    def decorator(view_function):
+        @wraps(view_function)
+        def wrapped(*args, **kwargs):
+            if current_user.role == "student":
+                if not checkFunctionS(current_user.userID, kwargs.get(fileID_in_url)):
+                    abort(403)
+            elif current_user.role == "teacher":
+                if not checkFunctionT(current_user.userID, kwargs.get(fileID_in_url)):
+                    abort(403)
+            else:
+                abort(403)
+            
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
+
+
 
 
 

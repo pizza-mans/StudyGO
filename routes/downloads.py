@@ -1,6 +1,7 @@
 from flask import Blueprint, abort, send_file
 from flask_login import current_user, login_required
 from helpers.auth import (
+    current_user_can_download,
     teacherCanAccessLessonFile,
     teacherCanAccessAssignmentFile,
     teacherCanAccessSubmissionFile,
@@ -18,16 +19,8 @@ downloads_bp = Blueprint("downloads", __name__)
 
 @downloads_bp.route('/LessonFile/<int:lessonFileID>/Download')
 @login_required
+@current_user_can_download("lessonFileID", studentCanAccessLessonFile, teacherCanAccessLessonFile)
 def downloadLessonFile(lessonFileID):
-    # AUTH: confirm logged in user has access to the lesson that this file is attached to, abort with forbidden request if not
-    if current_user.role == "student":
-        if not studentCanAccessLessonFile(current_user.userID, lessonFileID):
-            abort(403)
-    else:
-        if not teacherCanAccessLessonFile(current_user.userID, lessonFileID):
-            abort(403)
-    
-    
     lessonFile = getLessonFileByID(lessonFileID)
 
     if lessonFile is None:
@@ -38,16 +31,8 @@ def downloadLessonFile(lessonFileID):
 
 @downloads_bp.route('/AssignmentFile/<int:assignmentFileID>/Download')
 @login_required
-def downloadAssignmentFile(assignmentFileID):
-    # AUTH: confirm logged in user has access to the assignment that this file is attached to, abort with forbidden request if not
-    if current_user.role == "student":
-        if not studentCanAccessAssignmentFile(current_user.userID, assignmentFileID):
-            abort(403)
-    else:
-        if not teacherCanAccessAssignmentFile(current_user.userID, assignmentFileID):
-            abort(403)
-    
-    
+@current_user_can_download("assignmentFileID", studentCanAccessAssignmentFile, teacherCanAccessAssignmentFile)
+def downloadAssignmentFile(assignmentFileID", ):
     assignmentFile = getAssignmentFileByID(assignmentFileID)
 
     if assignmentFile is None:
@@ -58,16 +43,8 @@ def downloadAssignmentFile(assignmentFileID):
 
 @downloads_bp.route('/SubmissionFile/<int:submissionFileID>/Download')
 @login_required
+@current_user_can_download("submissionFileID", studentCanAccessSubmissionFile, teacherCanAccessSubmissionFile)
 def downloadSubmissionFile(submissionFileID):
-    # AUTH: confirm logged in user has access to the submission that this file is attached to, abort with forbidden request if not
-    if current_user.role == "student":
-        if not studentCanAccessSubmissionFile(current_user.userID, submissionFileID):
-            abort(403)
-    else:
-        if not teacherCanAccessSubmissionFile(current_user.userID, submissionFileID):
-            abort(403)
-    
-    
     submissionFile = getSubmissionFileByID(submissionFileID)
 
     if submissionFile is None:
