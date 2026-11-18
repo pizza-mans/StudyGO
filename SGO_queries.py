@@ -86,6 +86,12 @@ def getSubmissionsByStudentID(studentID):
 
     return submissions
 
+def getMostRecentSubmissionOfStudentForAssignment(studentID, assignmentID):
+    with SessionSGO() as session:
+        submission = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID).order_by(Submission.dateSubmitted.desc(), Submission.submissionID.desc())).first()
+    
+    return submission
+
 def getEnrollmentsByStudentID(studentID):
     with SessionSGO() as session:
         enrollments = session.scalars(select(Enrollment).where(Enrollment.studentID == studentID)).all()

@@ -1,7 +1,7 @@
 from flask import render_template, url_for, abort, redirect, flash
 from flask_login import UserMixin, current_user, login_user, login_required
 from SGO_db_INIT import SessionSGO, Student, Teacher, Enrollment, SectionTeacher, Submission
-from SGO_queries import getLessonByID, getAssignmentByID, getSubmissionByID, getLessonFileByID, getAssignmentFileByID, getSubmissionFileByID
+from SGO_queries import getLessonByID, getAssignmentByID, getSubmissionByID, getLessonFileByID, getAssignmentFileByID, getSubmissionFileByID, getMostRecentSubmissionOfStudentForAssignment
 from SGO_forms import LoginForm
 from werkzeug.security import check_password_hash
 from sqlalchemy import select
@@ -178,6 +178,13 @@ def submissionBelongsToStudent(submissionID, studentID):
     else:
         return abort(404)
 
+# submission is students most recent submission for assignment
+def submissionIsMostRecent(studentID, submissionID):
+    subToCheck = getSubmissionByID(submissionID)
+    
+    mostRecentSub = getMostRecentSubmissionOfStudentForAssignment(studentID, subToCheck.assignmentID)
+    
+    return subToCheck.submissionID == mostRecentSub.submissionID
 
 
 

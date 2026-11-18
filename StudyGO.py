@@ -52,6 +52,7 @@ from helpers.auth import (
     lessonBelongsToSection,
     assignmentBelongsToSection,
     submissionBelongsToStudent,
+    submissionIsMostRecent,
     teacherCanAccessLesson,
     teacherCanAccessAssignment,
     teacherCanAccessLessonFile,
@@ -476,6 +477,10 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     if not submissionBelongsToStudent(submissionID, studentID):
         abort(403)
     
+    #AUTH: confirm submission being graded is student's most recent submission, force them back to submissionFeedT2 if not
+    if not submissionIsMostRecent(studentID, submissionID):
+        flash("A more recent submission for this assignment exists.", "error")
+        return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
     
     form = SetGradeForm()
     section = getSectionByID(sectionID)
