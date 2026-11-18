@@ -22,13 +22,7 @@
 	</a>
 </div>
 
-<h4>
-	<a href="{{ url_for('editLesson', lessonID=lesson.lessonID, teacherID=teacher.teacherID) }}">Edit</a>
-	<form method="POST" action="{{ url_for('deleteLesson', lessonID=lesson.lessonID, teacherID=teacher.teacherID) }}"
-		  onsubmit="return confirm('Are you sure you want to delete this lesson and all its attachments?');">
-		<button type="submit">Delete Lesson</button>
-	</form>
-</h4>
+
 
 <p class="keepTextFormat">{{ lesson.textContent }}</p>
 
@@ -38,4 +32,13 @@
 {% else %}
 <p>No materials have been uploaded.</p>
 {% endfor %}
+
+<div class="actionsInside">
+	<a href="{{ url_for('editLesson', lessonID=lesson.lessonID, teacherID=teacher.teacherID) }}">Edit</a>
+	<form method="POST" action="{{ url_for('deleteLesson', lessonID=lesson.lessonID, teacherID=teacher.teacherID) }}"
+		  onsubmit="return confirm('Are you sure you want to delete this lesson and all its attachments?');">
+		<button type="submit">Delete Lesson</button>
+	</form>
+</div>
+
 {% endblock %}

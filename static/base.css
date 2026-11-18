@@ -232,6 +232,89 @@ header a, footer a {
             background-color: #cfcfcf;
         }
 
+/* -------------- FORMS ----------------- */
+
+
+.formElement {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.formElementAttachments {
+    margin-top: 20px;
+    margin-bottom: 20px;
+}
+
+.formGradeAction {
+    display: inline-block;
+    margin-right: 10px;
+}
+
+.formSubmitAction {
+    margin-top: 10px;
+}
+
+
+
+.actionsInside {
+    margin-bottom: 10px;
+    font-weight: bold;
+    font-size: 20px;
+}
+
+    .actionsInside * {
+        display: inline-block !important;
+        margin-right: 10px;
+    }
+
+    .actionsInside a {
+        border: solid;
+        border-color: black;
+        border-width: 1px !important;
+        padding-top: 6px !important;
+        padding-bottom: 6px !important;
+        min-width: 100px !important;
+        min-height: 30px !important;
+        text-align: center;
+        padding-left: 15px;
+        padding-right: 15px;
+        font-weight: bold;
+        font-size: 15px;
+    }
+
+        .actionsInside a:hover {
+            background-color: #cfcfcf;
+        }
+
+        .actionsInside a:visited {
+            color: black;
+        }
+
+        .actionsInside a:hover {
+            color: black;
+        }
+
+        .actionsInside a:link {
+            color: black;
+        }
+
+    .actionsInside button {
+        background-color: white;
+        border: solid;
+        border-color: black;
+        border-width: 1px;
+        min-width: 150px;
+        min-height: 30px;
+        padding-top: 4px;
+        padding-bottom: 4px;
+        font-family: 'Times New Roman';
+    }
+
+        .actionsInside button:hover {
+            background-color: #cfcfcf;
+        }
+
+
 /* ----------------- ICONS -------------- */
 
 /* ---- House icon on sidebar ------ */

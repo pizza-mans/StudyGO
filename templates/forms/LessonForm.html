@@ -24,41 +24,47 @@
 
 <form method="POST" enctype="multipart/form-data">
 	{{ form.hidden_tag() }}
-	<div>
-		{{ form.title.label }}
-		{{ form.title() }}
-		{% for error in form.title.errors %}
-		<p>{{ error }}</p>
-		{% endfor %}
+
+	<div class="formElement">
+		<div>{{ form.title.label }}</div>
+
+		<div>{{ form.title() }}
+			{% for error in form.title.errors %}
+			<p>{{ error }}</p>
+			{% endfor %}
+		</div>
 	</div>
-	<div>
-		{{ form.textContent.label }}
-		{{ form.textContent(rows=10, cols=50) }}
+
+	<div class="formElement">
+		<div>{{ form.textContent.label }}</div>
+		<div>{{ form.textContent(rows=10, cols=50) }}</div>
 	</div>
-	<div>
-		{{ form.lessonFiles.label }}
-		{{ form.lessonFiles(multiple=True) }}
+
+	<div class="formElementAttachments">
+		<div>{{ form.lessonFiles.label }}</div>
+		<div>{{ form.lessonFiles(multiple=True) }}</div>
 
 		{% for error in form.lessonFiles.errors %}
 		<p class="error">{{ error }}</p>
 		{% endfor %}
-	</div>
-	{% if lesson is defined %}
-	<div>
-		<h3>Existing Attachments</h3>
-		{% if lesson.lessonFiles %}
-		{% for file in lesson.lessonFiles %}
-		<div>
-			<p>{{ file.originalName }}</p>
-			<label><input type="checkbox" name="remove_file_ids" value="{{ file.lessonFileID }}">Remove</label>
-		</div>
-		{% endfor %}
-		{% else %}
-		<p>No attachments currently uploaded.</p>
+	
+		{% if lesson is defined %}
+
+			<h3>Existing Attachments</h3>
+			{% if lesson.lessonFiles %}
+			{% for file in lesson.lessonFiles %}
+
+				<p>{{ file.originalName }}</p>
+				<label><input type="checkbox" name="remove_file_ids" value="{{ file.lessonFileID }}">Remove</label>
+
+			{% endfor %}
+			{% else %}
+			<p>No attachments currently uploaded.</p>
+			{% endif %}
+
 		{% endif %}
 	</div>
-	{% endif %}
 
-	{{ form.submit() }}
+	<div class="formSubmitAction">{{ form.submit() }}</div>
 </form>
 {% endblock %}

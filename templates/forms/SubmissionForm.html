@@ -34,32 +34,33 @@
 {% endfor %}
 {% endif %}
 
-<form method="POST" enctype="multipart/form-data">
-	{{ form.hidden_tag() }}
-	<div>
-		{{ form.submissionFiles.label }}
-		{{ form.submissionFiles(multiple=True) }}
+	<form method="POST" enctype="multipart/form-data">
+		{{ form.hidden_tag() }}
 
-		{% for error in form.submissionFiles.errors %}
-		<p class="error">{{ error }}</p>
-		{% endfor %}
-	</div>
-	{% if submission is defined %}
-	<div>
-		<h3>Existing Attachments</h3>
-		{% if submission.submissionFiles %}
-		{% for file in submission.submissionFiles %}
-		<div>
-			<p>{{ file.originalName }}</p>
-			<label><input type="checkbox" name="remove_file_ids" value="{{ file.submissionFileID }}">Remove</label>
+		<div class="formElementAttachments">
+			<div>{{ form.submissionFiles.label }}</div>
+			<div>{{ form.submissionFiles(multiple=True) }}</div>
+
+			{% for error in form.submissionFiles.errors %}
+			<p class="error">{{ error }}</p>
+			{% endfor %}
+
+			{% if submission is defined %}
+
+			<h3>Existing Attachments</h3>
+			{% if submission.submissionFiles %}
+			{% for file in submission.submissionFiles %}
+			<div>
+				<p>{{ file.originalName }}</p>
+				<label><input type="checkbox" name="remove_file_ids" value="{{ file.submissionFileID }}">Remove</label>
+			</div>
+			{% endfor %}
+			{% else %}
+			<p>No attachments currently uploaded.</p>
+			{% endif %}
+
+			{% endif %}
 		</div>
-		{% endfor %}
-		{% else %}
-		<p>No attachments currently uploaded.</p>
-		{% endif %}
-	</div>
-	{% endif %}
-
-	{{ form.submit() }}
-</form>
+		{{ form.submit() }}
+	</form>
 {% endblock %}

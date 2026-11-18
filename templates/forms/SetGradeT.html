@@ -23,30 +23,44 @@
 </div>
 
 <form method="POST" enctype="multipart/form-data">
-	{{ form.hidden_tag() }}
-	<div>
-		{{ form.grade.label }}
-		{{ form.grade(rows=10, cols=50) }}
-		out of {{ assignment.pointValue }}
+	<div class="formElement">
+		<div class="formElementLabel">
+			{{ form.hidden_tag() }}
+			{{ form.grade.label }}
+		</div>
+
+		<div class="formElementEntry">
+			{{ form.grade(rows=10, cols=50) }}
+			/ {{ assignment.pointValue }}
+		</div>
 	</div>
-	<div>
-		{{ form.feedback.label }}
-		{{ form.feedback(rows=10, cols=50) }}
+
+	<div class="formElement">
+		<div class="formElementLabel">
+			{{ form.feedback.label }}
+		</div>
+
+		<div class="formElementEntry">
+			{{ form.feedback(rows=10, cols=50) }}
+		</div>
 	</div>
-	<div>
-		{{ form.submit() }}
-	</div>
-	<div>
-		<h5>Attached file(s):</h5>
-		<ul>
-			{% for file in submissionFiles %}
-			<li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
-			{% endfor %}
-		</ul>
-	</div>
+
+	<h5>Attached file(s):</h5>
+	<ul>
+		{% for file in submissionFiles %}
+		<li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+		{% endfor %}
+	</ul>
+
 </form>
-<form method="POST" action="{{ url_for('clearGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID=submission.studentID, submissionID=submission.submissionID) }}"
-	  onsubmit="return confirm('Are you sure you want to clear grade and feedback for this submission?');">
-	<button type="submit">Clear Grade and Feedback</button>
-</form>
+
+
+<div class="formGradeAction">{{ form.submit() }}</div>
+
+<div class="formGradeAction">
+	<form method="POST" action="{{ url_for('clearGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID=submission.studentID, submissionID=submission.submissionID) }}"
+			  onsubmit="return confirm('Are you sure you want to clear grade and feedback for this submission?');">
+		<button type="submit">Clear Grade and Feedback</button>
+	</form>
+</div>
 {% endblock %}
