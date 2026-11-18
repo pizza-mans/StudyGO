@@ -8,14 +8,12 @@
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}-Assignment-{{ assignment.assignmentID }}</h2>
 {% if submissions %}
-<ul>
+<ul class="elements">
 	{% for student in students %}
 	<li>
-		<h3>
 			<a href="{{ url_for('setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=(submissions[student.studentID].submissionID)) }}">
 				{{ student.firstName }} {{ student.lastName }} - ID#{{ student.studentID }}
 			</a>
-		</h3>
 	</li>
 	{% endfor %}
 </ul>

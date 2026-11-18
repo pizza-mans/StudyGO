@@ -7,14 +7,12 @@
 
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
-<ul>
+<ul class="elements">
 	{% for student in students %}
 	<li>
-		<h3>
 			<a href="{{ url_for('gradebookFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID, studentID = student.studentID) }}">
 				{{ student.firstName }} {{ student.lastName }} - ID#{{ student.studentID }}
 			</a>
-		</h3>
 	</li>
 	{% endfor %}
 </ul>
