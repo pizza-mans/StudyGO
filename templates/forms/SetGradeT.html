@@ -51,11 +51,15 @@
 		<li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
 		{% endfor %}
 	</ul>
-
+	
+	<div class="formGradeAction">
+		{{ form.submit() }}
+	</div>
+	
 </form>
 
 
-<div class="formGradeAction">{{ form.submit() }}</div>
+
 
 <div class="formGradeAction">
 	<form method="POST" action="{{ url_for('clearGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID=submission.studentID, submissionID=submission.submissionID) }}"

@@ -876,11 +876,11 @@ def requestEntityTooLarge(error):
     flash("Upload too large. The total limit is 25 MB.", "error")
     return redirect(request.referrer or url_for('home'))
 
-# not found redirect to referrer or home
+# not found redirect to home
 @app.errorhandler(404)
 def pageNotFound(error):
     flash("The requested page or attachment could not be found.", "error")
-    return redirect(request.referrer or url_for('home'))
+    return redirect(url_for('home'))
 
 # not authorized redirect to home
 @app.errorhandler(403)
