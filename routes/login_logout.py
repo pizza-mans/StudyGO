@@ -14,7 +14,7 @@ def studentLogin():
         role, userID = currentID.split(":", 1)
         
         if role == "student":
-            return redirect(url_for('courseFeed', studentID=userID))
+            return redirect(url_for('student.courseFeed', studentID=userID))
         else:
             return redirect(url_for('courseFeedT', teacherID=userID))
     else:
@@ -28,7 +28,7 @@ def teacherLogin():
         role, userID = currentID.split(":", 1)
         
         if role == "student":
-            return redirect(url_for('courseFeed', studentID=userID))
+            return redirect(url_for('student.courseFeed', studentID=userID))
         else:
             return redirect(url_for('courseFeedT', teacherID=userID))
     else:

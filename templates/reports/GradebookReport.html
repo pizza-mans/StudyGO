@@ -24,7 +24,7 @@
 		<tr>
 			<td>
 				{% if teacher is not defined %}
-				<a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">
+				<a href="{{ url_for('student.assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">
 				{% else %}
 					{% if submission.submissionID is not none %}
 					<a href="{{ url_for('setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=submission.submissionID) }}">
@@ -64,7 +64,7 @@
 					{{ submission.feedback[:17] }}
 					{% if submission.feedback | length > 17 %}
 						{% if teacher is not defined %}
-							<a href="{{ url_for('assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">...</a>
+							<a href="{{ url_for('student.assignmentView', sectionID=section.sectionID, studentID=student.studentID, assignmentID=assignment.assignmentID) }}">...</a>
 						{% else %}
 							<a href="{{ url_for('setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=submission.submissionID) }}">
 							...</a>

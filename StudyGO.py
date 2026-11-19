@@ -65,6 +65,8 @@ from helpers.auth import (
     studentHasNoGradeForAssignment)
 from routes.login_logout import login_logout_bp
 from routes.downloads import downloads_bp
+from routes.student import student_bp
+#from routes.teacher import teacher_bp
 
 app = Flask(__name__)
 
@@ -92,7 +94,7 @@ login_manager.login_message = "Please log in to access this page."
 login_manager.login_message_category = "error"
 
 # register blueprints
-#app.register_blueprint(student_bp)
+app.register_blueprint(student_bp)
 #app.register_blueprint(teacher_bp)
 app.register_blueprint(login_logout_bp)
 app.register_blueprint(downloads_bp)
@@ -107,7 +109,7 @@ def home():
         role, userID = currentID.split(":", 1)
         
         if role == "student":
-            return redirect(url_for('courseFeed', studentID=userID))
+            return redirect(url_for('student.courseFeed', studentID=userID))
         else:
             return redirect(url_for('courseFeedT', teacherID=userID))
     else:
@@ -156,21 +158,7 @@ def injectLogoutForm():
 
 
 ## ------------------------- COURSES ------------------------- ##
-@app.route('/CourseFeed/<int:studentID>')
-@role_required("student")
-@current_user_matches("studentID")
-def courseFeed(studentID):
-    # Get student
-    student = getStudentByID(studentID)
-    
-    # Get sections and then render_template within session to access course relationship
-    with SessionSGO() as session:
-        # Get sections where student is enrolled in, sorted by courseID and sectionID
-        sections = session.scalars(select(CourseSection).join(Enrollment).where(Enrollment.studentID == studentID)
-                                    .order_by(CourseSection.courseID.asc(), CourseSection.sectionID.asc())).all()
 
-        # Render Course feed template for student
-        return render_template('student/CourseFeed.html', student=student, sections=sections)
 
 @app.route('/CourseFeedT/<int:teacherID>')
 @role_required("teacher")
@@ -195,19 +183,7 @@ def courseFeedT(teacherID):
 
 ## ------LESSONS ------------------------------------------------ ##
 
-# Lesson Feed Student View
-@app.route('/LessonFeed/<int:sectionID>/<int:studentID>')
-@role_required("student")
-@current_user_matches("studentID")
-@current_user_is_in("sectionID")
-def lessonFeed(sectionID, studentID):
-    # Get lessons, section, student and course from SGO.db
-    lessons = getLessonsBySectionID(sectionID)
-    section = getSectionByID(sectionID)
-    student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
-    
-    return render_template('student/LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
+
 
 # Lesson Feed Teacher View
 @app.route('/LessonFeedT/<int:sectionID>/<int:teacherID>')
@@ -223,21 +199,7 @@ def lessonFeedT(sectionID, teacherID):
     
     return render_template('teacher/LessonFeedT.html', course=course, section=section, teacher=teacher, lessons=lessons)
 
-# Lesson View Student View
-@app.route('/LessonView/<int:sectionID>/<int:studentID>/<int:lessonID>')
-@role_required("student")
-@current_user_matches("studentID")
-@current_user_is_in("sectionID")
-@verify(lessonBelongsToSection, "lessonID", "sectionID")
-def lessonView(sectionID, studentID, lessonID):
-    # Get corresponding section, lesson, lesson files, student, and course
-    section = getSectionByID(sectionID)
-    lesson = getLessonByID(lessonID)
-    lessonFiles = getLessonFilesByLessonID(lessonID)
-    student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
-    
-    return render_template('student/LessonView.html', course=course, section=section, student=student, lesson=lesson, lessonFiles=lessonFiles)
+
 
 # Lesson View Teacher View
 @app.route('/LessonViewT/<int:sectionID>/<int:teacherID>/<int:lessonID>')
@@ -260,18 +222,7 @@ def lessonViewT(sectionID, teacherID, lessonID):
 
 
 ## ------ ASSIGNMENTS --------------------------------------------- ##
-# Assignment Feed Student View
-@app.route('/AssignmentFeed/<int:sectionID>/<int:studentID>')
-@role_required("student")
-@current_user_matches("studentID")
-@current_user_is_in("sectionID")
-def assignmentFeed(sectionID, studentID):
-    # Get assignments, section, student and course from SGO.db
-    assignments = getAssignmentsBySectionID(sectionID)
-    section = getSectionByID(sectionID)
-    student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
-    return render_template('student/AssignmentFeed.html', course=course, section=section, student=student, assignments=assignments)
+
 
 # Assignment Feed Teacher View
 @app.route('/AssignmentFeedT/<int:sectionID>/<int:teacherID>')
@@ -287,33 +238,6 @@ def assignmentFeedT(sectionID, teacherID):
     
     return render_template('teacher/AssignmentFeedT.html', course=course, section=section, teacher=teacher, assignments=assignments)
 
-# Assignment View Student View
-@app.route('/AssignmentView/<int:sectionID>/<int:studentID>/<int:assignmentID>')
-@role_required("student")
-@current_user_matches("studentID")
-@current_user_is_in("sectionID")
-@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
-def assignmentView(sectionID, studentID, assignmentID):
-    # Get section, assignment and its files, student, and course
-    section = getSectionByID(sectionID)
-    assignment = getAssignmentByID(assignmentID)
-    assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
-    student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
-    
-    with SessionSGO() as session:
-        # get gradedSubmission if it exists
-        gradedSubmission = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID, 
-                                                                    Submission.grade != None)).one_or_none()
-        
-        # get submissions except for gradedSubmission (if it exists)
-        if gradedSubmission:
-            submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID, 
-                                                                    Submission.submissionID != gradedSubmission.submissionID).order_by(Submission.dateSubmitted.desc())).all()
-        else:
-            submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID,).order_by(Submission.dateSubmitted.desc())).all()
-            
-        return render_template('student/AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, gradedSubmission=gradedSubmission, submissions=submissions)   
 
 # Assignment View Teacher View
 @app.route('/AssignmentViewT/<int:sectionID>/<int:teacherID>/<int:assignmentID>')
@@ -335,21 +259,7 @@ def assignmentViewT(sectionID, teacherID, assignmentID):
 
 # ------- GRADEBOOK ---------------------------------------------- ##
 
-# Gradebook Feed Student View
-@app.route('/GradebookFeed/<int:sectionID>/<int:studentID>')
-@role_required("student")
-@current_user_matches("studentID")
-@current_user_is_in("sectionID")
-def gradebookFeed(sectionID, studentID):
-    # Get course, section, and student 
-    course = getCourseBySectionID(sectionID)
-    section = getSectionByID(sectionID)
-    student = getStudentByID(studentID)
-    
-    # create gradebook list with (assignment, latestSub) tuples, sorted by assignmentID (ascending)
-    gradebook = prepareGradebookList(studentID, sectionID)
-    
-    return render_template('student/GradebookFeed.html', course=course, section=section, student=student, gradebook=gradebook, now=datetime.now())
+
 
 # Gradebook List Teacher View
 @app.route('/GradebookList/<int:sectionID>/<int:teacherID>')
@@ -784,50 +694,6 @@ def deleteAssignment(assignmentID, teacherID):
                 app.logger.exception("Could not delete assignment attachment: %s", path)
 
     return redirect(url_for('assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
-
-
-
-# ----- SUBMISSION --------------------------------------------------------------------------------------- ##
-# Create submission
-@app.route('/Submission/Create/<int:sectionID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])
-@role_required("student")
-@current_user_matches("studentID")
-@current_user_is_in("sectionID")
-@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
-@verify(studentHasNoGradeForAssignment, "studentID", "assignmentID")
-def createSubmission(sectionID, assignmentID, studentID):
-    form = SubmissionForm()
-    
-    # Get section, assignment, student, and course
-    section = getSectionByID(sectionID)
-    assignment = getAssignmentByID(assignmentID);
-    student = getStudentByID(studentID)
-    course = getCourseBySectionID(sectionID)
-
-    # When valid form is submitted
-    if form.validate_on_submit():
-        fileError = validateSubmissionFiles(form.submissionFiles.data or [])
-
-        if fileError:
-            form.submissionFiles.errors.append(fileError)
-
-            return render_template('forms/SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
-        
-        with SessionSGO.begin() as session:
-            newSubmission = Submission(assignmentID=assignmentID, studentID=studentID, dateSubmitted=datetime.now()) # grade can be null/unassigned initially
-
-            session.add(newSubmission)
-            session.flush()  # Generate the new submissionID
-
-            saveSubmissionFiles(form.submissionFiles.data or [], newSubmission.submissionID, assignmentID, session)
-
-        return redirect(url_for('assignmentFeed', sectionID=sectionID, studentID=studentID))
-
-    return render_template('forms/SubmissionForm.html', form=form, course=course, section=section, assignment=assignment, student=student)
-
-
-
-
 
 
 

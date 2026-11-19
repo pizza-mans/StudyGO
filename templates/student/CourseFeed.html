@@ -15,7 +15,7 @@
 	{% for section in sections %}
 	<li>
 		<h2>
-			<a href="{{ url_for('lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">
+			<a href="{{ url_for('student.lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">
 				{{ section.courseID }}-{{ section.sectionID }}--{{ section.course.name }}-{{ section.sectionNumber }}
 			</a>
 		</h2>
