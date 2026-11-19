@@ -93,7 +93,24 @@ def current_user_can_download(fileID_in_url, checkFunctionS, checkFunctionT):
         return wrapped
     return decorator
 
-
+# decorator to handle other 2 argument AUTH checks
+def verify(checkFunction, ID1_in_url, ID2_in_url):
+    def decorator(view_function):
+        @wraps(view_function)
+        def wrapped(*args, **kwargs):
+            if not checkFunction(kwargs.get(ID1_in_url), kwargs.get(ID2_in_url)):
+                if checkFunction == submissionIsMostRecent:
+                    flash("A more recent submission for this assignment exists.", "error")
+                    return redirect(url_for('submissionFeedT2', sectionID=kwargs.get("sectionID"), teacherID=kwargs.get("teacherID"), assignmentID=kwargs.get("assignmentID")))
+                elif checkFunction == studentHasNoGradeForAssignment:
+                    flash("A submission for this assignment has already been graded.", "error")
+                    return redirect(url_for('assignmentView', sectionID=kwargs.get("sectionID"), studentID=kwargs.get("studentID"), assignmentID=kwargs.get("assignmentID")))
+                else:
+                    abort(403)
+                
+            return view_function(*args, **kwargs)
+        return wrapped
+    return decorator
 
 
 
@@ -293,10 +310,10 @@ def studentCanAccessSubmissionFile(studentID, submissionFileID):
 
 
 
-# student has a graded submission for assignment check
-def studentHasGradeForAssignment(studentID, assignmentID):
+# student has no graded submission for assignment check
+def studentHasNoGradeForAssignment(studentID, assignmentID):
     with SessionSGO() as session:
         gradedSubmission = session.scalar(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID, 
                                                                     Submission.grade.is_not(None)))
     
-    return gradedSubmission is not None
+    return gradedSubmission is None

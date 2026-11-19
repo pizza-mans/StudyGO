@@ -46,6 +46,7 @@ from helpers.auth import (
     current_user_matches,
     current_user_is_in,
     current_user_can_access,
+    verify,
     handleLogin,
     teacherIsAssignedSection,
     studentIsEnrolledInSection,
@@ -61,7 +62,7 @@ from helpers.auth import (
     studentCanAccessLessonFile,
     studentCanAccessAssignmentFile,
     studentCanAccessSubmissionFile,
-    studentHasGradeForAssignment)
+    studentHasNoGradeForAssignment)
 from routes.login_logout import login_logout_bp
 from routes.downloads import downloads_bp
 
@@ -227,11 +228,8 @@ def lessonFeedT(sectionID, teacherID):
 @role_required("student")
 @current_user_matches("studentID")
 @current_user_is_in("sectionID")
+@verify(lessonBelongsToSection, "lessonID", "sectionID")
 def lessonView(sectionID, studentID, lessonID):
-    # AUTH: confirm lesson belongs to section, abort with forbidden request if not
-    if not lessonBelongsToSection(lessonID, sectionID):
-        abort(403)
-    
     # Get corresponding section, lesson, lesson files, student, and course
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
@@ -246,11 +244,8 @@ def lessonView(sectionID, studentID, lessonID):
 @role_required("teacher")
 @current_user_matches("teacherID")
 @current_user_is_in("sectionID")
+@verify(lessonBelongsToSection, "lessonID", "sectionID")
 def lessonViewT(sectionID, teacherID, lessonID):
-    # AUTH: confirm lesson belongs to section, abort with forbidden request if not
-    if not lessonBelongsToSection(lessonID, sectionID):
-        abort(403)
-    
     # Get corresponding section, lesson, lesson files, teacher, and course
     section = getSectionByID(sectionID)
     lesson = getLessonByID(lessonID)
@@ -297,12 +292,9 @@ def assignmentFeedT(sectionID, teacherID):
 @role_required("student")
 @current_user_matches("studentID")
 @current_user_is_in("sectionID")
+@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
 def assignmentView(sectionID, studentID, assignmentID):
-    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
-    if not assignmentBelongsToSection(assignmentID, sectionID):
-        abort(403)
-    
-    
+    # Get section, assignment and its files, student, and course
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
@@ -328,12 +320,9 @@ def assignmentView(sectionID, studentID, assignmentID):
 @role_required("teacher")
 @current_user_matches("teacherID")
 @current_user_is_in("sectionID")
+@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
 def assignmentViewT(sectionID, teacherID, assignmentID):
-    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
-    if not assignmentBelongsToSection(assignmentID, sectionID):
-        abort(403)
-    
-    
+    # Get section, assignment and its files, teacher, and course
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID)
     assignmentFiles = getAssignmentFilesByAssignmentID(assignmentID)
@@ -385,12 +374,8 @@ def gradebookListT(sectionID, teacherID):
 @role_required("teacher")
 @current_user_matches("teacherID")
 @current_user_is_in("sectionID")
+@verify(studentIsEnrolledInSection, "studentID", "sectionID")
 def gradebookFeedT(sectionID, teacherID, studentID):
-    # AUTH: confirm student of studentID is in section of sectionID, abort with forbidden request if not
-    if not studentIsEnrolledInSection(studentID, sectionID):
-        abort(403)
-    
-    
     # Get course, section, teacher, and student 
     course = getCourseBySectionID(sectionID)
     section = getSectionByID(sectionID)
@@ -429,12 +414,9 @@ def submissionFeedT1(sectionID, teacherID):
 @role_required("teacher")
 @current_user_matches("teacherID")
 @current_user_is_in("sectionID")
+@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
 def submissionFeedT2(sectionID, teacherID, assignmentID):
-    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
-    if not assignmentBelongsToSection(assignmentID, sectionID):
-        abort(403)
-    
-    
+    # Get section, teacher, course, and assignment
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
@@ -464,25 +446,14 @@ def submissionFeedT2(sectionID, teacherID, assignmentID):
 @role_required("teacher")
 @current_user_matches("teacherID")
 @current_user_is_in("sectionID")
+@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
+@verify(studentIsEnrolledInSection, "studentID", "sectionID")
+@verify(submissionBelongsToStudent, "submissionID", "studentID")
+@verify(submissionIsMostRecent, "studentID", "submissionID")
 def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
-    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
-    if not assignmentBelongsToSection(assignmentID, sectionID):
-        abort(403)
-    
-    # AUTH: confirm student of studentID is in section of sectionID, abort with forbidden request if not
-    if not studentIsEnrolledInSection(studentID, sectionID):
-        abort(403)
-    
-    # AUTH: confirm submission belongs to student, abort with forbidden request if not
-    if not submissionBelongsToStudent(submissionID, studentID):
-        abort(403)
-    
-    #AUTH: confirm submission being graded is student's most recent submission, force them back to submissionFeedT2 if not
-    if not submissionIsMostRecent(studentID, submissionID):
-        flash("A more recent submission for this assignment exists.", "error")
-        return redirect(url_for('submissionFeedT2', sectionID=sectionID, teacherID=teacherID, assignmentID=assignmentID))
-    
     form = SetGradeForm()
+    
+    # Get section, teacher, course, submissionFiles, and assignment
     section = getSectionByID(sectionID)
     teacher = getTeacherByID(teacherID)
     course = getCourseBySectionID(sectionID)
@@ -490,9 +461,10 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
     assignment = getAssignmentByID(assignmentID)
 
     with SessionSGO.begin() as session:
+        # load submission being graded
         submission = session.get(Submission, submissionID)
         
-        # Fill in text boxes on the page with data if the submission has grade and or feedback
+        # Fill in text boxes on the page with previous grade and feedback if it exists
         if request.method == 'GET':
             form.grade.data = submission.grade
             form.feedback.data = submission.feedback
@@ -512,19 +484,10 @@ def setGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
 @role_required("teacher")
 @current_user_matches("teacherID")
 @current_user_is_in("sectionID")
+@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
+@verify(studentIsEnrolledInSection, "studentID", "sectionID")
+@verify(submissionBelongsToStudent, "submissionID", "studentID")
 def clearGradeT(sectionID, teacherID, assignmentID, studentID, submissionID):
-    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
-    if not assignmentBelongsToSection(assignmentID, sectionID):
-        abort(403)
-    
-    # AUTH: confirm student of studentID is in section of sectionID, abort with forbidden request if not
-    if not studentIsEnrolledInSection(studentID, sectionID):
-        abort(403)
-    
-    # AUTH: confirm submission belongs to student, abort with forbidden request if not
-    if not submissionBelongsToStudent(submissionID, studentID):
-        abort(403)
-    
     # get submission and set it's grade and feedback to None
     with SessionSGO() as session:
         with session.begin():
@@ -583,6 +546,8 @@ def createLesson(sectionID, teacherID):
 @current_user_matches("teacherID")
 @current_user_can_access("lessonID", teacherCanAccessLesson)
 def editLesson(lessonID, teacherID):
+    form = LessonForm()
+    
     # Get section, course, and teacher
     section = getSectionByLessonID(lessonID)
     course = getCourseBySectionID(section.sectionID)
@@ -595,8 +560,6 @@ def editLesson(lessonID, teacherID):
 
         if lesson is None:
             abort(404)
-
-        form = LessonForm()
 
         # Fill in text boxes with pre-existing data about lesson
         if request.method == 'GET':
@@ -720,6 +683,8 @@ def createAssignment(sectionID, teacherID):
 @current_user_matches("teacherID")
 @current_user_can_access("assignmentID", teacherCanAccessAssignment)
 def editAssignment(assignmentID, teacherID):
+    form = AssignmentForm()
+    
     # Get section, course, and teacher
     section = getSectionByAssignmentID(assignmentID)
     course = getCourseBySectionID(section.sectionID)
@@ -732,8 +697,6 @@ def editAssignment(assignmentID, teacherID):
 
         if assignment is None:
             abort(404)
-
-        form = AssignmentForm()
 
         # Fill form text boxes with pre-existing assignment data
         if request.method == 'GET':
@@ -830,17 +793,12 @@ def deleteAssignment(assignmentID, teacherID):
 @role_required("student")
 @current_user_matches("studentID")
 @current_user_is_in("sectionID")
+@verify(assignmentBelongsToSection, "assignmentID", "sectionID")
+@verify(studentHasNoGradeForAssignment, "studentID", "assignmentID")
 def createSubmission(sectionID, assignmentID, studentID):
-    # AUTH: confirm assignment belongs to section, abort with forbidden request if not
-    if not assignmentBelongsToSection(assignmentID, sectionID):
-        abort(403)
-    
-    # AUTH: confirm logged in studentID doesn't already have graded submission for assignment, force them back to assignmentView if so
-    if studentHasGradeForAssignment(studentID, assignmentID):
-        flash("A submission for this assignment has already been graded.", "error")
-        return redirect(url_for('assignmentView', sectionID=sectionID, studentID=studentID, assignmentID=assignmentID))
-    
     form = SubmissionForm()
+    
+    # Get section, assignment, student, and course
     section = getSectionByID(sectionID)
     assignment = getAssignmentByID(assignmentID);
     student = getStudentByID(studentID)
