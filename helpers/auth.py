@@ -101,10 +101,10 @@ def verify(checkFunction, ID1_in_url, ID2_in_url):
             if not checkFunction(kwargs.get(ID1_in_url), kwargs.get(ID2_in_url)):
                 if checkFunction == submissionIsMostRecent:
                     flash("A more recent submission for this assignment exists.", "error")
-                    return redirect(url_for('submissionFeedT2', sectionID=kwargs.get("sectionID"), teacherID=kwargs.get("teacherID"), assignmentID=kwargs.get("assignmentID")))
+                    return redirect(url_for('teacher.submissionFeedT2', sectionID=kwargs.get("sectionID"), teacherID=kwargs.get("teacherID"), assignmentID=kwargs.get("assignmentID")))
                 elif checkFunction == studentHasNoGradeForAssignment:
                     flash("A submission for this assignment has already been graded.", "error")
-                    return redirect(url_for('assignmentView', sectionID=kwargs.get("sectionID"), studentID=kwargs.get("studentID"), assignmentID=kwargs.get("assignmentID")))
+                    return redirect(url_for('student.assignmentView', sectionID=kwargs.get("sectionID"), studentID=kwargs.get("studentID"), assignmentID=kwargs.get("assignmentID")))
                 else:
                     abort(403)
                 
@@ -138,7 +138,7 @@ def handleLogin(role):
             if role == "student":
                 return redirect(url_for('student.courseFeed', studentID=userID))
             else:
-                return redirect(url_for('courseFeedT', teacherID=userID))
+                return redirect(url_for('teacher.courseFeedT', teacherID=userID))
         
         flash("Invalid username or password.", "error")
 
