@@ -1,6 +1,6 @@
 from flask import Flask, render_template, url_for, request, redirect, flash
 from flask_login import LoginManager, current_user
-from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
+from SGO_db_INIT import SessionSGO, Student, Teacher
 from SGO_forms import LogoutForm
 import os
 from helpers.auth import StudyGOUser
