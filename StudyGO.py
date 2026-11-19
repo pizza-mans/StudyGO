@@ -1,68 +1,9 @@
-from flask import Flask, render_template, url_for, request, abort, redirect, flash, send_file
-from flask_login import LoginManager, current_user, login_required, logout_user
+from flask import Flask, render_template, url_for, request, redirect, flash
+from flask_login import LoginManager, current_user
 from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
-from SGO_queries import (
-    getLessonsBySectionID, 
-    getCourseBySectionID, 
-    getStudentsBySectionID, 
-    getAssignmentsBySectionID, 
-    getSectionByLessonID, 
-    getLessonFilesByLessonID, 
-    getSectionByAssignmentID, 
-    getAssignmentFilesByAssignmentID, 
-    getSubmissionFilesBySubmissionID, 
-    getSubmissionsByAssignmentID, 
-    getSortedSubmissionsByStudentID, 
-    getSubmissionsByStudentID, 
-    getEnrollmentsByStudentID, 
-    getSectionByID, 
-    getStudentByID, 
-    getTeacherByID, 
-    getLessonByID, 
-    getAssignmentByID, 
-    getSubmissionByID, 
-    getLessonFileByID, 
-    getAssignmentFileByID, 
-    getSubmissionFileByID)
-from SGO_forms import (
-    LogoutForm,
-    LessonForm,
-    AssignmentForm,
-    SubmissionForm,
-    SetGradeForm)
+from SGO_forms import LogoutForm
 import os
-from datetime import datetime
-from sqlalchemy import select, func
-from helpers.backend import (
-    prepareGradebookList, 
-    validateFilesAllowNone, 
-    validateSubmissionFiles, 
-    saveLessonFiles, 
-    saveAssignmentFiles, 
-    saveSubmissionFiles)
-from helpers.auth import (
-    StudyGOUser,
-    role_required,
-    current_user_matches,
-    current_user_is_in,
-    current_user_can_access,
-    verify,
-    handleLogin,
-    teacherIsAssignedSection,
-    studentIsEnrolledInSection,
-    lessonBelongsToSection,
-    assignmentBelongsToSection,
-    submissionBelongsToStudent,
-    submissionIsMostRecent,
-    teacherCanAccessLesson,
-    teacherCanAccessAssignment,
-    teacherCanAccessLessonFile,
-    teacherCanAccessAssignmentFile,
-    teacherCanAccessSubmissionFile,
-    studentCanAccessLessonFile,
-    studentCanAccessAssignmentFile,
-    studentCanAccessSubmissionFile,
-    studentHasNoGradeForAssignment)
+from helpers.auth import StudyGOUser
 from routes.login_logout import login_logout_bp
 from routes.downloads import downloads_bp
 from routes.student import student_bp
@@ -84,14 +25,17 @@ os.makedirs(app.config['LESSON_FOLDER'], exist_ok=True)
 os.makedirs(app.config['ASSIGNMENT_FOLDER'], exist_ok=True)
 os.makedirs(app.config['SUBMISSION_FOLDER'], exist_ok=True)
 
+
 login_manager = LoginManager()
 login_manager.init_app(app)
 
-# redirects unauthenticated visitors here
+# redirects unauthenticated visitors here...
 login_manager.login_view = "home"
-# with the following flash message and category
+
+# ...with the following flash message and category
 login_manager.login_message = "Please log in to access this page."
 login_manager.login_message_category = "error"
+
 
 # register blueprints
 app.register_blueprint(student_bp)
