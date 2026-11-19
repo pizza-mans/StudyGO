@@ -67,6 +67,7 @@ def lessonFeed(sectionID, studentID):
     
     return render_template('student/LessonFeed.html', course=course, section=section, student=student, lessons=lessons)
 
+
 # Lesson View Student View
 @student_bp.route('/LessonView/<int:sectionID>/<int:studentID>/<int:lessonID>')
 @role_required("student")
@@ -132,7 +133,7 @@ def assignmentView(sectionID, studentID, assignmentID):
 
 
 
-# ------------------------ GRADEBOOK ----------------------------- ##
+## ------------------------ GRADEBOOK ----------------------------- ##
 
 # Gradebook Feed Student View
 @student_bp.route('/GradebookFeed/<int:sectionID>/<int:studentID>')
@@ -152,7 +153,7 @@ def gradebookFeed(sectionID, studentID):
 
 
 
-# ------------------------------ SUBMISSION ----------------------------- ##
+## ------------------------------ SUBMISSION ----------------------------- ##
 
 # Create submission
 @student_bp.route('/Submission/Create/<int:sectionID>/<int:assignmentID>/<int:studentID>', methods=['GET', 'POST'])

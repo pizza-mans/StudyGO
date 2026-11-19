@@ -16,7 +16,7 @@ def studentLogin():
         if role == "student":
             return redirect(url_for('student.courseFeed', studentID=userID))
         else:
-            return redirect(url_for('courseFeedT', teacherID=userID))
+            return redirect(url_for('teacher.courseFeedT', teacherID=userID))
     else:
         return handleLogin("student")
 
@@ -30,7 +30,7 @@ def teacherLogin():
         if role == "student":
             return redirect(url_for('student.courseFeed', studentID=userID))
         else:
-            return redirect(url_for('courseFeedT', teacherID=userID))
+            return redirect(url_for('teacher.courseFeedT', teacherID=userID))
     else:
         return handleLogin("teacher")
 

@@ -10,7 +10,7 @@
 <ul class="elements">
 	{% for student in students %}
 	<li>
-			<a href="{{ url_for('gradebookFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID, studentID = student.studentID) }}">
+			<a href="{{ url_for('teacher.gradebookFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID, studentID = student.studentID) }}">
 				{{ student.firstName }} {{ student.lastName }} - ID#{{ student.studentID }}
 			</a>
 	</li>
