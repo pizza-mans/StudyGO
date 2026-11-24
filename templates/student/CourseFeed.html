@@ -11,15 +11,15 @@
 
 {% block main %}
 {% if sections %}
-<ul>
+<ul class="elements">
 	{% for section in sections %}
 	<li>
-		<h2>
 			<a href="{{ url_for('student.lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">
-				{{ section.courseID }}-{{ section.sectionID }}--{{ section.course.name }}-{{ section.sectionNumber }}
+				<div class="courseTitle">
+					{{ section.courseID }}-{{ section.sectionID }}--{{ section.course.name }}-{{ section.sectionNumber }}
+				</div>
+				<div class="courseDesc">{{ section.course.description }}</div>
 			</a>
-		</h2>
-		<p>{{ section.course.description }}</p>
 	</li>
 	{% endfor %}
 </ul>

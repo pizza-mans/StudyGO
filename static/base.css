@@ -68,6 +68,9 @@ main {
             color: #3399FF;
         }
 
+.mainContent {
+    margin-left: 25px;
+}
 
 /* ---------    HEADER/FOOTER   ------------*/
 
@@ -194,7 +197,13 @@ header a, footer a {
             color: black;
         }
 
-
+        .elements .courseTitle {
+            font-size: 25px;
+        }
+        .elements .courseDesc {
+            font-weight: normal;
+            margin-top: 30px;
+        }
 
 /* ------------ Buttons ------------ */
 .actions {
@@ -456,6 +465,12 @@ tfoot td:nth-child(3) {
 .error {
     color: #990000;
     background-color: #ffcccc;
+    width: 40%;
+    padding-left: 10px;
+    padding-top: 5px;
+    padding-bottom: 5px;
+    margin-top: 10px;
+    margin-bottom: 10px;
 }
 
 .success {

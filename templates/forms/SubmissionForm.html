@@ -22,17 +22,18 @@
 	</a>
 </div>
 
-<h2>Instructions</h2>
-<p>{{ assignment.textContent }}</p>
-<p>Point Value: {{ assignment.pointValue }}</p>
-<p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
+<div class="mainContent">
+	<h2>Instructions</h2>
+	<p>{{ assignment.textContent }}</p>
+	<p>Point Value: {{ assignment.pointValue }}</p>
+	<p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
-{% if assignmentFiles %}
-<h5>Assignment Materials</h5>
-{% for file in assignmentFiles %}
+	{% if assignmentFiles %}
+	<h5>Assignment Materials</h5>
+	{% for file in assignmentFiles %}
 	<p><a href="{{ url_for('downloads.downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
-{% endfor %}
-{% endif %}
+	{% endfor %}
+	{% endif %}
 
 	<form method="POST" enctype="multipart/form-data">
 		{{ form.hidden_tag() }}
@@ -63,4 +64,5 @@
 		</div>
 		{{ form.submit() }}
 	</form>
+</div>
 {% endblock %}

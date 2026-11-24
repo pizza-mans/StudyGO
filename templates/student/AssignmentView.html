@@ -21,43 +21,45 @@
         </svg>
     </a>
 </div>
-<div>
-    <h2>Instructions</h2>
-    <p class="keepTextFormat">{{ assignment.textContent }}</p>
-    <p>Point Value: {{ assignment.pointValue }}</p>
-    <p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
+<div class="mainContent">
+    <div>
+        <h2>Instructions</h2>
+        <p class="keepTextFormat">{{ assignment.textContent }}</p>
+        <p>Point Value: {{ assignment.pointValue }}</p>
+        <p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
-    <h5>Assignment Materials</h5>
-    {% for file in assignmentFiles %}
-    <p><a href="{{ url_for('downloads.downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
-    {% else %}
-    <p>No materials have been uploaded.</p>
-    {% endfor %}
-</div>
-<div>
-    {% if gradedSubmission %}
-    <h3>ID#{{ gradedSubmission.submissionID }} -- {{ gradedSubmission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</h3>
-    <p>Score: {{ gradedSubmission.grade }}/{{ assignment.pointValue }}</p>
-    <p class="keepTextFormat">Feedback: <br>{{ gradedSubmission.feedback }}</p>
-    <ul>
-        {% for file in gradedSubmission.submissionFiles %}
-        <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+        <h5>Assignment Materials</h5>
+        {% for file in assignmentFiles %}
+        <p><a href="{{ url_for('downloads.downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
+        {% else %}
+        <p>No materials have been uploaded.</p>
         {% endfor %}
-    </ul>
-    {% else %}
-    <h3><a href="{{ url_for('student.createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a></h3>
-    {% endif %}
+    </div>
+    <div>
+        {% if gradedSubmission %}
+        <h3>ID#{{ gradedSubmission.submissionID }} -- {{ gradedSubmission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</h3>
+        <p>Score: {{ gradedSubmission.grade }}/{{ assignment.pointValue }}</p>
+        <p class="keepTextFormat">Feedback: <br>{{ gradedSubmission.feedback }}</p>
+        <ul>
+            {% for file in gradedSubmission.submissionFiles %}
+            <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <h3><a href="{{ url_for('student.createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a></h3>
+        {% endif %}
 
-    {% if submissions %}
-    <h5>Submission History</h5>
-    {% for submission in submissions %}
-    <p>ID#{{ submission.submissionID }} -- {{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</p>
-    <ul>
-        {% for file in submission.submissionFiles %}
-        <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+        {% if submissions %}
+        <h5>Submission History</h5>
+        {% for submission in submissions %}
+        <p>ID#{{ submission.submissionID }} -- {{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</p>
+        <ul>
+            {% for file in submission.submissionFiles %}
+            <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+            {% endfor %}
+        </ul>
         {% endfor %}
-    </ul>
-    {% endfor %}
-    {% endif %}
+        {% endif %}
+    </div>
 </div>
 {% endblock %}

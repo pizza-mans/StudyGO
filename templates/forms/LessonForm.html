@@ -22,49 +22,52 @@
 	</a>
 </div>
 
-<form method="POST" enctype="multipart/form-data">
-	{{ form.hidden_tag() }}
+<div class="mainContent">
+	<form method="POST" enctype="multipart/form-data">
+		{{ form.hidden_tag() }}
 
-	<div class="formElement">
-		<div>{{ form.title.label }}</div>
+		<div class="formElement">
+			<div>{{ form.title.label }}</div>
 
-		<div>{{ form.title() }}
-			{% for error in form.title.errors %}
-			<p>{{ error }}</p>
-			{% endfor %}
+			<div>
+				{{ form.title() }}
+				{% for error in form.title.errors %}
+				<p>{{ error }}</p>
+				{% endfor %}
+			</div>
 		</div>
-	</div>
 
-	<div class="formElement">
-		<div>{{ form.textContent.label }}</div>
-		<div>{{ form.textContent(rows=10, cols=50) }}</div>
-	</div>
+		<div class="formElement">
+			<div>{{ form.textContent.label }}</div>
+			<div>{{ form.textContent(rows=10, cols=50) }}</div>
+		</div>
 
-	<div class="formElementAttachments">
-		<div>{{ form.lessonFiles.label }}</div>
-		<div>{{ form.lessonFiles(multiple=True) }}</div>
+		<div class="formElementAttachments">
+			<div>{{ form.lessonFiles.label }}</div>
+			<div>{{ form.lessonFiles(multiple=True) }}</div>
 
-		{% for error in form.lessonFiles.errors %}
-		<p class="error">{{ error }}</p>
-		{% endfor %}
-	
-		{% if lesson is defined %}
+			{% for error in form.lessonFiles.errors %}
+			<p class="error">{{ error }}</p>
+			{% endfor %}
+
+			{% if lesson is defined %}
 
 			<h3>Existing Attachments</h3>
 			{% if lesson.lessonFiles %}
 			{% for file in lesson.lessonFiles %}
 
-				<p>{{ file.originalName }}</p>
-				<label><input type="checkbox" name="remove_file_ids" value="{{ file.lessonFileID }}">Remove</label>
+			<p>{{ file.originalName }}</p>
+			<label><input type="checkbox" name="remove_file_ids" value="{{ file.lessonFileID }}">Remove</label>
 
 			{% endfor %}
 			{% else %}
 			<p>No attachments currently uploaded.</p>
 			{% endif %}
 
-		{% endif %}
-	</div>
+			{% endif %}
+		</div>
 
-	<div class="formSubmitAction">{{ form.submit() }}</div>
-</form>
+		<div class="formSubmitAction">{{ form.submit() }}</div>
+	</form>
+</div>
 {% endblock %}
