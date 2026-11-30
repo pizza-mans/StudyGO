@@ -1,5 +1,5 @@
-from SGO_db_INIT import LessonFile, AssignmentFile, Submission, SubmissionFile
-from SGO_queries import getAssignmentsBySectionID, getSortedSubmissionsByStudentID
+from db.SGO.SGO_init import LessonFile, AssignmentFile, Submission, SubmissionFile
+from db.SGO.queries import getAssignmentsBySectionID, getSortedSubmissionsByStudentID
 from flask import current_app
 import os
 import uuid

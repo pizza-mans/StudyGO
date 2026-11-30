@@ -1,5 +1,5 @@
 from sqlalchemy import select
-from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
+from .SGO_init import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 
 # get X by sectionID
 def getLessonsBySectionID(sectionID):

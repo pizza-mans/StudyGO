@@ -3,9 +3,11 @@ from datetime import datetime
 from sqlalchemy import create_engine, String, ForeignKey, Text, DateTime, select, UniqueConstraint
 from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column, relationship, sessionmaker
 from werkzeug.security import generate_password_hash
+from pathlib import Path
 
 # connect to db
-engine = create_engine("sqlite:///SGO.db", echo=True)
+DB_PATH = Path(__file__).resolve().parent / "SGO.db"
+engine = create_engine(f"sqlite:///{DB_PATH}", echo=True)
 SessionSGO = sessionmaker(bind=engine)
 
 

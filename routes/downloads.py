@@ -8,7 +8,7 @@ from helpers.auth import (
     studentCanAccessLessonFile,
     studentCanAccessAssignmentFile,
     studentCanAccessSubmissionFile)
-from SGO_queries import (
+from db.SGO.queries import (
     getLessonFileByID, 
     getAssignmentFileByID, 
     getSubmissionFileByID)

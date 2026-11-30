@@ -1,7 +1,7 @@
 from flask import Flask, render_template, url_for, request, redirect, flash
 from flask_login import LoginManager, current_user
-from SGO_db_INIT import SessionSGO, Student, Teacher
-from SGO_forms import LogoutForm
+from db.SGO.SGO_init import SessionSGO, Student, Teacher
+from db.SGO.forms import LogoutForm
 import os
 from helpers.auth import StudyGOUser
 from routes.login_logout import login_logout_bp

@@ -2,8 +2,8 @@ from flask import Blueprint, render_template, url_for, redirect, abort, current_
 from sqlalchemy import select, func
 from datetime import datetime
 import os
-from SGO_db_INIT import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
-from SGO_queries import (
+from db.SGO.SGO_init import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
+from db.SGO.queries import (
     getTeacherByID,
     getLessonByID,
     getLessonsBySectionID,
@@ -18,7 +18,7 @@ from SGO_queries import (
     getCourseBySectionID,
     getStudentByID,
     getStudentsBySectionID)
-from SGO_forms import LessonForm, AssignmentForm, SetGradeForm
+from db.SGO.forms import LessonForm, AssignmentForm, SetGradeForm
 from helpers.backend import (
     prepareGradebookList,
     validateFilesAllowNone,

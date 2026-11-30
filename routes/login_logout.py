@@ -1,6 +1,6 @@
 from flask import Blueprint, url_for, abort, redirect, flash
 from flask_login import current_user, login_required, logout_user
-from SGO_forms import LogoutForm
+from db.SGO.forms import LogoutForm
 from helpers.auth import handleLogin
 
 

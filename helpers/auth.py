@@ -1,8 +1,8 @@
 from flask import render_template, url_for, abort, redirect, flash
 from flask_login import UserMixin, current_user, login_user, login_required
-from SGO_db_INIT import SessionSGO, Student, Teacher, Enrollment, SectionTeacher, Submission
-from SGO_queries import getLessonByID, getAssignmentByID, getSubmissionByID, getLessonFileByID, getAssignmentFileByID, getSubmissionFileByID, getMostRecentSubmissionOfStudentForAssignment
-from SGO_forms import LoginForm
+from db.SGO.SGO_init import SessionSGO, Student, Teacher, Enrollment, SectionTeacher, Submission
+from db.SGO.queries import getLessonByID, getAssignmentByID, getSubmissionByID, getLessonFileByID, getAssignmentFileByID, getSubmissionFileByID, getMostRecentSubmissionOfStudentForAssignment
+from db.SGO.forms import LoginForm
 from werkzeug.security import check_password_hash
 from sqlalchemy import select
 from functools import wraps
