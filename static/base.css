@@ -29,7 +29,9 @@ header {
     flex-direction: column;
 }
 
-
+.LATE {
+	color: #990000;
+}
 
 .keepTextFormat {
     white-space: pre-wrap;

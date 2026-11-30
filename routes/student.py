@@ -129,7 +129,7 @@ def assignmentView(sectionID, studentID, assignmentID):
         else:
             submissions = session.scalars(select(Submission).where(Submission.studentID == studentID, Submission.assignmentID == assignmentID,).order_by(Submission.dateSubmitted.desc())).all()
             
-        return render_template('student/AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, gradedSubmission=gradedSubmission, submissions=submissions)   
+        return render_template('student/AssignmentView.html', course=course, section=section, student=student, assignment=assignment, assignmentFiles=assignmentFiles, gradedSubmission=gradedSubmission, submissions=submissions, now=datetime.now())   
 
 
 

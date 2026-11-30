@@ -26,7 +26,7 @@
         <h2>Instructions</h2>
         <p class="keepTextFormat">{{ assignment.textContent }}</p>
         <p>Point Value: {{ assignment.pointValue }}</p>
-        <p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
+        <p {% if assignment.dueDate < now %}class="LATE"{% endif %} >Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
         <h5>Assignment Materials</h5>
         {% for file in assignmentFiles %}
@@ -46,7 +46,7 @@
             {% endfor %}
         </ul>
         {% else %}
-        <h3><a href="{{ url_for('student.createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission</a></h3>
+        <h3><a href="{{ url_for('student.createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission{% if assignment.dueDate < now +%} (LATE){% endif %}</a></h3>
         {% endif %}
 
         {% if submissions %}
