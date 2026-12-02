@@ -2,6 +2,7 @@ from flask import Blueprint, render_template, url_for, redirect, abort, current_
 from sqlalchemy import select, func
 from datetime import datetime
 import os
+import stat
 from db.SGO.SGO_init import SessionSGO, Student, Teacher, Course, CourseSection, Enrollment, SectionTeacher, Lesson, LessonFile, Assignment, AssignmentFile, Submission, SubmissionFile
 from db.SGO.queries import (
     getTeacherByID,
@@ -37,6 +38,7 @@ from helpers.auth import (
     studentIsEnrolledInSection,
     submissionBelongsToStudent,
     submissionIsMostRecent)
+from pathlib import Path
 
 
 teacher_bp = Blueprint("teacher", __name__)
@@ -201,6 +203,23 @@ def editLesson(lessonID, teacherID):
             except OSError:
                 current_app.logger.exception("Could not delete lesson attachment: %s", path)
     
+    # Cleanup any empty folders left, check lesson's folder then section's
+    lessonDir = Path(current_app.config['LESSON_FOLDER']) / str(section.sectionID) / str(lessonID)
+    sectionDir = lessonDir.parent
+    
+    try:
+        if lessonDir.is_dir() and not any(lessonDir.iterdir()):
+            lessonDir.chmod(stat.S_IWRITE)
+            lessonDir.rmdir()
+
+        if sectionDir.is_dir() and not any(sectionDir.iterdir()):
+            sectionDir.chmod(stat.S_IWRITE)
+            sectionDir.rmdir()
+
+    except OSError:
+        current_app.logger.exception("Could not remove directory")
+    
+    
     return redirect(url_for('teacher.lessonFeedT', sectionID=section.sectionID, teacherID=teacherID))
 
 
@@ -234,6 +253,22 @@ def deleteLesson(lessonID, teacherID):
                 os.remove(path)
             except OSError:
                 current_app.logger.exception("Could not delete lesson attachment: %s", path)
+
+    # Cleanup any empty folders left, check lesson's folder then section's
+    lessonDir = Path(current_app.config['LESSON_FOLDER']) / str(section.sectionID) / str(lessonID)
+    sectionDir = lessonDir.parent
+    
+    try:
+        if lessonDir.is_dir() and not any(lessonDir.iterdir()):
+            lessonDir.chmod(stat.S_IWRITE)
+            lessonDir.rmdir()
+
+        if sectionDir.is_dir() and not any(sectionDir.iterdir()):
+            sectionDir.chmod(stat.S_IWRITE)
+            sectionDir.rmdir()
+
+    except OSError:
+        current_app.logger.exception("Could not remove directory")
 
     return redirect(url_for('teacher.lessonFeedT', sectionID=sectionID, teacherID=teacherID))
 
@@ -380,6 +415,22 @@ def editAssignment(assignmentID, teacherID):
             except OSError:
                 current_app.logger.exception("Could not delete assignment attachment: %s", path)
     
+    # Cleanup any empty folders left, check assignment's folder then section's
+    assignDir = Path(current_app.config['ASSIGNMENT_FOLDER']) / str(section.sectionID) / str(assignmentID)
+    sectionDir = assignDir.parent
+
+    try:
+        if assignDir.is_dir() and not any(assignDir.iterdir()):
+            assignDir.chmod(stat.S_IWRITE)
+            assignDir.rmdir()
+
+        if sectionDir.is_dir() and not any(sectionDir.iterdir()):
+            sectionDir.chmod(stat.S_IWRITE)
+            sectionDir.rmdir()
+
+    except OSError:
+        current_app.logger.exception("Could not remove directory")
+    
     return redirect(url_for('teacher.assignmentFeedT', sectionID=section.sectionID, teacherID=teacherID))
 
 # Delete assignment
@@ -389,6 +440,8 @@ def editAssignment(assignmentID, teacherID):
 @current_user_can_access("assignmentID", teacherCanAccessAssignment)
 def deleteAssignment(assignmentID, teacherID):
     filesToDelete = []
+    
+    section = getSectionByAssignmentID(assignmentID)
 
     with SessionSGO.begin() as session:
         assignment = session.get(Assignment, assignmentID)
@@ -416,7 +469,36 @@ def deleteAssignment(assignmentID, teacherID):
                 os.remove(path)
             except OSError:
                 current_app.logger.exception("Could not delete assignment attachment: %s", path)
+    
+    # Cleanup any empty folders left, check assignment's folder then section's, then assignment's submission folder
+    assignDir = Path(current_app.config['ASSIGNMENT_FOLDER']) / str(section.sectionID) / str(assignmentID)
+    sectionDir = assignDir.parent
+    submissionDir = Path(current_app.config['SUBMISSION_FOLDER']) / str(assignmentID)
 
+    try:
+        if assignDir.is_dir() and not any(assignDir.iterdir()):
+            assignDir.chmod(stat.S_IWRITE)
+            assignDir.rmdir()
+
+        if sectionDir.is_dir() and not any(sectionDir.iterdir()):
+            sectionDir.chmod(stat.S_IWRITE)
+            sectionDir.rmdir()
+        
+        if submissionDir.is_dir():
+            # Remove empty submission folders
+            for directory in submissionDir.iterdir():
+                if directory.is_dir() and not any(directory.iterdir()):
+                    directory.chmod(stat.S_IWRITE)
+                    directory.rmdir()
+
+            # Remove assignment's submission folder if empty
+            if not any(submissionDir.iterdir()):
+                submissionDir.chmod(stat.S_IWRITE)
+                submissionDir.rmdir()
+
+    except OSError:
+        current_app.logger.exception("Could not remove directory")
+    
     return redirect(url_for('teacher.assignmentFeedT', sectionID=sectionID, teacherID=teacherID))
 
 
