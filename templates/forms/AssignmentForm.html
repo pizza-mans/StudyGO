@@ -1,4 +1,4 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}{{ pageTitle }}{% endblock %}
 
@@ -61,11 +61,13 @@
 
             {% if assignment is defined %}
 
+            <hr class="solid" style="margin-top: 25px; margin-bottom: 25px;" />
+
             <h3>Existing Attachments</h3>
             {% if assignment.assignmentFiles %}
             {% for file in assignment.assignmentFiles %}
 
-            <p>{{ file.originalName }}</p>
+            <p class="attachmentListElement">{{ file.originalName }}</p>
             <label><input type="checkbox" name="remove_file_ids" value="{{ file.assignmentFileID }}">Remove</label>
 
             {% endfor %}

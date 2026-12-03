@@ -1,4 +1,4 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}Assignment View - Teacher{% endblock %}
 
@@ -29,7 +29,9 @@
 	<p>Point Value: {{ assignment.pointValue }}</p>
 	<p>Due: {{ assignment.dueDate.strftime("%m/%d/%Y %I:%M %p") }}</p>
 
-	<h5>Assignment Materials</h5>
+	<hr class="solid" />
+
+	<h3>Assignment Materials</h3>
 	{% for file in assignmentFiles %}
 	<p><a href="{{ url_for('downloads.downloadAssignmentFile', assignmentFileID=file.assignmentFileID) }}">{{ file.originalName }}</a></p>
 	{% else %}

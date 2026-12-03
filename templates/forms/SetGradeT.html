@@ -1,4 +1,4 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}Set Grade Form{% endblock %}
 
@@ -46,10 +46,12 @@
             </div>
         </div>
 
-        <h5>Attached file(s):</h5>
-        <ul>
+        <hr class="solid" style="margin-top: 25px; margin-bottom: 25px;" />
+
+        <h2>Attached file(s):</h2>
+        <ul class="listNoDecoration">
             {% for file in submissionFiles %}
-            <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+            <li><p><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p></li>
             {% endfor %}
         </ul>
 

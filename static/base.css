@@ -1,6 +1,6 @@
 ﻿* {
     box-sizing: border-box;
-    font-family: Arial;
+    font-family: Arial !important;
     /* ------------- COLORS -------------- */
 
     --sidebar-bg-color: #e9ebf0;
@@ -9,6 +9,7 @@
     --houseIcon-bg-color: #e9ebf0;
     --houseIcon-bg-hover-color: #d7d9de;
     --element-border-color: #6197ed;
+    --element-course-border-color: #e03636;
 }
 
 
@@ -58,6 +59,10 @@ footer {
     }
 
 
+hr.solid {
+    border-top: 3px solid #bbb;
+}
+
 
 /* ---------    MAIN   ------------*/
 
@@ -85,9 +90,16 @@ main {
     margin-left: 25px;
 }
 
+.listNoDecoration {
+    list-style-type: none;
+    padding-left: 0;
+}
+
+.attachmentListElement {
+    color: #4242d0;
+}
+
 /* ---------    HEADER/FOOTER   ------------*/
-
-
 header a, footer a {
     text-decoration: none;
 }
@@ -276,12 +288,21 @@ header a, footer a {
         margin-top: 30px;
     }
 
+.courseBorder li {
+    border-left-color: var(--element-course-border-color);
+}
+
+
+
+
 /* ------------ Buttons ------------ */
 .actions {
     padding-left: 10px;
     margin-bottom: 10px;
     font-weight: bold;
     font-size: 20px;
+    min-height: 31px;
+    max-height: 31px;
 }
 
     .actions * {
@@ -303,12 +324,13 @@ header a, footer a {
         text-align: center;
         padding-left: 15px;
         padding-right: 15px;
-        font-weight: bold;
+        font-weight: 750;
         font-size: 15px;
     }
 
         .actions a:hover {
             background-color: #cfcfcf;
+            text-decoration: none !important;
         }
 
     .actions button {
@@ -317,14 +339,17 @@ header a, footer a {
         border-color: black;
         border-width: 1px;
         min-width: 150px;
-        min-height: 30px;
+        min-height: 31px;
         padding-top: 4px;
         padding-bottom: 4px;
-        font-family: 'Times New Roman';
+        margin-bottom: 1px;
+        margin-top: 0;
+        font-weight: 750;
     }
 
         .actions button:hover {
             background-color: #cfcfcf;
+            cursor: pointer;
         }
 
 /* -------------- FORMS ----------------- */
@@ -355,6 +380,9 @@ header a, footer a {
     margin-bottom: 10px;
     font-weight: bold;
     font-size: 20px;
+    margin-top: 50px;
+    min-height: 31px;
+    max-height: 31px;
 }
 
     .actionsInside * {
@@ -399,14 +427,20 @@ header a, footer a {
         border-color: black;
         border-width: 1px;
         min-width: 150px;
-        min-height: 30px;
-        padding-top: 4px;
+        min-height: 31px;
+        margin: 0 auto;
+        margin-bottom: 10px;
+        margin-top: 0;
+
+        padding-top: 5px;
         padding-bottom: 4px;
         font-family: 'Times New Roman';
+        font-weight: 750;
     }
 
         .actionsInside button:hover {
             background-color: #cfcfcf;
+            cursor: pointer;
         }
 
 

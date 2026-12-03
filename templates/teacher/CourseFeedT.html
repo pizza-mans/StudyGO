@@ -1,4 +1,4 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}Course Feed - Teacher{% endblock %}
 
@@ -11,7 +11,7 @@
 
 {% block main %}
 {% if sections %}
-<ul class="elements">
+<ul class="elements courseBorder">
 	{% for section in sections %}
 	<li>
 		<a href="{{ url_for('teacher.lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">
