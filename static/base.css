@@ -1,4 +1,4 @@
-* {
+﻿* {
     box-sizing: border-box;
 }
 
@@ -91,6 +91,60 @@ header a, footer a {
 
 
 
+
+/* --------- LOGIN PAGE ---------- */
+.loginContainer {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    vertical-align: central;
+}
+
+.loginContainerStack {
+    margin-top: 30%;
+}
+
+.loginContainerStack label {
+    font-size: 20px;
+}
+
+.loginUsername input {
+    position: sticky;
+    width: 700px;
+    margin-left: auto;
+    height: 50px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 25px;
+}
+
+.loginPassword input {
+    position: sticky;
+    width: 700px;
+    margin-left: auto;
+    height: 50px;
+    display: flex;
+    justify-content: flex-end;
+    font-size: 25px;
+}
+
+.loginUsername {
+    margin-bottom: 20px;
+}
+
+.loginPassword {
+    margin-top: 40px;
+}
+
+.loginButton {
+    margin-top: 40px;
+}
+
+    .loginButton input {
+        width: 200px;
+        height: 50px;
+        font-size: 20px;
+    }
 
 
 /* --------- NAVIGATION ---------- */
@@ -382,6 +436,7 @@ header a, footer a {
 }
 
 
+
 /* ------- Close icon ------------ */
 
 .closeLink {
@@ -418,6 +473,44 @@ header a, footer a {
 }
 
 .closeIconSVG:hover path {
+    fill: #9c9c9c !important;
+}
+
+/* --------- Back Icon ----------- */
+.homeLink {
+    margin: 0;
+    padding: 0;
+}
+.homeLink a {
+    display: inline;
+    margin-top: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin-bottom: 0;
+    margin-left: 0;
+    padding-left: 0;
+}
+
+    .homeLink:hover {
+        background-color: white !important;
+    }
+
+    .homeLink a:hover {
+        background-color: white !important;
+    }
+
+.backIcon {
+    display: inline;
+    margin-top: 5px;
+    padding: 0;
+}
+
+.backIconSVG rect {
+    display: inline;
+    fill: #858585 !important;
+}
+
+.backIconSVG:hover rect {
     fill: #9c9c9c !important;
 }
 
