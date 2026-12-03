@@ -1,6 +1,16 @@
 ﻿* {
     box-sizing: border-box;
+    font-family: Arial;
+    /* ------------- COLORS -------------- */
+
+    --sidebar-bg-color: #e9ebf0;
+    --sidebar-element-bg-hover: #b7bdc7;
+    --sidebar-top-bg-color: #6197ed;
+    --houseIcon-bg-color: #e9ebf0;
+    --houseIcon-bg-hover-color: #d7d9de;
+    --element-border-color: #6197ed;
 }
+
 
 /* --------- GENERAL ALIGNMENT -------*/
 
@@ -22,7 +32,6 @@ header {
     width: 80%;
     margin-left: 12em;
     margin-right: auto;
-
     height: 100%;
     min-height: 100%;
     display: flex;
@@ -30,7 +39,7 @@ header {
 }
 
 .LATE {
-	color: #990000;
+    color: #990000;
 }
 
 .keepTextFormat {
@@ -44,9 +53,11 @@ footer {
     flex-shrink: 0;
 }
 
-footer button {
-    margin-bottom: 40px;
-}
+    footer button {
+        margin-bottom: 40px;
+    }
+
+
 
 /* ---------    MAIN   ------------*/
 
@@ -104,9 +115,9 @@ header a, footer a {
     margin-top: 30%;
 }
 
-.loginContainerStack label {
-    font-size: 20px;
-}
+    .loginContainerStack label {
+        font-size: 20px;
+    }
 
 .loginUsername input {
     position: sticky;
@@ -158,7 +169,7 @@ header a, footer a {
     display: flex;
     overflow-x: hidden;
     flex-direction: column;
-    background: #e0e0e0;
+    background-color: var(--sidebar-bg-color) !important;
     transition: all 0.4s ease;
 }
 
@@ -167,9 +178,8 @@ header a, footer a {
     }
 
 .sidebar-top {
-    margin-top: 10px;
     padding-left: 10px;
-    background-color: #cfcfcf;
+    background-color: var(--sidebar-top-bg-color);
 }
 
     .sidebar-top img {
@@ -199,7 +209,7 @@ header a, footer a {
 
     .sidebar a:hover {
         color: gray;
-        background-color: #b8b8b8;
+        background-color: var(--sidebar-element-bg-hover);
     }
 
     .sidebar a:visited {
@@ -224,7 +234,7 @@ header a, footer a {
         display: inline-block;
         min-width: 100%;
         box-shadow: rgba(0, 0, 0, 0.1) 0px 0px 10px;
-        border-left-color: #cfcfcf;
+        border-left-color: var(--element-border-color);
         border-left-width: 5px;
         border-left-style: solid;
         margin-top: 25px;
@@ -253,13 +263,18 @@ header a, footer a {
             color: black;
         }
 
-        .elements .courseTitle {
-            font-size: 25px;
+        .elements li a:hover {
+            text-decoration: underline;
         }
-        .elements .courseDesc {
-            font-weight: normal;
-            margin-top: 30px;
-        }
+
+    .elements .courseTitle {
+        font-size: 25px;
+    }
+
+    .elements .courseDesc {
+        font-weight: normal;
+        margin-top: 30px;
+    }
 
 /* ------------ Buttons ------------ */
 .actions {
@@ -395,6 +410,10 @@ header a, footer a {
         }
 
 
+.materialsHeader {
+    font-size: 25px;
+}
+
 /* ----------------- ICONS -------------- */
 
 /* ---- House icon on sidebar ------ */
@@ -404,35 +423,38 @@ header a, footer a {
 }
 
     .sidebar .houseLink a {
-        display: inline;
+        display: inline-block;
         margin-top: 0;
         padding-top: 0;
         padding-bottom: 0;
         margin-bottom: 0;
         margin-left: 0;
         padding-left: 0;
+        height: 0;
+        min-height: 100%;
     }
 
         .sidebar .houseLink a:hover {
-            background-color: #cfcfcf !important;
+            background-color: transparent !important;
         }
 
 .houseIcon {
     display: inline;
-    margin-top: 5px;
+    margin-top: 100px;
     padding: 0;
 }
 
 
 .houseIconSVG path {
+    margin-top: 100px !important;
     display: inline;
-    fill: #858585 !important;
+    fill: var(--houseIcon-bg-color) !important;
 }
 
 
 
 .houseIconSVG:hover path {
-    fill: #9c9c9c !important;
+    fill: var(--houseIcon-bg-hover-color) !important;
 }
 
 
@@ -443,23 +465,24 @@ header a, footer a {
     margin: 0;
     padding: 0;
 }
-.closeLink a {
-    display: inline;
-    margin-top: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    margin-bottom: 0;
-    margin-left: 0;
-    padding-left: 0;
-}
 
-.closeLink:hover {
-    background-color: white !important;
-}
+    .closeLink a {
+        display: inline;
+        margin-top: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-bottom: 0;
+        margin-left: 0;
+        padding-left: 0;
+    }
 
-.closeLink a:hover {
-    background-color: white !important;
-}
+    .closeLink:hover {
+        background-color: white !important;
+    }
+
+    .closeLink a:hover {
+        background-color: white !important;
+    }
 
 .closeIcon {
     display: inline;
@@ -481,15 +504,16 @@ header a, footer a {
     margin: 0;
     padding: 0;
 }
-.homeLink a {
-    display: inline;
-    margin-top: 0;
-    padding-top: 0;
-    padding-bottom: 0;
-    margin-bottom: 0;
-    margin-left: 0;
-    padding-left: 0;
-}
+
+    .homeLink a {
+        display: inline;
+        margin-top: 0;
+        padding-top: 0;
+        padding-bottom: 0;
+        margin-bottom: 0;
+        margin-left: 0;
+        padding-left: 0;
+    }
 
     .homeLink:hover {
         background-color: white !important;
@@ -533,7 +557,6 @@ tbody th,
 td {
     vertical-align: top;
     text-align: center;
-
 }
 
 tbody td:nth-child(1) {
@@ -552,9 +575,9 @@ tfoot td {
         text-align: center;
     }
 
-tfoot td:nth-child(3) {
-    text-align: center;
-}
+    tfoot td:nth-child(3) {
+        text-align: center;
+    }
 
 /* --------- FLASK MESSAGES ------------- */
 .error {
