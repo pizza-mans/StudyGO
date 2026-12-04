@@ -1,4 +1,4 @@
-from flask import Blueprint, render_template, url_for, redirect, abort, current_app, request
+﻿from flask import Blueprint, render_template, url_for, redirect, abort, current_app, request
 from sqlalchemy import select, func
 from datetime import datetime
 import os
@@ -255,7 +255,7 @@ def deleteLesson(lessonID, teacherID):
                 current_app.logger.exception("Could not delete lesson attachment: %s", path)
 
     # Cleanup any empty folders left, check lesson's folder then section's
-    lessonDir = Path(current_app.config['LESSON_FOLDER']) / str(section.sectionID) / str(lessonID)
+    lessonDir = Path(current_app.config['LESSON_FOLDER']) / str(lesson.sectionID) / str(lessonID)
     sectionDir = lessonDir.parent
     
     try:
