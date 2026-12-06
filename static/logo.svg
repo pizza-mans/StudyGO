@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- Created with Inkscape (http://www.inkscape.org/) -->
+
+<svg
+   width="126.97884mm"
+   height="27.953123mm"
+   viewBox="0 0 126.97884 27.953123"
+   version="1.1"
+   id="svg1"
+   xmlns:xlink="http://www.w3.org/1999/xlink"
+   xmlns="http://www.w3.org/2000/svg"
+   xmlns:svg="http://www.w3.org/2000/svg">
+  <defs
+     id="defs1">
+    <linearGradient
+       id="linearGradient10">
+      <stop
+         style="stop-color:#000000;stop-opacity:1;"
+         offset="0"
+         id="stop10" />
+      <stop
+         style="stop-color:#000000;stop-opacity:0;"
+         offset="1"
+         id="stop11" />
+    </linearGradient>
+    <linearGradient
+       xlink:href="#linearGradient10"
+       id="linearGradient11"
+       x1="34.408306"
+       y1="83.451546"
+       x2="105.06027"
+       y2="83.451546"
+       gradientUnits="userSpaceOnUse"
+       gradientTransform="translate(-6.2147924,-0.18220859)" />
+  </defs>
+  <g
+     id="layer1"
+     transform="translate(-24.58183,-68.559157)">
+    <rect
+       style="fill:#6f88ae;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.116043;stroke-dasharray:none;stroke-opacity:1"
+       id="rect11"
+       width="12.009748"
+       height="26.965628"
+       x="24.581831"
+       y="68.559158" />
+    <rect
+       style="fill:#d81919;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.168906;stroke-dasharray:none"
+       id="rect9"
+       width="124.07629"
+       height="1.4752296"
+       x="27.484379"
+       y="92.990311" />
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:normal;font-stretch:normal;font-size:28.2222px;font-family:Arial;-inkscape-font-specification:'Arial, Normal';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;writing-mode:lr-tb;direction:ltr;fill:#ff6767;fill-rule:evenodd;stroke:url(#linearGradient11);stroke-width:0;stroke-dasharray:none"
+       x="26.925718"
+       y="90.572937"
+       id="text2"><tspan
+         id="tspan2"
+         style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:28.2222px;font-family:Arial;-inkscape-font-specification:'Arial, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#000000;fill-opacity:1;stroke:url(#linearGradient11);stroke-width:0;stroke-dasharray:none"
+         x="26.925718"
+         y="90.572937">Stud<tspan
+   style="font-style:normal;font-variant:normal;font-weight:bold;font-stretch:normal;font-size:28.2222px;font-family:Arial;-inkscape-font-specification:'Arial, Bold';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;stroke:url(#linearGradient11);stroke-width:0;stroke-dasharray:none;stroke-opacity:1"
+   id="tspan10">y</tspan></tspan></text>
+    <text
+       xml:space="preserve"
+       style="font-style:normal;font-variant:normal;font-weight:900;font-stretch:normal;font-size:28.2223px;font-family:Arial;-inkscape-font-specification:'Arial, Heavy';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;writing-mode:lr-tb;direction:ltr;fill:#4189ff;fill-opacity:1;fill-rule:evenodd;stroke:none;stroke-width:0.265;stroke-dasharray:none"
+       x="105.83724"
+       y="90.755211"
+       id="text6"><tspan
+         id="tspan6"
+         style="font-style:normal;font-variant:normal;font-weight:900;font-stretch:normal;font-size:28.2223px;font-family:Arial;-inkscape-font-specification:'Arial, Heavy';font-variant-ligatures:normal;font-variant-caps:normal;font-variant-numeric:normal;font-variant-east-asian:normal;fill:#1f8dff;fill-opacity:1;stroke:none;stroke-width:0.265;stroke-dasharray:none"
+         x="105.83724"
+         y="90.755211">GO</tspan></text>
+  </g>
+</svg>

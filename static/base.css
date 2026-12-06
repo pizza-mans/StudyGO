@@ -114,62 +114,6 @@ header a, footer a {
 
 
 
-
-/* --------- LOGIN PAGE ---------- */
-.loginContainer {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    vertical-align: central;
-}
-
-.loginContainerStack {
-    margin-top: 30%;
-}
-
-    .loginContainerStack label {
-        font-size: 20px;
-    }
-
-.loginUsername input {
-    position: sticky;
-    width: 700px;
-    margin-left: auto;
-    height: 50px;
-    display: flex;
-    justify-content: flex-end;
-    font-size: 25px;
-}
-
-.loginPassword input {
-    position: sticky;
-    width: 700px;
-    margin-left: auto;
-    height: 50px;
-    display: flex;
-    justify-content: flex-end;
-    font-size: 25px;
-}
-
-.loginUsername {
-    margin-bottom: 20px;
-}
-
-.loginPassword {
-    margin-top: 40px;
-}
-
-.loginButton {
-    margin-top: 40px;
-}
-
-    .loginButton input {
-        width: 200px;
-        height: 50px;
-        font-size: 20px;
-    }
-
-
 /* --------- NAVIGATION ---------- */
 
 .sidebar {
