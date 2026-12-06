@@ -44,11 +44,12 @@
     <div>
         {% if gradedSubmission %}
         <h3>ID#{{ gradedSubmission.submissionID }} -- {{ gradedSubmission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</h3>
-        <p>Score: {{ gradedSubmission.grade }}/{{ assignment.pointValue }}</p>
-        <p class="keepTextFormat">Feedback: <br>{{ gradedSubmission.feedback }}</p>
-        <ul>
+        <h4>Score: {{ gradedSubmission.grade }}/{{ assignment.pointValue }}</h4>
+        <h4 class="keepTextFormat">Feedback:</h4>
+        <p>{{ gradedSubmission.feedback }}</p>
+        <ul class="listNoDecoration">
             {% for file in gradedSubmission.submissionFiles %}
-            <li><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></li>
+            <li><p><a href="{{ url_for('downloads.downloadSubmissionFile', submissionFileID=file.submissionFileID) }}">{{ file.originalName }}</a></p></li>
             {% endfor %}
         </ul>
         {% else %}
