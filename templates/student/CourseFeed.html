@@ -14,12 +14,14 @@
 <ul class="elements courseBorder">
 	{% for section in sections %}
 	<li>
-			<a href="{{ url_for('student.lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">
-				<div class="courseTitle">
+		<div class="courseElement">
+			<a class="courseLink" href="{{ url_for('student.lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">
+				<h3>
 					{{ section.courseID }}-{{ section.sectionID }}--{{ section.course.name }}-{{ section.sectionNumber }}
-				</div>
-				<div class="courseDesc">{{ section.course.description }}</div>
+				</h3>
+				<p>{{ section.course.description }}</p>
 			</a>
+		</div>
 	</li>
 	{% endfor %}
 </ul>

@@ -279,14 +279,20 @@ header a, footer a {
             text-decoration: underline;
         }
 
-    .elements .courseTitle {
-        font-size: 25px;
-    }
+a.courseLink {
+    padding-top: 10px !important;
+    padding-bottom: 10px !important;
+}
 
-    .elements .courseDesc {
-        font-weight: normal;
-        margin-top: 30px;
-    }
+.courseElement a:hover p {
+    display: inline-block;
+    text-decoration: none !important;
+    margin-top: 0 !important;
+}
+
+.courseElement a.courseLink p {
+    font-weight: normal;
+}
 
 .courseBorder li {
     border-left-color: var(--element-course-border-color);
