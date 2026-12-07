@@ -32,17 +32,17 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 
 ### Configuring the secret key:
 
-1. create a file in the project's root directory named secret_key.py that contains:
+1. Create a file in the project's root directory named secret_key.py that contains:
 
 ```SECRET_KEY = ""```
 
-2. come up with a string to use as a key (or randomly generate one)
+2. Come up with a string to use as a key (or randomly generate one)
 
-3. paste said string into secret_key.py within the quotes:
+3. Paste said string into secret_key.py within the quotes:
 
 ```SECRET_KEY = "<your-secret-key-here>"```
 
-4. save secret_key.py
+4. Save secret_key.py
 
 
 ## First-Time Setup and Running the Application
@@ -227,25 +227,25 @@ Please note that any external modification to these directories or files can res
 
 | Known Issues | Work-arounds/Solutions |
 | --- | --- |
-| Add.py contains zero validation on new records. | Ensure entered data is valid and correct. |
-| Adding test data by editing SGO_init.py has no safeguards or validation. | Ensure any new records added this way are valid and correct. |
+| Add.py contains zero validation on new records. | Ensure entered data is valid and correct according to database relationships and constraints. |
+| Adding test data by editing SGO_init.py has no safeguards or validation. | Ensure any new records added this way are valid and correct according to database relationships and constraints. |
 
 Error messages can either be found in the server's terminal output (if they are **NOT** already handled by the StudyGO) or displayed on the next page rendered when they occur (if they **ARE** already handled by StudyGO).
 
 #### Failure to launch server checks:
 
-- verify the project was downloaded correctly and completely
-- verify Python version 3.11 or newer is installed
-- verify all required Python packages listed in the *Prerequisites* section are installed
-- verfiy the secret key is properly configured
-- verify SGO.db is properly initialized and present in the db\SGO directory
+- Verify the project was downloaded correctly and completely
+- Verify Python version 3.11 or newer is installed
+- Verify all required Python packages listed in the *Prerequisites* section are installed
+- Verfiy the secret key is properly configured
+- Verify SGO.db is properly initialized and present in the db\SGO directory
 
 #### Failure to access any part of the site checks:
 
-- verify the server is running
-- verify the URL in the address bar is correct
+- Verify the server is running
+- Verify the URL in the address bar is correct
 
 #### Failure to access a certain page checks:
 
-- check whether the page requires a log in or not
-- check whether the currently logged in user is allowed access to that page or not
+- Check whether the page requires a log in or not
+- Check whether the currently logged in user is allowed access to that page or not
