@@ -48,7 +48,7 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 ## First-Time Setup and Running the Application
 
 1. Download the project
-2. Install prerequisites
+2. Install all prerequisites
 3. Configure the secret key
 4. Run SGO_init.py (found in \db\SGO) to initialize the database:
 	1. a console window should pop up then close
@@ -56,7 +56,8 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 5. Run StudyGO.py to start the server
 6. Enter 127.0.0.1:5000 or localhost:5000 into the address bar of your web browser to access the site
 
-Testing Logins:
+
+Test Logins:
 
 - Student:
 	- username: bstudent
