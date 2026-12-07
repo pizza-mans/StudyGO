@@ -8,8 +8,9 @@ StudyGO is a simple learning management system aimed at rapidly enabling remote 
 
 ### Downloading the Project
 
-Simply clone the StudyGO GitHub repository to a directory of your choice: 
-`git clone <repository-url> <directory-name>`
+Simply clone the StudyGO GitHub repository to a directory of your choice:
+
+```git clone <repository-url> <directory-name>```
 
 
 ### Prerequisites
@@ -19,10 +20,11 @@ Any modern web browser (Chrome, Edge, etc.)
 
 #### running the server:
 Python v3.11 or newer with the following packages installed:
-*Flask 3.1.3
-*Flask-Login 0.6.3
-*Flask-WTF 1.3.0
-*SQLAlchemy 2.1.4
+
+-Flask 3.1.3
+-Flask-Login 0.6.3
+-Flask-WTF 1.3.0
+-SQLAlchemy 2.1.4
 
 *A requirements.txt is included in the project root:* `pip install -r requirements.txt`
 
@@ -30,11 +32,13 @@ Python v3.11 or newer with the following packages installed:
 ### Configuring the secret key
 
 1. create a file in the project's root directory named secret_key.py that contains:
+
 ```SECRET_KEY = ""```
 
 2. come up with a string to use as a key (or randomly generate one)
 
 3. paste said string into secret_key.py within the quotes:
+
 ```SECRET_KEY = "<your-secret-key-here>"```
 
 4. save secret_key.py
