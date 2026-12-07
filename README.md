@@ -62,7 +62,9 @@ Python v3.11 or newer with the following packages installed:
 ### Overview
 
 StudyGO is a browser-based web application built using Python and Flask. Users interact with StudyGO through a web browser, which sends HTTP requests to the Flask application. Flask processes those requests and returns the appropriate responses, typically rendered HTML pages. 
+
 Flask routes handle user requests, interact with the database through SQLAlchemy, and perform the necessary application logic. StudyGO uses SQLite databases to store application data, while uploaded files are stored separately in the filesystem. 
+
 Flask-Login manages user sessions and authentication, while role-based authorization restricts access to student and teacher functionality.
 
 
@@ -76,14 +78,15 @@ Flask-Login manages user sessions and authentication, while role-based authoriza
 | Teacher blueprint | Handles teacher-facing functionality, including course management, creating lessons and assignments, reviewing submissions, and grading. |
 | Downloads blueprint | Handles downloading uploaded lesson, assignment, and submission files while enforcing access restrictions. |
 | Database modules | Define database models, initialize databases, and provide database queries and session management. |
-| Backend helpers | Contain reusable functions for operations shared across different application components. |
+| File Storage | Stores attached lesson, assignment, and submission files |
+| Helpers | Contain reusable functions for auth and file system operations shared across different application components. |
 
 
 ### Project Directory Structure
 
 A properly configured instance of StudyGO has the following structure after first run (ignoring pycache folders):
 ```text
-project-root/
+StudyGO/
 ├── db/
 │   ├── SGO/
 │   │	├── SGO.db
@@ -182,6 +185,7 @@ Integration with StudyGO client school student information systems (SIS) is the 
 
 All database files are stored within the two subdirectories of the 'db' folder in the project root (db\SGO and db\SIS). 
 To initialize StudyGO's internal database, SGO.db, just like during First-Time Setup, simply run SGO_init.py. Remember to regularly backup SGO.db. If you need to reset or reinitialize the database, simply delete your existing SGO.db file and run SGO_init.py again.
+
 As noted in Dependencies and Technologies, the actual SIS integration is a nonfunctional placeholder for the purposes of this project, and the planned functionality is instead represented by having SGO.db's initialization script add some testing records to the database as if they were imported. To add more test data, either edit the SGO_init.py file, or run the Add.py file in db/SGO from its location to open a command line interface for adding records to SGO.db (WARNING: ensure the records added are consistent with the relationships shown in the Database Structure above and DO NOT run Add.py before initializing SGO.db).
 
 
