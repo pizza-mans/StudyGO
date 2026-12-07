@@ -15,18 +15,19 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 
 ### Prerequisites
 
-#### accessing the site:
-Any modern web browser (Chrome, Edge, etc.)
+#### To access the site:
+- Any modern web browser (Chrome, Edge, etc.)
 
-#### running the server:
-Python v3.11 or newer with the following packages installed:
+#### To run the server:
+- Python v3.11 or newer with the following packages installed:
+	- Flask 3.1.3
+	- Flask-Login 0.6.3
+	- Flask-WTF 1.3.0
+	- SQLAlchemy 2.1.4
 
-- Flask 3.1.3
-- Flask-Login 0.6.3
-- Flask-WTF 1.3.0
-- SQLAlchemy 2.1.4
+*A requirements.txt is included in the project root:* 
 
-*A requirements.txt is included in the project root:* `pip install -r requirements.txt`
+```pip install -r requirements.txt```
 
 
 ### Configuring the secret key
@@ -199,8 +200,52 @@ As noted in Dependencies and Technologies, the actual SIS integration is a nonfu
 
 ### Uploaded File Management
 
+Files attached to lessons, assignments, and submissions are all stored in subdirectories of the instance folder in the project root, of the following structure:
+```text
+instance/
+└── StudyGO_files/
+   	├── assignment_files/
+	│	└── <sectionID of section assignment belongs to>/
+	│		└── <assignmentID of assignment>/
+	│			└── <storedName(s) of assignmentFile(s)>
+   	├── lesson_files/
+	│	└── <sectionID of section lesson belongs to>/
+	│		└── <lessonID of lesson>/
+	│			└── <storedName(s) of lessonFile(s)>
+   	└── submission_files/
+		└── <assignmentID of submission's associated assignment>/
+			└── <submissionID of submission>/
+				└── <storedName(s) of submissionFile(s)>
+```
 
+Remember to regularly back up the entire instance folder.
+
+Please note that any external modification to these directories or files can result in broken database records and/or orphaned attachments, and should be avoided.
 
 
 ### Troubleshooting
 
+Known Issues; Work-arounds/Solutions:
+
+- Add.py contains zero validation on new records.; Ensure entered data is valid and correct.
+- Adding test data by editing SGO_init.py also has no safeguards or validation.; Ensure any new records added this way are valid and correct.
+
+Error messages can either be found in the server's terminal output (if they aren't already handled by the StudyGO) or displayed on the next page rendered when they occur (if they are already handled by StudyGO).
+
+Failure to launch server checks:
+
+- verify the project was downloaded correctly and completely
+- verify Python version 3.11 or newer is installed
+- verify all required packages listed in the Prerequisites section are installed
+- verfiy the secret key is properly configured
+- verify SGO.db is properly initialized
+
+Failure to access any part of the site checks:
+
+- verify the server is running
+- verify the URL in the address bar is correct
+
+Failure to access a certain page checks:
+
+- check whether the page requires a log in or not
+- check whether the currently logged in user is allowed access to that page or not
