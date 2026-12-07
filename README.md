@@ -21,10 +21,10 @@ Any modern web browser (Chrome, Edge, etc.)
 #### running the server:
 Python v3.11 or newer with the following packages installed:
 
--Flask 3.1.3
--Flask-Login 0.6.3
--Flask-WTF 1.3.0
--SQLAlchemy 2.1.4
+- Flask 3.1.3
+- Flask-Login 0.6.3
+- Flask-WTF 1.3.0
+- SQLAlchemy 2.1.4
 
 *A requirements.txt is included in the project root:* `pip install -r requirements.txt`
 
