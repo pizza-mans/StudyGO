@@ -10,12 +10,12 @@ Python packages (pip install):
 
 
 Setup:
-	1. download or clone the repo to a folder of your choice
-	2. run SGO_db_INIT.py in chosen directory
+	1. download or clone the repo to a directory of your choice
+	2. run SGO_init.py (found in \db\SGO)
 		a. a console window should pop up then close
-		b. SGO.db should now exist in chosen directory
+		b. SGO.db should now exist in \db\SGO
 	3. configure a secret key
-		a. create a file called secret_key.py that contains:
+		a. create a file in the project's root directory called secret_key.py that contains:
 			SECRET_KEY = ""
 		b. come up with a string to use as a key (or randomly generate one)
 		c. paste said string into secret_key.py within the quotes:
