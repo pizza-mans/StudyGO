@@ -1,15 +1,22 @@
-{% extends "baseStudent.html" %}
+﻿{% extends "baseStudent.html" %}
 
 {% block title %}Lesson Feed{% endblock %}
 
 {% block headerh1 %}Lessons{% endblock %}
 
+{% block head %}
+<style>
+	.sidebar a.lessonLinkElement {
+		background-color: #8699b8;
+	}
+</style>
+{% endblock %}
 
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
 <ul class="elements">
 	{% for lesson in lessons %}
-		<li><a href="{{ url_for('student.lessonView', sectionID=section.sectionID, studentID=student.studentID, lessonID=lesson.lessonID) }}">{{ lesson.title }}</a></li>
+	<li><a href="{{ url_for('student.lessonView', sectionID=section.sectionID, studentID=student.studentID, lessonID=lesson.lessonID) }}">{{ lesson.title }}</a></li>
 	{% endfor %}
 </ul>
 {% endblock %}

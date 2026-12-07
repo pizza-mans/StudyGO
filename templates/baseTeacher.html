@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block linkToCoursesHeader %} <a href="{{ url_for('teacher.courseFeedT', teacherID=teacher.teacherID) }}">Back to Courses</a> {% endblock %}
 {% block linkToCoursesFooter %} <a href="{{ url_for('teacher.courseFeedT', teacherID=teacher.teacherID) }}">Back to Courses</a> {% endblock %}
@@ -14,10 +14,10 @@
         <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
     </div>
     <ul>
-        <li><a href="{{ url_for('teacher.lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a></li>
-        <li><a href="{{ url_for('teacher.assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a></li>
-        <li><a href="{{ url_for('teacher.gradebookListT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Gradebook</a></li>
-        <li><a href="{{ url_for('teacher.submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a></li>
+        <li><a class="lessonLinkElement" href="{{ url_for('teacher.lessonFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Lessons</a></li>
+        <li><a class="assignmentLinkElement" href="{{ url_for('teacher.assignmentFeedT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Assignments</a></li>
+        <li><a class="gradebookLinkElement" href="{{ url_for('teacher.gradebookListT', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Gradebook</a></li>
+        <li><a class="submissionLinkElement" href="{{ url_for('teacher.submissionFeedT1', sectionID=section.sectionID, teacherID=teacher.teacherID) }}">Submissions</a></li>
     </ul>
 </div>
 {% endblock %}

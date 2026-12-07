@@ -147,9 +147,6 @@ header a, footer a {
     padding-left: 0em;
 }
 
-.sidebar li {
-}
-
 .sidebar a {
     display: block;
     text-align: left;
@@ -164,8 +161,8 @@ header a, footer a {
     }
 
     .sidebar a:hover {
-        color: gray;
         background-color: var(--sidebar-element-bg-hover);
+        color: black;
     }
 
     .sidebar a:visited {
@@ -404,6 +401,8 @@ a.courseLink {
 
 .sidebar .houseLink {
     margin-top: 10px;
+    height: 25px;
+    width: 25px;
 }
 
     .sidebar .houseLink a {
@@ -422,10 +421,21 @@ a.courseLink {
             background-color: transparent !important;
         }
 
+        .sidebar a:link {
+            color: black;
+        }
+
+        .sidebar a:visited {
+            color: black;
+        }
+
+
 .houseIcon {
     display: inline;
     margin-top: 100px;
     padding: 0;
+    width: 25px;
+    height: 25px;
 }
 
 

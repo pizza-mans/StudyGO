@@ -1,9 +1,16 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}Submission Feed{% endblock %}
 
 {% block headerh1 %}Student Submissions for "{{ assignment.title }}"{% endblock %}
 
+{% block head %}
+<style>
+	.sidebar a.submissionLinkElement {
+		background-color: #8699b8;
+	}
+</style>
+{% endblock %}
 
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}-Assignment-{{ assignment.assignmentID }}</h2>
@@ -11,9 +18,9 @@
 <ul class="elements">
 	{% for student in students %}
 	<li>
-			<a href="{{ url_for('teacher.setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=(submissions[student.studentID].submissionID)) }}">
-				{{ student.firstName }} {{ student.lastName }} - ID#{{ student.studentID }}
-			</a>
+		<a href="{{ url_for('teacher.setGradeT', sectionID=section.sectionID, teacherID=teacher.teacherID, assignmentID=assignment.assignmentID, studentID = student.studentID, submissionID=(submissions[student.studentID].submissionID)) }}">
+			{{ student.firstName }} {{ student.lastName }} - ID#{{ student.studentID }}
+		</a>
 	</li>
 	{% endfor %}
 </ul>

@@ -1,8 +1,16 @@
-{% extends "baseStudent.html" %}
+﻿{% extends "baseStudent.html" %}
 
 {% block title %}Gradebook{% endblock %}
 
 {% block headerh1 %}Grades for "{{ student.firstName }} {{ student.lastName }}"{% endblock %}
+
+{% block head %}
+<style>
+    .sidebar a.gradebookLinkElement {
+        background-color: #8699b8;
+    }
+</style>
+{% endblock %}
 
 {% block main %}
 {% include "reports/GradebookReport.html" %}

@@ -1,9 +1,16 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}Assignment Feed - Teacher View{% endblock %}
 
 {% block headerh1 %}Assignments - Teacher View{% endblock %}
 
+{% block head %}
+<style>
+	.sidebar a.assignmentLinkElement {
+		background-color: #8699b8;
+	}
+</style>
+{% endblock %}
 
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>

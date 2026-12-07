@@ -1,4 +1,4 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block linkToCoursesHeader %} <a href="{{ url_for('student.courseFeed', studentID=student.studentID) }}">Back to Courses</a> {% endblock %}
 {% block linkToCoursesFooter %} <a href="{{ url_for('student.courseFeed', studentID=student.studentID) }}">Back to Courses</a> {% endblock %}
@@ -14,9 +14,9 @@
         <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
     </div>
     <ul>
-        <li><a href="{{ url_for('student.lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a></li>
-        <li><a href="{{ url_for('student.assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a></li>
-        <li><a href="{{ url_for('student.gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a></li>
+        <li><a class="lessonLinkElement" href="{{ url_for('student.lessonFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Lessons</a></li>
+        <li><a class="assignmentLinkElement" href="{{ url_for('student.assignmentFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Assignments</a></li>
+        <li><a class="gradebookLinkElement" href="{{ url_for('student.gradebookFeed', sectionID=section.sectionID, studentID=student.studentID) }}">Gradebook</a></li>
     </ul>
 </div>
 {% endblock %}

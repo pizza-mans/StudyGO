@@ -1,9 +1,16 @@
-{% extends "baseTeacher.html" %}
+﻿{% extends "baseTeacher.html" %}
 
 {% block title %}Submission Feed{% endblock %}
 
 {% block headerh1 %}Select Assignment to View Submissions{% endblock %}
 
+{% block head %}
+<style>
+	.sidebar a.submissionLinkElement {
+		background-color: #8699b8;
+	}
+</style>
+{% endblock %}
 
 {% block main %}
 <h2>{{ course.name }}-{{ section.sectionNumber }}</h2>
