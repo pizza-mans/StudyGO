@@ -231,7 +231,8 @@ Please note that any external modification to these directories or files can res
 | Add.py contains zero validation on new records. | Ensure entered data is valid and correct according to database relationships and constraints. |
 | Adding test data by editing SGO_init.py has no safeguards or validation. | Ensure any new records added this way are valid and correct according to database relationships and constraints. |
 
-Error messages can either be found in the server's terminal output (if they are **NOT** already handled by the StudyGO) or displayed on the next page rendered when they occur (if they **ARE** already handled by StudyGO).
+Error messages can either be found in the server's terminal output (if they are **NOT** already handled by the StudyGO) or displayed on the next page rendered when they occur, like in the following image (if they **ARE** already handled by StudyGO).
+<img width="1920" height="901" alt="error" src="https://github.com/user-attachments/assets/9b8a2d45-2d83-4eed-9b15-a37882814207" />
 
 #### Failure to launch server checks:
 
