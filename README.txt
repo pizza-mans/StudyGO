@@ -20,7 +20,7 @@ Setup:
 		b. come up with a string to use as a key (or randomly generate one)
 		c. paste said string into secret_key.py within the quotes:
 			SECRET_KEY = "<your-secret-key-here>"
-		d. save the secret_key.py
+		d. save secret_key.py
 
 Running:
 	1. install Python packages above 
