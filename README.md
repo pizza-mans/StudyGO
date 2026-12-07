@@ -6,14 +6,14 @@ StudyGO is a simple learning management system aimed at rapidly enabling remote 
 
 ## Installation and Configuration
 
-### Downloading the Project
+### Downloading the Project:
 
 Simply clone the StudyGO GitHub repository to a directory of your choice:
 
 ```git clone <repository-url> <directory-name>```
 
 
-### Prerequisites
+### Prerequisites:
 
 #### To access the site:
 - Any modern web browser (Chrome, Edge, etc.)
@@ -25,12 +25,12 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 	- Flask-WTF 1.3.0
 	- SQLAlchemy 2.1.4
 
-*A requirements.txt is included in the project root:* 
+*A *"requirements.txt"* is included in the project root:* 
 
 ```pip install -r requirements.txt```
 
 
-### Configuring the secret key
+### Configuring the secret key:
 
 1. create a file in the project's root directory named secret_key.py that contains:
 
@@ -193,9 +193,9 @@ Integration with StudyGO client school student information systems (SIS) is the 
 ### Database Management
 
 All database files are stored within the two subdirectories of the 'db' folder in the project root (db\SGO and db\SIS). 
-To initialize StudyGO's internal database, SGO.db, just like during First-Time Setup, simply run SGO_init.py. Remember to regularly backup SGO.db. If you need to reset or reinitialize the database, simply delete or move your existing SGO.db file and run SGO_init.py again.
+To initialize StudyGO's internal database, SGO.db, as described in *First-Time Setup*, simply run SGO_init.py. Remember to regularly backup SGO.db. If you need to reset or reinitialize the database, simply delete or move your existing SGO.db file and run SGO_init.py again.
 
-As noted in Dependencies and Technologies, the actual SIS integration is a nonfunctional placeholder for the purposes of this project, and the planned functionality is instead represented by having SGO.db's initialization script add some testing records to the database as if they were imported. To add more test data, either edit the SGO_init.py file, or run the Add.py file in db/SGO from its location to open a command line interface for adding records to SGO.db (WARNING: ensure the records added are consistent with the relationships shown in the Database Structure above and DO NOT run Add.py before initializing SGO.db).
+As noted in *Dependencies and Technologies*, the actual SIS integration is a nonfunctional placeholder for the purposes of this project, and the planned functionality is instead represented by having SGO.db's initialization script add some testing records to the database as if they were imported. To add more test data, either edit the SGO_init.py file, or run the Add.py file in db/SGO from its location to open a command line interface for adding records to SGO.db (WARNING: ensure the records added are consistent with the relationships shown in the *Database Structure* above and DO NOT run Add.py before initializing SGO.db).
 
 
 ### Uploaded File Management
@@ -225,27 +225,27 @@ Please note that any external modification to these directories or files can res
 
 ### Troubleshooting
 
-Known Issues; Work-arounds/Solutions:
+| Known Issues | Work-arounds/Solutions |
+| --- | --- |
+| Add.py contains zero validation on new records. | Ensure entered data is valid and correct. |
+| Adding test data by editing SGO_init.py has no safeguards or validation. | Ensure any new records added this way are valid and correct. |
 
-- Add.py contains zero validation on new records.; Ensure entered data is valid and correct.
-- Adding test data by editing SGO_init.py also has no safeguards or validation.; Ensure any new records added this way are valid and correct.
+Error messages can either be found in the server's terminal output (if they are **NOT** already handled by the StudyGO) or displayed on the next page rendered when they occur (if they **ARE** already handled by StudyGO).
 
-Error messages can either be found in the server's terminal output (if they aren't already handled by the StudyGO) or displayed on the next page rendered when they occur (if they are already handled by StudyGO).
-
-Failure to launch server checks:
+#### Failure to launch server checks:
 
 - verify the project was downloaded correctly and completely
 - verify Python version 3.11 or newer is installed
-- verify all required packages listed in the Prerequisites section are installed
+- verify all required packages listed in the *Prerequisites* section are installed
 - verfiy the secret key is properly configured
 - verify SGO.db is properly initialized
 
-Failure to access any part of the site checks:
+#### Failure to access any part of the site checks:
 
 - verify the server is running
 - verify the URL in the address bar is correct
 
-Failure to access a certain page checks:
+#### Failure to access a certain page checks:
 
 - check whether the page requires a log in or not
 - check whether the currently logged in user is allowed access to that page or not
