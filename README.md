@@ -55,6 +55,14 @@ Python v3.11 or newer with the following packages installed:
 5. Run StudyGO.py to start the server
 6. Enter 127.0.0.1:5000 or localhost:5000 into the address bar of your web browser to access the site
 
+Testing Logins:
+
+- Student:
+	- username: bstudent
+	- password: 12345
+- Teacher:
+	- username: jteacher
+	- password: 67890
 
 
 ## Application Architecture and Database Structure
@@ -154,7 +162,7 @@ StudyGO/
 ### Database Structure
 
 The following ERD illustrates the database structure of StudyGO, including its entities, attributes, and relationships:
-<img width="3016" height="3472" alt="image" src="https://github.com/user-attachments/assets/8660bb31-4169-4e3b-aa5b-8b0509ae73c6" />
+<img width="3128" height="3568" alt="image" src="https://github.com/user-attachments/assets/c13e8392-2bef-4864-aed5-46e29d5160a1" />
 
 
 
@@ -184,7 +192,7 @@ Integration with StudyGO client school student information systems (SIS) is the 
 ### Database Management
 
 All database files are stored within the two subdirectories of the 'db' folder in the project root (db\SGO and db\SIS). 
-To initialize StudyGO's internal database, SGO.db, just like during First-Time Setup, simply run SGO_init.py. Remember to regularly backup SGO.db. If you need to reset or reinitialize the database, simply delete your existing SGO.db file and run SGO_init.py again.
+To initialize StudyGO's internal database, SGO.db, just like during First-Time Setup, simply run SGO_init.py. Remember to regularly backup SGO.db. If you need to reset or reinitialize the database, simply delete or move your existing SGO.db file and run SGO_init.py again.
 
 As noted in Dependencies and Technologies, the actual SIS integration is a nonfunctional placeholder for the purposes of this project, and the planned functionality is instead represented by having SGO.db's initialization script add some testing records to the database as if they were imported. To add more test data, either edit the SGO_init.py file, or run the Add.py file in db/SGO from its location to open a command line interface for adding records to SGO.db (WARNING: ensure the records added are consistent with the relationships shown in the Database Structure above and DO NOT run Add.py before initializing SGO.db).
 
