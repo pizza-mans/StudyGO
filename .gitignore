@@ -3,3 +3,4 @@ SIS.db
 __pycache__/
 StudyGO.db
 instance/
+secret_key.py

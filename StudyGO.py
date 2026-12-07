@@ -11,7 +11,7 @@ from routes.teacher import teacher_bp
 
 app = Flask(__name__)
 
-app.config['SECRET_KEY'] = 'ITSASECRETKEY'
+app.config.from_pyfile("secret_key.py")
 
 app.config['UPLOAD_FOLDER'] = os.path.join(app.instance_path, 'StudyGO_files')
 app.config['LESSON_FOLDER'] = os.path.join(app.config['UPLOAD_FOLDER'], 'lesson_files')
