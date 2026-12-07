@@ -93,7 +93,7 @@ Flask-Login manages user sessions and authentication, while role-based authoriza
 
 ### Project Directory Structure
 
-A properly configured instance of StudyGO has the following structure after first run (ignoring pycache folders):
+A properly configured instance of StudyGO has the following structure after first run (ignoring the docs/ and pycache/ directories):
 ```text
 StudyGO/
 ├── db/
@@ -165,7 +165,7 @@ StudyGO/
 The following ERD illustrates the database structure of StudyGO, including its entities, attributes, and relationships:
 <img width="3128" height="3568" alt="image" src="https://github.com/user-attachments/assets/c13e8392-2bef-4864-aed5-46e29d5160a1" />
 
-
+The associated Data Dictionary spreadsheet is present in the docs\data\ directory of the repository.
 
 ## Dependencies and Technologies
 
@@ -195,7 +195,7 @@ Integration with StudyGO client school student information systems (SIS) is the 
 All database files are stored within the two subdirectories of the 'db' folder in the project root (db\SGO and db\SIS). 
 To initialize StudyGO's internal database, SGO.db, as described in *First-Time Setup*, simply run SGO_init.py. Remember to regularly backup SGO.db. If you need to reset or reinitialize the database, simply delete or move your existing SGO.db file and run SGO_init.py again.
 
-As noted in *Dependencies and Technologies*, the actual SIS integration is a nonfunctional placeholder for the purposes of this project, and the planned functionality is instead represented by having SGO.db's initialization script add some testing records to the database as if they were imported. To add more test data, either edit the SGO_init.py file, or run the Add.py file in db/SGO from its location to open a command line interface for adding records to SGO.db (WARNING: ensure the records added are consistent with the relationships shown in the *Database Structure* above and DO NOT run Add.py before initializing SGO.db).
+As noted in *Dependencies and Technologies*, the actual SIS integration is a nonfunctional placeholder for the purposes of this project, and the planned functionality is instead represented by having SGO.db's initialization script add some testing records to the database as if they were imported. To add more test data, either edit the SGO_init.py file, or run the Add.py file in db\SGO from its location to open a command line interface for adding records to SGO.db (WARNING: ensure the records added are consistent with the relationships shown in the *Database Structure* above and DO NOT run Add.py before initializing SGO.db).
 
 
 ### Uploaded File Management
@@ -236,9 +236,9 @@ Error messages can either be found in the server's terminal output (if they are 
 
 - verify the project was downloaded correctly and completely
 - verify Python version 3.11 or newer is installed
-- verify all required packages listed in the *Prerequisites* section are installed
+- verify all required Python packages listed in the *Prerequisites* section are installed
 - verfiy the secret key is properly configured
-- verify SGO.db is properly initialized
+- verify SGO.db is properly initialized and present in the db\SGO directory
 
 #### Failure to access any part of the site checks:
 
