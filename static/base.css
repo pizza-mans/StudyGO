@@ -239,69 +239,75 @@ a.courseLink {
     border-left-color: var(--element-course-border-color);
 }
 
+/* -------------- Buttons --------------- */
 
-
-
-/* ------------ Buttons ------------ */
 .actions {
-    padding-left: 10px;
-    margin-bottom: 10px;
-    font-weight: bold;
-    font-size: 20px;
-    min-height: 31px;
-    max-height: 31px;
+    display: flex;
+    flex-direction: row;
+    justify-content: flex-start;
+
+    height: 50px !important;
+    align-items: center;
+
+    margin-bottom: 20px;
 }
 
-    .actions * {
-        display: inline-block !important;
-        padding-right: 10px;
-        padding-left: 10px;
-        margin-right: 10px;
-        margin-left: 5px;
-    }
+.actionController {
+    display: flex;
+    justify-content: center;
+    align-items: center;
 
-    .actions a {
-        border: solid;
-        border-color: black;
-        border-width: 1px !important;
-        padding-top: 6px !important;
-        padding-bottom: 6px !important;
-        min-width: 100px !important;
-        min-height: 30px !important;
+    height: 35px;
+    width: 150px;
+    line-height: 35px;
+
+    margin-right: 20px;
+    margin-left: 20px;
+}
+
+
+    .actionController a {
+        padding: 0 !important;
+        height: 100%;
+        width: 100%;
         text-align: center;
-        padding-left: 15px;
-        padding-right: 15px;
-        font-weight: 750;
-        font-size: 15px;
+        border-style: solid;
+        border-color: dimgray;
+        border-width: 1px;
+        font-weight: normal;
+        font-size: 16px;
+        background-color: #efefef;
     }
 
-        .actions a:hover {
-            background-color: #cfcfcf;
+        .actionController a:hover {
+            color: black;
+            text-decoration: none !important;
+            background-color: #e5e5e5;
+        }
+        .actionController a:visited {
+            color: black;
+            text-decoration: none !important;
+        }
+        .actionController a:link {
+            color: black;
             text-decoration: none !important;
         }
 
-    .actions button {
-        background-color: white;
-        border: solid;
-        border-color: black;
-        border-width: 1px;
-        min-width: 150px;
-        min-height: 31px;
-        padding-top: 4px;
-        padding-bottom: 4px;
-        margin-bottom: 1px;
-        margin-top: 0;
-        font-weight: 750;
+    .actionController button {
+        height: 100%;
+        width: 100%;
+        border-color: none !important;
+        border-width: 1px !important;
+        background-color: #efefef;
     }
 
-        .actions button:hover {
-            background-color: #cfcfcf;
+        .actionController button:hover {
+            background-color: #e5e5e5;
             cursor: pointer;
         }
 
+
 /* -------------- FORMS ----------------- */
-
-
 .formElement {
     margin-top: 20px;
     margin-bottom: 20px;
