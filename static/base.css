@@ -34,7 +34,6 @@ header {
     margin-left: 12em;
     margin-right: auto;
     height: 100%;
-    min-height: 100%;
     display: flex;
     flex-direction: column;
 }
@@ -48,10 +47,10 @@ header {
 }
 
 footer {
-    margin-top: 20px;
     text-align: center;
     flex-grow: 0;
     flex-shrink: 0;
+    max-height: auto;
 }
 
     footer button {
@@ -98,6 +97,7 @@ main {
 .attachmentListElement {
     color: #4242d0;
 }
+
 
 /* ---------    HEADER/FOOTER   ------------*/
 header a, footer a {
@@ -296,7 +296,8 @@ a.courseLink {
     .actionController button {
         height: 100%;
         width: 100%;
-        border-color: none !important;
+        border-style: solid;
+        border-color: dimgray !important;
         border-width: 1px !important;
         background-color: #efefef;
     }
@@ -521,6 +522,19 @@ a.courseLink {
 
     .homeLink a:hover {
         background-color: white !important;
+    }
+
+.backLink {
+    height: 20px;
+    width: 35px;
+}
+
+    .backLink a {
+        display: inline-block;
+        margin: 0;
+        padding: 0;
+        height: 0;
+        min-height: 100%;
     }
 
 .backIcon {

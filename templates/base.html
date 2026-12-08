@@ -3,7 +3,7 @@
 <head>
     <title>{% block title %}PageTitle{% endblock %}</title>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1.0" />
     <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='base.css') }}" />
     {% block head %}{% endblock %}
 
@@ -24,6 +24,7 @@
             {% endblock %}
         </nav>
         <main>
+
             {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
             <div class="{{ category }}">
@@ -32,15 +33,16 @@
             {% endfor %}
             {% endwith %}
             {% block main %}{% endblock %}
+
         </main>
         <footer>
             {% block footer %}{% endblock %}
-			{% if current_user.is_authenticated %}
-				<form action="{{ url_for('login_logout.logout') }}" method="POST">
-					{{ logout_form.hidden_tag() }}
-					<button type="submit">Log Out</button>
-				</form>
-			{% endif %}
+            {% if current_user.is_authenticated %}
+            <form action="{{ url_for('login_logout.logout') }}" method="POST">
+                {{ logout_form.hidden_tag() }}
+                <button type="submit">Log Out</button>
+            </form>
+            {% endif %}
         </footer>
     </div>
 </body>

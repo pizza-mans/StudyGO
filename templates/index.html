@@ -7,8 +7,17 @@
 {% block head %}
 <style>
     .wrapper {
+        display: inline !important;
         width: 90% !important;
         margin: 0 auto !important;
+    }
+
+    header {
+        height: 0 !important;
+    }
+
+    footer {
+        height: 0 !important;
     }
 
     .logo {
@@ -50,6 +59,7 @@
 
     .innerContainer {
         margin-top: 100px;
+        max-height: auto;
     }
 
     .loginButton {
@@ -74,7 +84,7 @@
             padding-top: 25px;
             padding-bottom: 25px;
             color: black;
-            height: 66px !important;
+            height: 100% !important;
             font-weight: 400;
         }
 
@@ -84,6 +94,7 @@
             .loginButton a:hover {
                 color: black;
                 background-color: #e5e5e5;
+
             }
             .loginButton a:link {
                 color: black;
