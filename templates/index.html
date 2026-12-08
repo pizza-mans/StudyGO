@@ -1,12 +1,108 @@
-{% extends "base.html" %}
+﻿{% extends "base.html" %}
 
 {% block title %}Home{% endblock %}
 
-{% block headerh1 %}Welcome to StudyGO{% endblock %}
+{% block headerh1 %}{% endblock %}
+
+{% block head %}
+<style>
+    .wrapper {
+        width: 90% !important;
+        margin: 0 auto !important;
+    }
+
+    .logo {
+        width: 479.72px !important;
+        margin: 0 auto !important;
+        margin-top: 10% !important;
+    }
+
+    .actionsLogin {
+        width: 50% !important;
+        margin: 0 auto !important;
+    }
+
+        .actionsLogin a {
+
+            border: solid;
+            border-color: black;
+            border-width: 1px !important;
+            padding-top: 6px !important;
+            padding-bottom: 6px !important;
+            min-width: 100px !important;
+            text-align: center;
+            padding-left: 15px;
+            padding-right: 15px;
+            font-weight: 750;
+            font-size: 15px;
+        }
+
+    .container {
+        width: 90% !important;
+        margin: 0 auto !important;
+        height: 500px !important;
+    }
+
+    .container .loginButton {
+        margin-top: 50px;
+        margin-bottom: 50px;
+    }
+
+    .innerContainer {
+        margin-top: 100px;
+    }
+
+    .loginButton {
+        width: 500px;
+        height: 68px !important;
+
+        background-color: #efefef;
+
+        border: solid;
+        border-color: black;
+        border-width: 1px;
+
+        margin-top: auto;
+        margin-bottom: auto;
+        margin-left: auto;
+        margin-right: auto !important;
+    }
+
+        .loginButton a {
+            display: flex;
+            justify-content: center;
+            padding-top: 25px;
+            padding-bottom: 25px;
+            color: black;
+            height: 66px !important;
+            font-weight: 400;
+        }
+
+        .loginButton a:visited {
+            color: black;
+        }
+            .loginButton a:hover {
+                color: black;
+                background-color: #e5e5e5;
+            }
+            .loginButton a:link {
+                color: black;
+            }
+
+</style>
+{% endblock %}
 
 {% block nav %}{% endblock %}
 
 {% block main %}
-    <h1><a href="{{ url_for('login_logout.studentLogin') }}">Login as Student</a></h1>
-    <h1><a href="{{ url_for('login_logout.teacherLogin') }}">Login as Teacher</a></h1>
+<div class="Logo">
+    <img src="{{ url_for('static', filename='logo.svg')}}" />
+</div>
+
+<div class="container">
+    <div class="innerContainer">
+        <div class="loginButton"><a href="{{ url_for('login_logout.studentLogin') }}">Login as Student</a></div>
+        <div class="loginButton"><a href="{{ url_for('login_logout.teacherLogin') }}">Login as Teacher</a></div>
+    </div>
+</div>
 {% endblock %}
