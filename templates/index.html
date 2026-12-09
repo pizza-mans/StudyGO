@@ -1,4 +1,4 @@
-﻿{% extends "base.html" %}
+{% extends "base.html" %}
 
 {% block title %}Home{% endblock %}
 
@@ -6,23 +6,11 @@
 
 {% block head %}
 <style>
-    .wrapper {
-        display: inline !important;
-        width: 90% !important;
-        margin: 0 auto !important;
-    }
-
-    header {
-        height: 0 !important;
-    }
-
-    footer {
-        height: 0 !important;
-    }
 
     .logo {
         width: 479.72px !important;
-        margin: 0 auto !important;
+	margin-right: auto !important;
+	margin-left: auto !important;
         margin-top: 10% !important;
     }
 
@@ -106,7 +94,7 @@
 {% block nav %}{% endblock %}
 
 {% block main %}
-<div class="Logo">
+<div class="logo">
     <img src="{{ url_for('static', filename='logo.svg')}}" />
 </div>
 
