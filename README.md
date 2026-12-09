@@ -81,7 +81,7 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 
 StudyGO is a browser-based web application built using Python and Flask. Users interact with StudyGO through a web browser, which sends HTTP requests to the Flask application. Flask processes those requests and returns the appropriate responses, typically rendered HTML pages. 
 
-Flask routes handle user requests, interact with the database through SQLAlchemy, and perform the necessary application logic. StudyGO uses SQLite databases to store application data, while uploaded files are stored separately in the filesystem. 
+Flask routes handle user requests, interact with the database through SQLAlchemy, and perform the necessary application logic. StudyGO uses a SQLite database to store application data, while uploaded files are stored separately in the filesystem. 
 
 Flask-Login manages user sessions and authentication, while role-based authorization restricts access to student and teacher functionality.
 
