@@ -20,14 +20,6 @@ html, body {
     height: 100% !important;
 }
 
-table td {
-    padding: 10px;
-}
-
-header {
-    text-align: center;
-}
-
 .wrapper {
     background-color: white;
     width: 80%;
@@ -38,6 +30,10 @@ header {
     flex-direction: column;
 }
 
+table td {
+    padding: 10px;
+}
+
 .LATE {
     color: #990000;
 }
@@ -45,17 +41,6 @@ header {
 .keepTextFormat {
     white-space: pre-wrap;
 }
-
-footer {
-    text-align: center;
-    flex-grow: 0;
-    flex-shrink: 0;
-    max-height: auto;
-}
-
-    footer button {
-        margin-bottom: 40px;
-    }
 
 
 hr.solid {
@@ -100,6 +85,10 @@ main {
 
 
 /* ---------    HEADER/FOOTER   ------------*/
+header {
+    text-align: center;
+}
+
 header a, footer a {
     text-decoration: none;
 }
@@ -112,21 +101,33 @@ header a, footer a {
         color: #3399FF;
     }
 
+footer {
+    flex-grow: 0;
+    flex-shrink: 0;
+    max-height: auto;
+    text-align: center;
+}
+
+    footer button {
+        margin-bottom: 40px;
+    }
 
 
 /* --------- NAVIGATION ---------- */
 
 .sidebar {
+    display: flex;
     position: fixed;
+    flex-direction: column;
+    overflow-x: hidden;
+
     top: 0;
     left: 0;
+
     height: 100%;
-    width: 12em;
-    display: flex;
-    overflow-x: hidden;
-    flex-direction: column;
+    width: 10.5%;
+
     background-color: var(--sidebar-bg-color) !important;
-    transition: all 0.4s ease;
 }
 
     .sidebar h2 {
