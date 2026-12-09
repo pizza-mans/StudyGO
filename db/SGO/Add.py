@@ -271,7 +271,6 @@ if __name__ == '__main__':
 
                 course = Course(name=courseName, description=courseDescription)
                 session.add(course)
-                session.flush()
                 session.commit()
 
             # Create student
@@ -284,7 +283,6 @@ if __name__ == '__main__':
 
                     student = Student(firstName=firstName, lastName=lastName, email=email, username=username, passwordHash=generate_password_hash(password))
                     session.add(student)
-                    session.flush()
                     session.commit()
             # Create teacher
             elif option == 3:
@@ -297,7 +295,6 @@ if __name__ == '__main__':
 
                     teacher = Teacher(firstName=firstName, lastName=lastName, email=email, username=username, passwordHash=generate_password_hash(password))
                     session.add(teacher)
-                    session.flush()
                     session.commit()
        
         
@@ -312,7 +309,6 @@ if __name__ == '__main__':
                 section = CourseSection(courseID=courseID, sectionNumber=sectionNumber)
 
                 session.add(section)
-                session.flush()
                 session.commit()
         
             # Create enrollment for student

@@ -418,7 +418,7 @@ if __name__ == '__main__':
         if sectionTeacher is None:
             session.add(SectionTeacher(teacherID=teacher.teacherID, sectionID=section.sectionID))
 
-        # Add Travis as the teacher of math section if he isn't already
+        # Add Peter as the teacher of math section if he isn't already
         sectionTeacher2 = session.get(SectionTeacher, (teacher2.teacherID, section2.sectionID))
 
         if sectionTeacher2 is None:

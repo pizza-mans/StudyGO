@@ -57,14 +57,22 @@ Simply clone the StudyGO GitHub repository to a directory of your choice:
 6. Enter 127.0.0.1:5000 or localhost:5000 into the address bar of your web browser to access the site
 
 
-Test Logins:
+### Test Logins:
 
-- Student:
-	- username: bstudent
-	- password: 12345
-- Teacher:
-	- username: jteacher
-	- password: 67890
+- Students:
+	1. Bob Student
+		- username: bstudent
+		- password: 12345
+	2. Travis Weldone
+		- username: tweldone
+		- password: 12345
+- Teachers:
+	1. John Teacher
+		- username: jteacher
+		- password: 67890
+	2. Peter Vernard
+		- username: pvernard
+		- password: 67890
 
 
 ## Application Architecture and Database Structure
@@ -80,16 +88,16 @@ Flask-Login manages user sessions and authentication, while role-based authoriza
 
 ### Major Components
 
-| Component	| Responsibility |
-| --- | --- |
-| Main application (StudyGO.py)	| Initializes the Flask application, registers blueprints, configures application settings, and defines application-wide functionality. |
-| Authentication | Handles user login, logout, session management, and access control. |
-| Student blueprint | Handles student-facing functionality, including course access, viewing lessons and assignments, submitting work, and viewing grades. |
-| Teacher blueprint | Handles teacher-facing functionality, including course management, creating lessons and assignments, reviewing submissions, and grading. |
-| Downloads blueprint | Handles downloading uploaded lesson, assignment, and submission files while enforcing access restrictions. |
-| Database modules | Define database models, initialize databases, and provide database queries and session management. |
-| File Storage | Stores attached lesson, assignment, and submission files |
-| Helpers | Contain reusable functions for auth and file system operations shared across different application components. |
+| Component	| Relevant Files | Responsibility |
+| --- | --- | --- |
+| Main application | StudyGO.py | Initializes the Flask application, registers blueprints, configures application settings, and defines application-wide functionality. |
+| Authentication | routes\login_logout.py, helpers\auth.py, templates\forms\LoginForm.html, templates\index.html | Handles user login, logout, session management, and access control. |
+| Student View | routes\student.py, templates\student, templates\baseStudent.html, templates\reports\GradebookReport.html, templates\forms\SubmissionForm.html  | Handles student-facing functionality, including course access, viewing lessons and assignments, submitting work, and viewing grades. |
+| Teacher View | routes\teacher.py, templates\teacher, templates\baseTeacher.html, templates\reports\GradebookReport.html, templates\forms (except LoginForm.html and SubmissionForm.html) | Handles teacher-facing functionality, including course management, creating lessons and assignments, reviewing submissions, and grading. |
+| Downloads blueprint | routes\downloads.py | Handles downloading uploaded lesson, assignment, and submission files while enforcing access restrictions. |
+| Database modules | db\SGO | Define database models, initialize databases, and provide database queries and session management. |
+| File Storage | instance\StudyGO_files  | Stores attached lesson, assignment, and submission files |
+| Backend Helpers | helpers\backend.py | Contains reusable functions for operations shared across different application components. |
 
 
 ### Project Directory Structure
@@ -185,7 +193,7 @@ StudyGO is written in Python and uses the following packages:
 | blinker | dependency | Flask |
 | WTForms | dependency | Flask-WTF |
 
-Integration with StudyGO client school student information systems (SIS) is the planned method of importing course, roster, and user data into StudyGO's internal database. This will require a custom solution that is based on the format of the client school's SIS data, and while there is a folder in the application directory reserved for this, since there currently is no client school this project, some testing data is simply added to StudyGO's database when it is initialized.
+Integration with StudyGO client school student information systems (SIS) is the planned method of importing course, roster, and user data into StudyGO's internal database. This will require a custom solution that is based on the format of the client school's SIS data, and while there is a folder with an example init file in the db/ directory reserved for this, since there currently is no client school for this project, some testing data is simply added to StudyGO's database when it is initialized.
 
 
 
@@ -219,22 +227,22 @@ instance/
 				└── <storedName(s) of submissionFile(s)>
 ```
 
-Remember to regularly back up the entire instance folder.
+Remember to back up the entire instance folder whenever the database is backed up.
 
-Please note that any external modification to these directories or files can result in broken database records and/or orphaned attachments, and should be avoided.
+Please note that any external modification to these directories or files can result in broken database records and/or orphaned attachments, and outside of restoring backups, it should be avoided. Also keep in mind that restoring to desynchronized SGO.db file and instance folder backups can cause similar issues.
 
 
 ### Troubleshooting
 
 | Known Issues | Work-arounds/Solutions |
 | --- | --- |
-| Add.py contains zero validation on new records. | Ensure entered data is valid and correct according to database relationships and constraints. |
-| Adding test data by editing SGO_init.py has no safeguards or validation. | Ensure any new records added this way are valid and correct according to database relationships and constraints. |
+| Add.py validates menu choices but not input for new records. | Ensure entered data is valid and correct according to database relationships and constraints. |
+| Adding test data by editing SGO_init.py has no safeguards. | Ensure any new records added this way are valid and correct according to database relationships and constraints, or use Add.py instead. |
 
 Error messages can either be found in the server's terminal output (if they are **NOT** already handled by the StudyGO) or displayed on the next page rendered when they occur, like in the following image (if they **ARE** already handled by StudyGO).
 <img width="1920" height="901" alt="error" src="https://github.com/user-attachments/assets/9b8a2d45-2d83-4eed-9b15-a37882814207" />
 
-#### Failure to launch server checks:
+#### Failure to launch server:
 
 - Verify the project was downloaded correctly and completely
 - Verify Python version 3.11 or newer is installed
@@ -242,12 +250,15 @@ Error messages can either be found in the server's terminal output (if they are 
 - Verfiy the secret key is properly configured
 - Verify SGO.db is properly initialized and present in the db\SGO directory
 
-#### Failure to access any part of the site checks:
+#### Failure to access any part of the site:
 
-- Verify the server is running
-- Verify the URL in the address bar is correct
+- Verify the server is running (terminal open)
+- Verify the URL in the address bar is correct (this project runs a locally hosted server, so 127.0.0.1:5000 or localhost:5000, verify the rest of the URL by finding its route in the files in the routes/ directory)
 
-#### Failure to access a certain page checks:
+#### Failure to access certain page(s):
 
-- Check whether the page requires a log in or not
-- Check whether the currently logged in user is allowed access to that page or not
+- Check whether the page(s) requires a log in or not
+	- Whether the page(s) is a Student or Teacher view or both tells you which .py file(s) in the routes/ directory to check
+	- Find the route(s) for the page(s) and look at its(their) decorators
+- Check whether the currently logged in user is allowed access to the page(s) or not
+	- Follow the previous sub-points
