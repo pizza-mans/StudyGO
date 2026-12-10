@@ -23,10 +23,10 @@
             <div class="actionController"><a href="{{ url_for('teacher.editAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}">Edit</a></div>
             <div class="actionController">
 
-                <button form="uniqueForm" type="submit">Delete Assignment</button>
+                <button form="uniqueForm{{ assignment.assignmentID }}" type="submit">Delete Assignment</button>
 
             </div>
-            <form id="uniqueForm" method="POST" action="{{ url_for('teacher.deleteAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}"
+            <form id="uniqueForm{{ assignment.assignmentID }}" method="POST" action="{{ url_for('teacher.deleteAssignment', assignmentID=assignment.assignmentID, teacherID=teacher.teacherID) }}"
                   onsubmit="return confirm('Are you sure you want to delete this assignment and all its attachments?');"></form>
         </div>
     </li>
