@@ -60,10 +60,11 @@
             {% endfor %}
         </ul>
         {% else %}
-        <h3><a href="{{ url_for('student.createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission{% if assignment.dueDate < now +%} (LATE){% endif %}</a></h3>
+        <h3><a href="{{ url_for('student.createSubmission', sectionID=section.sectionID, assignmentID=assignment.assignmentID, studentID=student.studentID) }}">Create Submission{% if assignment.dueDate < now +%} (Late){% endif %}</a></h3>
         {% endif %}
 
         {% if submissions %}
+		<hr class="solid" />
         <h3>Submission History</h3>
         {% for submission in submissions %}
         <p>ID#{{ submission.submissionID }} -- {{ submission.dateSubmitted.strftime("%m/%d/%Y %I:%M %p") }}</p>
